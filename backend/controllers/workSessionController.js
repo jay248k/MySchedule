@@ -14,9 +14,19 @@ exports.getActiveWorkSession = async (req, res, next) => {
       active = await ActiveWorkSession.findByPk('default') || await ActiveWorkSession.findOne({ where: { isRunning: true } });
     }
 
+    const latestSession = await WorkSession.findOne({
+      where: userId ? { [Op.or]: [{ userId }, { userId: null }] } : {},
+      order: [['createdAt', 'DESC']],
+      attributes: ['id'],
+      raw: true,
+    }).catch(() => null);
+
     res.json({
       success: true,
       data: active ? active.toJSON() : null,
+      meta: {
+        latestSessionId: latestSession ? latestSession.id : null,
+      },
     });
   } catch (error) {
     next(error);

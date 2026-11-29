@@ -38,6 +38,7 @@ import {
   Zap,
   X,
   CalendarCheck,
+  Smartphone,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -66,6 +67,8 @@ import { ProgressBar } from '../components/common/ProgressRing';
 import { TaskItem } from '../components/tasks/TaskItem';
 import { ExcelReportTable } from '../components/reports/ExcelReportTable';
 import { HabitsReportTab } from '../components/reports/HabitsReportTab';
+import { ScreenTimeReportTab } from '../components/reports/ScreenTimeReportTab';
+import { ScreenTimeOverdueReportTab } from '../components/reports/ScreenTimeOverdueReportTab';
 import { analyzeRedFlags } from '../utils/redFlagEngine';
 import { getEffectiveStatus } from '../utils/taskUtils';
 import { formatComprehensiveDailyReport } from '../utils/reportUtils';
@@ -107,6 +110,8 @@ export function Reports() {
       { key: 'goals', path: '/reports/goals', label: 'Goal Progression & Milestones', shortLabel: 'Goal Progression', icon: Target, color: '#A855F7' },
       { key: 'red-flags', path: '/reports/red-flags', label: 'Red Flag Diagnostic Report', shortLabel: 'Red Flag Report', icon: Flag, color: '#DC2626' },
       { key: 'tracker-logs', path: '/reports/tracker-logs', label: 'Tracker & Gap Logs', shortLabel: 'Tracker & Gap Logs', icon: Timer, color: '#06B6D4' },
+      { key: 'screen-time', path: '/reports/screen-time', label: 'Mobile Screen Time Report', shortLabel: 'Screen Time', icon: Smartphone, color: '#EC4899' },
+  { key: 'screen-time-overdue', path: '/reports/screen-time-overdue', label: 'Screen Time Overdue Report', shortLabel: 'ST Overdue', icon: AlertTriangle, color: '#EF4444' },
     ];
     let order = settings?.reportsOrder;
     if (typeof order === 'string') {
@@ -122,16 +127,16 @@ export function Reports() {
     });
   }, [settings?.reportsOrder]);
 
-  // Active view: sync with route param if present ('pending', 'completed', 'missed', 'goals', 'red-flags', 'tracker-logs', 'today-report', 'analytics', 'habits')
+  // Active view: sync with route param if present ('pending', 'completed', 'missed', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits')
   const [activeTab, setActiveTab] = useState(() => {
-    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'today-report', 'analytics', 'habits'].includes(reportType)) {
+    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
       return reportType;
     }
     return 'today-report';
   });
 
   useEffect(() => {
-    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'today-report', 'analytics', 'habits'].includes(reportType)) {
+    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
       setActiveTab(reportType);
     } else if (!reportType) {
       setActiveTab('today-report');
@@ -1871,6 +1876,14 @@ export function Reports() {
       {/* ========================================================================= */}
       {activeTab === 'habits' && (
         <HabitsReportTab />
+      )}
+
+      {activeTab === 'screen-time' && (
+        <ScreenTimeReportTab />
+      )}
+
+      {activeTab === 'screen-time-overdue' && (
+        <ScreenTimeOverdueReportTab />
       )}
 
       {/* ========================================================================= */}

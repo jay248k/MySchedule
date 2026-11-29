@@ -87,7 +87,32 @@ exports.getPlanById = async (req, res, next) => {
     if (!plan) {
       return res.status(404).json({ success: false, message: 'Plan not found' });
     }
-    res.json({ success: true, data: plan });
+
+    // Build recursive children tree on each topic's subtopics
+    const planJson = plan.toJSON();
+    (planJson.sections || []).forEach((sec) => {
+      (sec.subsections || []).forEach((subsec) => {
+        (subsec.topics || []).forEach((topic) => {
+          const flat = Array.isArray(topic.subtopics) ? topic.subtopics : [];
+          const byId = new Map();
+          flat.forEach((s) => {
+            byId.set(s.id, { ...s, children: [] });
+          });
+          const roots = [];
+          flat.forEach((s) => {
+            const node = byId.get(s.id);
+            if (s.parentSubtopicId && byId.has(s.parentSubtopicId)) {
+              byId.get(s.parentSubtopicId).children.push(node);
+            } else {
+              roots.push(node);
+            }
+          });
+          topic.subtopics = roots;
+        });
+      });
+    });
+
+    res.json({ success: true, data: planJson });
   } catch (error) {
     next(error);
   }

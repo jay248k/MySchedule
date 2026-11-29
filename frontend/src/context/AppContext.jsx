@@ -49,7 +49,7 @@ import {
 } from '../redux/slices/uiSlice';
 import { applyThemeToDocument } from '../utils/themeUtils';
 import { storageService } from '../services/storageService';
-import { api } from '../services/api';
+import { api, API_BASE_URL } from '../services/api';
 import { purgeLegacyLocalStorage } from '../utils/cookieUtils';
 
 const AppContext = createContext(null);
@@ -213,12 +213,68 @@ export function AppProvider({ children }) {
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState(() => Date.now());
+  const isFetchingRef = useRef(false);
+  const pendingSyncRef = useRef(false);
+  const lastSyncAttemptRef = useRef(0);
+  const latestServerSessionIdRef = useRef(null);
+  const activeWorkSessionRef = useRef(activeWorkSession);
+  useEffect(() => {
+    activeWorkSessionRef.current = activeWorkSession;
+  }, [activeWorkSession]);
+
+  const applyActiveSessionPayload = useCallback((s) => {
+    const recentlyStopped = Date.now() - lastStoppedWorkSessionAtRef.current < 6000;
+    const recentlyStarted = Date.now() - lastStartedWorkSessionAtRef.current < 6000;
+
+    if (s && s.isRunning && !recentlyStopped) {
+      const syncedActive = {
+        isRunning: true,
+        startTimestamp: Number(s.startTimestamp),
+        startTime: s.startTime,
+        date: s.date,
+        taskId: s.taskId || null,
+        taskTitle: s.taskTitle || '',
+        baseAccumulatedSeconds: Number(s.baseAccumulatedSeconds) || 0,
+        status: s.status || 'running',
+      };
+      setActiveWorkSession((prev) => {
+        if (
+          prev?.isRunning &&
+          Number(prev.startTimestamp) === syncedActive.startTimestamp &&
+          Number(prev.baseAccumulatedSeconds) === syncedActive.baseAccumulatedSeconds &&
+          prev.taskId === syncedActive.taskId
+        ) {
+          return prev;
+        }
+        storageService.saveActiveWorkSession(syncedActive);
+        return syncedActive;
+      });
+      return true;
+    } else if ((!s || !s.isRunning) && !recentlyStopped && !recentlyStarted) {
+      const wasRunning = Boolean(activeWorkSessionRef.current?.isRunning);
+      if (wasRunning) {
+        storageService.saveActiveWorkSession(null);
+        setActiveWorkSession(null);
+        return 'stopped';
+      }
+      return false;
+    }
+    return false;
+  }, []);
 
   // Real-time backend data synchronization across Web & Mobile
   const fetchAllData = useCallback(async (options = {}) => {
     const currentUser = authUser || storageService.getUser();
     if (!currentUser) return;
-    setIsSyncing(true);
+    if (isFetchingRef.current) {
+      pendingSyncRef.current = true;
+      return;
+    }
+    isFetchingRef.current = true;
+    lastSyncAttemptRef.current = Date.now();
+    if (!options.silent) {
+      setIsSyncing(true);
+    }
     try {
       let tasksRes, categoriesRes, goalsRes, eventsRes, workSessionsRes, deviationsRes, requestsRes, reportsRes, activeSessionRes, settingsRes;
 
@@ -277,6 +333,7 @@ export function AppProvider({ children }) {
         dispatch(setEvents([...eventsRes.data, ...localEvents]));
       }
       if (workSessionsRes?.data && Array.isArray(workSessionsRes.data)) {
+        latestServerSessionIdRef.current = workSessionsRes.data[0]?.id || null;
         const serverIds = new Set(workSessionsRes.data.map((s) => s.id));
         const stored = storageService.getWorkSessions();
         const localSessions = (Array.isArray(stored) ? stored : []).filter((s) => !serverIds.has(s.id));
@@ -348,32 +405,7 @@ export function AppProvider({ children }) {
 
       // Synchronize Live Active Work Session with Mobile & Backend
       if (activeSessionRes && activeSessionRes.success !== false) {
-        const s = activeSessionRes.data;
-        const recentlyStopped = Date.now() - lastStoppedWorkSessionAtRef.current < 6000;
-        const recentlyStarted = Date.now() - lastStartedWorkSessionAtRef.current < 6000;
-
-        if (s && s.isRunning && !recentlyStopped) {
-          const syncedActive = {
-            isRunning: true,
-            startTimestamp: Number(s.startTimestamp),
-            startTime: s.startTime,
-            date: s.date,
-            taskId: s.taskId || null,
-            taskTitle: s.taskTitle || '',
-            baseAccumulatedSeconds: Number(s.baseAccumulatedSeconds) || 0,
-            status: s.status || 'running',
-          };
-          setActiveWorkSession(syncedActive);
-          storageService.saveActiveWorkSession(syncedActive);
-        } else if ((!s || !s.isRunning) && !recentlyStopped && !recentlyStarted) {
-          setActiveWorkSession((prev) => {
-            if (prev?.isRunning) {
-              storageService.saveActiveWorkSession(null);
-              return null;
-            }
-            return prev;
-          });
-        }
+        applyActiveSessionPayload(activeSessionRes.data);
       }
 
       setLastSyncedAt(Date.now());
@@ -387,15 +419,76 @@ export function AppProvider({ children }) {
     } catch (err) {
       console.warn('Backend sync warning:', err);
     } finally {
-      setTimeout(() => setIsSyncing(false), 500);
+      isFetchingRef.current = false;
+      if (!options.silent) {
+        setTimeout(() => setIsSyncing(false), 500);
+      }
+      if (pendingSyncRef.current) {
+        pendingSyncRef.current = false;
+        fetchAllData({ silent: true });
+      }
     }
-  }, [dispatch, showToast, authUser]);
+  }, [dispatch, showToast, authUser, applyActiveSessionPayload]);
 
   useEffect(() => {
     const currentUser = authUser || storageService.getUser();
     if (!currentUser) return;
+
+    // 1. Initial fetch upon login/mount
     fetchAllData();
-  }, [fetchAllData, authUser]);
+
+    // 2. Real-time Server-Sent Events (SSE): instant push sync whenever any API mutates backend data
+    let eventSource = null;
+    try {
+      eventSource = new EventSource(`${API_BASE_URL}/sync/stream`);
+      eventSource.addEventListener('sync', () => {
+        fetchAllData({ silent: true });
+      });
+    } catch { }
+
+    // 3. Fast 2-second active timer sync while tab is visible (fallback)
+    const activeTimerSyncInterval = setInterval(async () => {
+      if (document.visibilityState !== 'visible' || isFetchingRef.current) return;
+      try {
+        const res = await api.getActiveWorkSession();
+        if (res && res.success !== false) {
+          const outcome = applyActiveSessionPayload(res.data);
+          const remoteLatestId = res.meta?.latestSessionId || null;
+          const hasNewSession = Boolean(remoteLatestId && remoteLatestId !== latestServerSessionIdRef.current);
+          if (outcome === 'stopped' || hasNewSession) {
+            fetchAllData({ silent: true });
+          }
+        }
+      } catch { }
+    }, 2000);
+
+    // 3. Full background auto-sync every 10s while tab is visible so mobile changes appear automatically
+    const syncInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchAllData({ silent: true });
+      }
+    }, 10000);
+
+    // 4. Immediate sync when returning to the browser tab or focusing the window
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncAttemptRef.current > 500) {
+        fetchAllData({ silent: true });
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleFocusOrVisible);
+    window.addEventListener('focus', handleFocusOrVisible);
+
+    return () => {
+      if (eventSource) {
+        eventSource.close();
+      }
+      clearInterval(activeTimerSyncInterval);
+      clearInterval(syncInterval);
+      document.removeEventListener('visibilitychange', handleFocusOrVisible);
+      window.removeEventListener('focus', handleFocusOrVisible);
+    };
+  }, [fetchAllData, authUser, applyActiveSessionPayload]);
 
 
   // Confirmation Modal

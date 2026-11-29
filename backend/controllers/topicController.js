@@ -1,6 +1,61 @@
 const { Op } = require('sequelize');
 const { Section, Subsection, Topic, Subtopic, KnowledgeItem, Plan } = require('../models');
 
+/**
+ * Recalculate completion upward:
+ * If all direct children of a subtopic are completed -> parent subtopic is completed.
+ * If all top-level subtopics of a topic are completed -> topic is completed.
+ */
+async function recalculateAncestorsCompletion(topicId, parentSubtopicId) {
+  let currentParentId = parentSubtopicId || null;
+  const visited = new Set();
+
+  while (currentParentId && !visited.has(currentParentId)) {
+    visited.add(currentParentId);
+    const parentSub = await Subtopic.findByPk(currentParentId);
+    if (!parentSub) break;
+
+    const children = await Subtopic.findAll({
+      where: { parentSubtopicId: currentParentId },
+      attributes: ['id', 'isCompleted'],
+    });
+    if (children.length > 0) {
+      const allDone = children.every((c) => Boolean(c.isCompleted));
+      if (Boolean(parentSub.isCompleted) !== allDone) {
+        await parentSub.update({ isCompleted: allDone });
+      }
+    }
+    currentParentId = parentSub.parentSubtopicId || null;
+  }
+
+  if (topicId) {
+    const topic = await Topic.findByPk(topicId);
+    if (topic) {
+      const topSubs = await Subtopic.findAll({
+        where: { topicId, parentSubtopicId: null },
+        attributes: ['id', 'isCompleted'],
+      });
+      if (topSubs.length > 0) {
+        const allDone = topSubs.every((s) => Boolean(s.isCompleted));
+        if (Boolean(topic.isCompleted) !== allDone) {
+          await topic.update({ isCompleted: allDone });
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Cascade completion downward to all descendants of a subtopic.
+ */
+async function cascadeSubtopicChildren(parentId, isCompleted) {
+  const children = await Subtopic.findAll({ where: { parentSubtopicId: parentId } });
+  for (const child of children) {
+    await child.update({ isCompleted });
+    await cascadeSubtopicChildren(child.id, isCompleted);
+  }
+}
+
 exports.getSubsectionsBySection = async (req, res, next) => {
   try {
     const { sectionId } = req.params;
@@ -426,7 +481,7 @@ exports.getSubtopicById = async (req, res, next) => {
 
 exports.createSubtopic = async (req, res, next) => {
   try {
-    const { id, title, description, topicId, orderIndex } = req.body;
+    const { id, title, description, topicId, parentSubtopicId, orderIndex } = req.body;
 
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, message: 'Subtopic title is required' });
@@ -444,20 +499,29 @@ exports.createSubtopic = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Topic not found' });
     }
 
+    const parentId = parentSubtopicId || null;
+    if (parentId) {
+      const parentSub = await Subtopic.findByPk(parentId);
+      if (!parentSub) {
+        return res.status(404).json({ success: false, message: 'Parent subtopic not found' });
+      }
+    }
+
     const duplicate = await Subtopic.findOne({
       where: {
         title: title.trim(),
         topicId,
-        userId: req.userId,
+        parentSubtopicId: parentId,
+        userId: req.userId || null,
       },
     });
     if (duplicate) {
-      return res.status(409).json({ success: false, message: `Subtopic "${title.trim()}" already exists in this topic` });
+      return res.status(409).json({ success: false, message: `Subtopic "${title.trim()}" already exists at this level` });
     }
 
     let finalOrderIndex = orderIndex;
     if (finalOrderIndex === undefined || finalOrderIndex === null) {
-      const maxOrder = await Subtopic.max('orderIndex', { where: { topicId } });
+      const maxOrder = await Subtopic.max('orderIndex', { where: { topicId, parentSubtopicId: parentId } });
       finalOrderIndex = (maxOrder || 0) + 1;
     }
 
@@ -466,11 +530,56 @@ exports.createSubtopic = async (req, res, next) => {
       title: title.trim(),
       description: description?.trim() || null,
       topicId,
+      parentSubtopicId: parentId,
       orderIndex: Number(finalOrderIndex) || 0,
+      isCompleted: false,
       userId: req.userId || null,
     });
 
+    await recalculateAncestorsCompletion(topicId, parentId);
+
     res.status(201).json({ success: true, data: subtopic });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.toggleTopicComplete = async (req, res, next) => {
+  try {
+    const where = { id: req.params.id };
+    if (req.userId) where.userId = req.userId;
+    const topic = await Topic.findOne({ where });
+    if (!topic) {
+      return res.status(404).json({ success: false, message: 'Topic not found' });
+    }
+
+    const nextDone = req.body?.isCompleted !== undefined ? Boolean(req.body.isCompleted) : !Boolean(topic.isCompleted);
+    await topic.update({ isCompleted: nextDone });
+
+    // Cascade downward to all subtopics under this topic
+    await Subtopic.update({ isCompleted: nextDone }, { where: { topicId: topic.id } });
+
+    res.json({ success: true, data: topic });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.toggleSubtopicComplete = async (req, res, next) => {
+  try {
+    const where = { id: req.params.id };
+    if (req.userId) where.userId = req.userId;
+    const subtopic = await Subtopic.findOne({ where });
+    if (!subtopic) {
+      return res.status(404).json({ success: false, message: 'Subtopic not found' });
+    }
+
+    const nextDone = req.body?.isCompleted !== undefined ? Boolean(req.body.isCompleted) : !Boolean(subtopic.isCompleted);
+    await subtopic.update({ isCompleted: nextDone });
+    await cascadeSubtopicChildren(subtopic.id, nextDone);
+    await recalculateAncestorsCompletion(subtopic.topicId, subtopic.parentSubtopicId);
+
+    res.json({ success: true, data: subtopic });
   } catch (error) {
     next(error);
   }
@@ -547,6 +656,7 @@ exports.deleteSubtopic = async (req, res, next) => {
     }
 
     await subtopic.destroy();
+    await recalculateAncestorsCompletion(subtopic.topicId, subtopic.parentSubtopicId);
     res.json({ success: true, message: 'Subtopic deleted successfully' });
   } catch (error) {
     next(error);

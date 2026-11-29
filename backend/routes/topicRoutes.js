@@ -17,6 +17,7 @@ router.get('/topic/subsection/:subsectionId', topicController.getTopicsBySubsect
 router.get('/topic/:id', topicController.getTopicById);
 router.post('/topic', topicController.createTopic);
 router.put('/topic/:id', topicController.updateTopic);
+router.patch('/topic/:id/toggle', topicController.toggleTopicComplete);
 router.delete('/topic/:id', topicController.deleteTopic);
 
 // Subtopics
@@ -24,6 +25,7 @@ router.get('/subtopic/topic/:topicId', topicController.getSubtopicsByTopic);
 router.get('/subtopic/:id', topicController.getSubtopicById);
 router.post('/subtopic', topicController.createSubtopic);
 router.put('/subtopic/:id', topicController.updateSubtopic);
+router.patch('/subtopic/:id/toggle', topicController.toggleSubtopicComplete);
 router.delete('/subtopic/:id', topicController.deleteSubtopic);
 
 module.exports = router;

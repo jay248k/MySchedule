@@ -168,29 +168,29 @@ export function Categories() {
   const totalTasksCount = tasks.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       {/* 1. Page Header with View Switcher */}
       <div
         className="card"
         style={{
-          padding: '14px 20px',
+          padding: '10px 14px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '12px',
+          gap: '10px',
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 style={{ fontSize: '1.08rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
             Category Management & Analytics
           </h1>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '2px', margin: 0 }}>
-            Organize, color-code, and track trajectory trends across all life and work domains.
+          <p style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', margin: '1px 0 0' }}>
+            Organize, color-code, and track trajectory trends across all domains.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           {/* View Mode Toggle */}
           <div
             style={{
@@ -205,38 +205,38 @@ export function Categories() {
             <button
               type="button"
               className={`btn btn-sm ${viewMode === 'both' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.78rem', padding: '4px 10px', height: '28px' }}
+              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
               onClick={() => setViewMode('both')}
             >
-              <Layers size={13} /> Both Views
+              <Layers size={12} /> Both
             </button>
             <button
               type="button"
               className={`btn btn-sm ${viewMode === 'charts' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.78rem', padding: '4px 10px', height: '28px' }}
+              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
               onClick={() => setViewMode('charts')}
             >
-              <BarChart2 size={13} /> Chart View
+              <BarChart2 size={12} /> Charts
             </button>
             <button
               type="button"
               className={`btn btn-sm ${viewMode === 'cards' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.78rem', padding: '4px 10px', height: '28px' }}
+              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
               onClick={() => setViewMode('cards')}
             >
-              <LayoutGrid size={13} /> Cards View
+              <LayoutGrid size={12} /> Cards
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => openModal('bulk-import', { type: 'categories' })}
               id="btn-bulk-import-categories"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '30px', fontSize: '0.78rem', padding: '0 10px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '28px', fontSize: '0.74rem', padding: '0 10px' }}
             >
-              <UploadCloud size={14} />
+              <UploadCloud size={13} />
               <span>Bulk Import</span>
             </button>
             <button
@@ -244,9 +244,9 @@ export function Categories() {
               className="btn btn-primary btn-sm"
               onClick={() => openModal('category')}
               id="btn-add-category"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '30px', fontSize: '0.78rem', padding: '0 12px' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '28px', fontSize: '0.74rem', padding: '0 10px' }}
             >
-              <Plus size={14} />
+              <Plus size={13} />
               <span>Create Category</span>
             </button>
           </div>
@@ -257,16 +257,16 @@ export function Categories() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '12px',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+          gap: '10px',
         }}
       >
         {/* Total Categories */}
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
+              width: '32px',
+              height: '32px',
               borderRadius: 'var(--radius-md)',
               background: 'var(--primary-light)',
               color: 'var(--primary-color)',
@@ -276,20 +276,20 @@ export function Categories() {
               flexShrink: 0,
             }}
           >
-            <Tag size={18} />
+            <Tag size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Categories</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>{categories.length}</div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Categories</div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>{categories.length}</div>
           </div>
         </div>
 
         {/* Total Categorized Tasks */}
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
+              width: '32px',
+              height: '32px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(16, 185, 129, 0.12)',
               color: 'var(--success)',
@@ -299,20 +299,20 @@ export function Categories() {
               flexShrink: 0,
             }}
           >
-            <ListTodo size={18} />
+            <ListTodo size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Logged Tasks</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--success)', lineHeight: 1.2 }}>{totalTasksCount}</div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Logged Tasks</div>
+            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--success)', lineHeight: 1.2 }}>{totalTasksCount}</div>
           </div>
         </div>
 
         {/* Most Active Category */}
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
+              width: '32px',
+              height: '32px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(139, 92, 246, 0.12)',
               color: '#8B5CF6',
@@ -322,22 +322,22 @@ export function Categories() {
               flexShrink: 0,
             }}
           >
-            <Award size={18} />
+            <Award size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Most Active Domain</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Most Active Domain</div>
+            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
               {topVolumeCat.name} ({topVolumeCat.total})
             </div>
           </div>
         </div>
 
         {/* Highest Completion Rate */}
-        <div className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
+              width: '32px',
+              height: '32px',
               borderRadius: 'var(--radius-md)',
               background: 'rgba(245, 158, 11, 0.12)',
               color: '#F59E0B',
@@ -347,11 +347,11 @@ export function Categories() {
               flexShrink: 0,
             }}
           >
-            <Sparkles size={18} />
+            <Sparkles size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Top Completion Rate</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#F59E0B', lineHeight: 1.2 }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Top Completion Rate</div>
+            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#F59E0B', lineHeight: 1.2 }}>
               {bestRateCat.name} ({bestRateCat.rate}%)
             </div>
           </div>
@@ -415,7 +415,7 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 180, marginTop: '8px' }}>
+                <div style={{ width: '100%', height: 155, marginTop: '6px' }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.15)" />
@@ -501,7 +501,7 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 210, marginTop: '8px' }}>
+                <div style={{ width: '100%', height: 185, marginTop: '6px' }}>
                   {pieData.length === 0 ? (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
                       No tasks assigned to categories yet.

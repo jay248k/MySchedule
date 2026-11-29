@@ -37,10 +37,12 @@ export function ScreenTimePage() {
   const [dynamicApps, setDynamicApps] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Inline New App Creator inside modal
+  // Inline New App Creator & Manage Apps state
   const [showNewAppCreator, setShowNewAppCreator] = useState(false);
   const [newAppNameInput, setNewAppNameInput] = useState('');
+  const [newAppLimitInput, setNewAppLimitInput] = useState('60');
   const [newAppColorInput, setNewAppColorInput] = useState('#EC4899');
+  const [editingDynamicAppId, setEditingDynamicAppId] = useState(null);
   const [savingNewApp, setSavingNewApp] = useState(false);
 
   // Modal 0: Manage User's Apps in DB
@@ -94,6 +96,16 @@ export function ScreenTimePage() {
     const map = {};
     dynamicApps.forEach((a) => {
       if (a.appName) map[a.appName.toLowerCase()] = a.color || '#EC4899';
+    });
+    return map;
+  }, [dynamicApps]);
+
+  const appLimitMap = useMemo(() => {
+    const map = {};
+    dynamicApps.forEach((a) => {
+      if (a.appName && a.dailyLimitMinutes) {
+        map[a.appName.toLowerCase()] = Number(a.dailyLimitMinutes);
+      }
     });
     return map;
   }, [dynamicApps]);
@@ -162,11 +174,31 @@ export function ScreenTimePage() {
     setAppModalTarget(dailyEntry);
     setShowNewAppCreator(false);
     setNewAppNameInput('');
+    setNewAppLimitInput('60');
+    setEditingDynamicAppId(null);
+    const toHHMM = (mins) => {
+      const m = Math.max(0, Number(mins) || 0);
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
     const suggested = dailyEntry.unallocatedMinutes > 0 ? Math.min(30, dailyEntry.unallocatedMinutes) : 15;
     setAppForm({
       appName: dynamicApps[0]?.appName || '',
-      spentMinutes: String(suggested),
+      spentMinutes: toHHMM(suggested),
       notes: '',
+    });
+  };
+
+  const openEditAppModal = (dailyEntry, app) => {
+    setAppModalTarget(dailyEntry);
+    setShowNewAppCreator(false);
+    setNewAppNameInput('');
+    setNewAppLimitInput('60');
+    setEditingDynamicAppId(null);
+    const m = Math.max(0, Number(app.spentMinutes) || 0);
+    setAppForm({
+      appName: app.appName || '',
+      spentMinutes: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`,
+      notes: app.notes || '',
     });
   };
 
@@ -175,24 +207,42 @@ export function ScreenTimePage() {
     setSavingNewApp(true);
     try {
       const res = await api.saveScreenTimeApp({
+        ...(editingDynamicAppId ? { id: editingDynamicAppId } : {}),
         appName: newAppNameInput.trim(),
+        dailyLimitMinutes: Math.max(1, parseInt(newAppLimitInput, 10) || 60),
         color: newAppColorInput,
       });
       if (res?.success && res.data) {
         setAppForm((prev) => ({ ...prev, appName: res.data.appName }));
         setNewAppNameInput('');
+        setNewAppLimitInput('60');
+        setEditingDynamicAppId(null);
         setShowNewAppCreator(false);
-        const appsRes = await api.getScreenTimeApps().catch(() => null);
-        if (appsRes?.success && Array.isArray(appsRes.data)) {
-          setDynamicApps(appsRes.data);
-        }
-        showToast({ type: 'success', title: 'App Added', message: `${res.data.appName} added to your dynamic apps.` });
+        await fetchEntries();
+        showToast({
+          type: 'success',
+          title: editingDynamicAppId ? 'App Updated' : 'App Added',
+          message: `${res.data.appName} (limit ${formatDuration(res.data.dailyLimitMinutes)}) saved.`,
+        });
       }
     } catch (err) {
       showToast({ type: 'error', title: 'Failed', message: err.message || 'Could not save app.' });
     } finally {
       setSavingNewApp(false);
     }
+  };
+
+  const handleEditDynamicApp = (appObj) => {
+    setEditingDynamicAppId(appObj.id);
+    setNewAppNameInput(appObj.appName || '');
+    setNewAppLimitInput(String(appObj.dailyLimitMinutes || 60));
+    setNewAppColorInput(appObj.color || '#EC4899');
+  };
+
+  const handleCancelEditDynamicApp = () => {
+    setEditingDynamicAppId(null);
+    setNewAppNameInput('');
+    setNewAppLimitInput('60');
   };
 
   const handleDeleteDynamicApp = async (appId, e) => {
@@ -215,18 +265,26 @@ export function ScreenTimePage() {
 
     setSavingApp(true);
     try {
+      const str = String(appForm.spentMinutes || '').trim();
+      let parsedSpent = 0;
+      if (str.includes(':')) {
+        const [hStr, mStr] = str.split(':');
+        parsedSpent = (Math.max(0, parseInt(hStr, 10) || 0) * 60) + Math.max(0, Math.min(59, parseInt(mStr, 10) || 0));
+      } else {
+        parsedSpent = Math.max(0, parseInt(str, 10) || 0);
+      }
       const res = await api.addAppUnderDailyScreenTime({
         dailyScreenTimeId: appModalTarget.id,
         date: appModalTarget.date,
         appName: appForm.appName.trim(),
-        spentMinutes: parseInt(appForm.spentMinutes, 10) || 0,
+        spentMinutes: parsedSpent,
         notes: appForm.notes,
       });
       if (res?.success) {
         showToast({
           type: 'success',
           title: 'App Time Added',
-          message: `Added ${appForm.appName} (${appForm.spentMinutes}m) under ${appModalTarget.date}.`,
+          message: `Added ${appForm.appName} (${formatDuration(parsedSpent)}) under ${appModalTarget.date}.`,
         });
         setAppModalTarget(null);
         fetchEntries();
@@ -279,7 +337,7 @@ export function ScreenTimePage() {
   }, [dailyEntries, todayStr]);
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1320px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ padding: '16px 20px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
       {/* Theme-Matched Header Banner */}
       <div
         style={{
@@ -287,19 +345,19 @@ export function ScreenTimePage() {
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '16px',
-          padding: '18px 24px',
-          borderRadius: '16px',
+          gap: '12px',
+          padding: '12px 16px',
+          borderRadius: '12px',
           background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%)',
           border: '1px solid rgba(236, 72, 153, 0.25)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
-              width: '46px',
-              height: '46px',
-              borderRadius: '12px',
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
               background: 'rgba(236, 72, 153, 0.18)',
               border: '1px solid rgba(236, 72, 153, 0.3)',
               display: 'flex',
@@ -309,53 +367,37 @@ export function ScreenTimePage() {
               flexShrink: 0,
             }}
           >
-            <Smartphone size={22} />
+            <Smartphone size={18} />
           </div>
           <div>
-            <span
-              style={{
-                display: 'inline-block',
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                color: '#EC4899',
-                background: 'rgba(236, 72, 153, 0.16)',
-                padding: '2px 8px',
-                borderRadius: '5px',
-                marginBottom: '4px',
-              }}
-            >
-              MOBILE SCREEN TIME
-            </span>
-            <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h1 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: 'var(--text-primary)' }}>
               Mobile Screen Time Manager
             </h1>
-            <p style={{ margin: '2px 0 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              Step 1: Log your daily Total Screen Time • Step 2: Add individual app breakdowns under that total.
+            <p style={{ margin: '1px 0 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+              Log daily Total Screen Time and individual app breakdowns.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setIsManageAppsModalOpen(true)}
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '7px',
-              padding: '10px 16px',
-              borderRadius: '10px',
+              gap: '6px',
+              padding: '7px 12px',
+              borderRadius: '8px',
               background: 'var(--card-bg)',
               color: 'var(--text-primary)',
               fontWeight: 700,
-              fontSize: '0.84rem',
+              fontSize: '0.78rem',
               border: '1px solid var(--border-color)',
               cursor: 'pointer',
             }}
           >
-            <Layers size={15} />
+            <Layers size={14} />
             <span>Manage Apps ({dynamicApps.length})</span>
           </button>
 
@@ -365,48 +407,48 @@ export function ScreenTimePage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '8px',
-              padding: '10px 18px',
-              borderRadius: '10px',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
               background: '#EC4899',
               color: '#FFFFFF',
               fontWeight: 700,
-              fontSize: '0.86rem',
+              fontSize: '0.8rem',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(236, 72, 153, 0.3)',
+              boxShadow: '0 2px 10px rgba(236, 72, 153, 0.28)',
             }}
           >
-            <Plus size={16} />
+            <Plus size={14} />
             <span>Add Total Screen Time</span>
           </button>
         </div>
       </div>
 
       {/* KPI Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
         {[
-          { label: "Today's Total Screen Time", value: stats.todayTotal, sub: `${stats.todayApps} apps added today`, color: '#EC4899', icon: <Smartphone size={18} /> },
-          { label: 'Average Daily Screen Time', value: stats.avgDaily, sub: `Across ${stats.totalDays} logged days`, color: '#8B5CF6', icon: <Clock size={18} /> },
-          { label: 'Total App Breakdowns', value: stats.totalAppsCount, sub: 'Apps linked under daily totals', color: '#3B82F6', icon: <Layers size={18} /> },
+          { label: "Today's Total Screen Time", value: stats.todayTotal, sub: `${stats.todayApps} apps added today`, color: '#EC4899', icon: <Smartphone size={16} /> },
+          { label: 'Average Daily Screen Time', value: stats.avgDaily, sub: `Across ${stats.totalDays} logged days`, color: '#8B5CF6', icon: <Clock size={16} /> },
+          { label: 'Total App Breakdowns', value: stats.totalAppsCount, sub: 'Apps linked under daily totals', color: '#3B82F6', icon: <Layers size={16} /> },
         ].map((kpi) => (
           <div
             key={kpi.label}
             style={{
-              padding: '16px 18px',
-              borderRadius: '14px',
+              padding: '11px 14px',
+              borderRadius: '11px',
               background: 'var(--card-bg)',
               border: '1px solid var(--border-color)',
               display: 'flex',
               alignItems: 'center',
-              gap: '14px',
+              gap: '11px',
             }}
           >
             <div
               style={{
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
+                width: '34px',
+                height: '34px',
+                borderRadius: '9px',
                 background: `${kpi.color}18`,
                 color: kpi.color,
                 display: 'flex',
@@ -418,9 +460,9 @@ export function ScreenTimePage() {
               {kpi.icon}
             </div>
             <div>
-              <div style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{kpi.label}</div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpi.value}</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{kpi.sub}</div>
+              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{kpi.label}</div>
+              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpi.value}</div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{kpi.sub}</div>
             </div>
           </div>
         ))}
@@ -470,7 +512,7 @@ export function ScreenTimePage() {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {dailyEntries.map((entry) => {
             const pctAllocated = entry.totalMinutes > 0 ? Math.min(100, Math.round((entry.allocatedMinutes / entry.totalMinutes) * 100)) : 0;
             return (
@@ -478,41 +520,38 @@ export function ScreenTimePage() {
                 key={entry.id}
                 className="card"
                 style={{
-                  padding: '20px 24px',
-                  borderRadius: '16px',
+                  padding: '12px 16px',
+                  borderRadius: '12px',
                   background: 'var(--card-bg)',
                   border: `1px solid ${entry.isOverLimit ? 'rgba(239, 68, 68, 0.35)' : 'var(--border-color)'}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '16px',
+                  gap: '10px',
                 }}
               >
                 {/* Card Header: Date, Total Screen Time & Actions */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div
                       style={{
-                        padding: '8px 12px',
-                        borderRadius: '10px',
+                        padding: '5px 10px',
+                        borderRadius: '8px',
                         background: 'rgba(236, 72, 153, 0.12)',
                         color: '#EC4899',
                         fontWeight: 800,
-                        fontSize: '0.84rem',
+                        fontSize: '0.78rem',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '6px',
+                        gap: '5px',
                       }}
                     >
-                      <Calendar size={15} />
+                      <Calendar size={13} />
                       <span>{entry.date}</span>
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '1.08rem', fontWeight: 900, color: 'var(--text-primary)' }}>
                           Total: {formatDuration(entry.totalMinutes)}
-                        </span>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                          ({entry.totalMinutes} mins)
                         </span>
                         {entry.targetLimitMinutes && (
                           <span
@@ -594,45 +633,25 @@ export function ScreenTimePage() {
                   </div>
                 </div>
 
-                {/* Allocation Progress Bar */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', fontWeight: 700, marginBottom: '6px' }}>
-                    <span style={{ color: '#3B82F6' }}>
-                      Apps Added: {formatDuration(entry.allocatedMinutes)} ({pctAllocated}%)
-                    </span>
-                    <span style={{ color: entry.isOverAllocated ? '#EF4444' : 'var(--text-muted)' }}>
-                      {entry.isOverAllocated
-                        ? `Apps exceed total by +${entry.allocatedMinutes - entry.totalMinutes}m`
-                        : `Unallocated / Other: ${formatDuration(entry.unallocatedMinutes)}`}
-                    </span>
-                  </div>
-                  <div style={{ height: '8px', borderRadius: '999px', background: 'var(--surface-bg)', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
-                    <div
-                      style={{
-                        height: '100%',
-                        width: `${pctAllocated}%`,
-                        background: entry.isOverAllocated ? '#EF4444' : 'linear-gradient(90deg, #EC4899, #8B5CF6)',
-                        borderRadius: '999px',
-                        transition: 'width 0.3s ease',
-                      }}
-                    />
-                  </div>
-                </div>
-
                 {/* Nested Apps Breakdown Under This Total */}
                 {entry.apps && entry.apps.length > 0 ? (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
                     {entry.apps.map((app) => {
-                      const appColor = appColorMap[(app.appName || '').toLowerCase()] || '#EC4899';
-                      const sharePct = entry.totalMinutes > 0 ? Math.round(((app.spentMinutes || 0) / entry.totalMinutes) * 100) : 0;
+                      const appKey = (app.appName || '').toLowerCase();
+                      const appColor = appColorMap[appKey] || '#EC4899';
+                      const spent = Number(app.spentMinutes) || 0;
+                      const regLimit = appLimitMap[appKey] ?? (app.targetLimitMinutes ? Number(app.targetLimitMinutes) : null);
+                      const isOverAppLimit = regLimit !== null && spent > regLimit;
+                      const overByMins = isOverAppLimit ? spent - regLimit : 0;
+                      const sharePct = entry.totalMinutes > 0 ? Math.round((spent / entry.totalMinutes) * 100) : 0;
                       return (
                         <div
                           key={app.id}
                           style={{
-                            padding: '12px 14px',
+                            padding: '10px 12px',
                             borderRadius: '10px',
-                            background: 'var(--surface-bg)',
-                            border: '1px solid var(--border-color)',
+                            background: isOverAppLimit ? 'rgba(239, 68, 68, 0.10)' : 'var(--surface-bg)',
+                            border: isOverAppLimit ? '1px solid rgba(239, 68, 68, 0.5)' : '1px solid var(--border-color)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -640,33 +659,69 @@ export function ScreenTimePage() {
                           }}
                         >
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: appColor, flexShrink: 0 }} />
-                              <span style={{ fontWeight: 800, fontSize: '0.9rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: isOverAppLimit ? '#EF4444' : appColor, flexShrink: 0 }} />
+                              <span style={{ fontWeight: 800, fontSize: '0.9rem', color: isOverAppLimit ? '#FCA5A5' : 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {app.appName}
                               </span>
+                              {isOverAppLimit && (
+                                <span
+                                  style={{
+                                    fontSize: '0.68rem',
+                                    fontWeight: 800,
+                                    padding: '2px 6px',
+                                    borderRadius: '5px',
+                                    background: 'rgba(239, 68, 68, 0.2)',
+                                    color: '#EF4444',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '3px',
+                                  }}
+                                >
+                                  <AlertTriangle size={10} /> +{overByMins}m over ({formatDuration(regLimit)} limit)
+                                </span>
+                              )}
                             </div>
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
-                              <strong style={{ color: appColor }}>{formatDuration(app.spentMinutes)}</strong> ({sharePct}% of total)
+                              <strong style={{ color: isOverAppLimit ? '#EF4444' : appColor }}>{formatDuration(spent)}</strong> ({sharePct}% of total)
+                              {!isOverAppLimit && regLimit !== null && (
+                                <span style={{ color: 'var(--text-muted)', marginLeft: '6px' }}>• Limit: {formatDuration(regLimit)}</span>
+                              )}
                             </div>
                             {app.notes && (
                               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>{app.notes}</div>
                             )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteApp(app.id)}
-                            title="Remove App"
-                            style={{
-                              background: 'transparent',
-                              border: 'none',
-                              color: 'var(--text-muted)',
-                              cursor: 'pointer',
-                              padding: '4px',
-                            }}
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => openEditAppModal(entry, app)}
+                              title="Edit App Time"
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: 'var(--text-secondary)',
+                                cursor: 'pointer',
+                                padding: '4px',
+                              }}
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteApp(app.id)}
+                              title="Remove App"
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                color: '#EF4444',
+                                cursor: 'pointer',
+                                padding: '4px',
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
@@ -725,22 +780,46 @@ export function ScreenTimePage() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', borderRadius: '12px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)' }}>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <input
                   type="text"
-                  placeholder="App name (e.g. Instagram, YouTube, BGMI)"
+                  placeholder="App name (e.g. Instagram, YouTube)"
                   value={newAppNameInput}
                   onChange={(e) => setNewAppNameInput(e.target.value)}
-                  style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.85rem' }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
+                  style={{ flex: '1 1 180px', padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.84rem' }}
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max="1440"
+                  placeholder="Limit (mins)"
+                  title="Daily Limit (Minutes)"
+                  value={newAppLimitInput}
+                  onChange={(e) => setNewAppLimitInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
+                  style={{ width: '96px', padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.84rem' }}
                 />
                 <button
                   type="button"
                   onClick={handleCreateDynamicApp}
                   disabled={savingNewApp || !newAppNameInput.trim()}
-                  style={{ padding: '9px 16px', borderRadius: '8px', background: '#10B981', color: '#FFFFFF', fontWeight: 700, fontSize: '0.82rem', border: 'none', cursor: 'pointer' }}
+                  style={{ padding: '8px 14px', borderRadius: '8px', background: editingDynamicAppId ? '#3B82F6' : '#10B981', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}
                 >
-                  {savingNewApp ? 'Adding...' : '+ Add App'}
+                  {savingNewApp ? 'Saving...' : editingDynamicAppId ? 'Save' : '+ Add App'}
                 </button>
+                {editingDynamicAppId && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEditDynamicApp}
+                    style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.8rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                Set daily limit in minutes (e.g. 30 for 30m, 60 for 1h). Exceeded days highlight in red.
               </div>
             </div>
 
@@ -757,23 +836,37 @@ export function ScreenTimePage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '10px 12px',
+                      padding: '9px 12px',
                       borderRadius: '10px',
-                      background: 'var(--surface-bg)',
-                      border: '1px solid var(--border-color)',
+                      background: editingDynamicAppId === appObj.id ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface-bg)',
+                      border: editingDynamicAppId === appObj.id ? '1px solid rgba(59, 130, 246, 0.45)' : '1px solid var(--border-color)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: appObj.color || '#EC4899' }} />
-                      <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-primary)' }}>{appObj.appName}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: appObj.color || '#EC4899', flexShrink: 0 }} />
+                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{appObj.appName}</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', background: 'rgba(139, 92, 246, 0.14)', color: '#A78BFA' }}>
+                        Limit: {formatDuration(appObj.dailyLimitMinutes || 60)}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteDynamicApp(appObj.id, e)}
-                      style={{ background: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '4px' }}
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleEditDynamicApp(appObj)}
+                        title="Edit App & Limit"
+                        style={{ background: 'transparent', border: 'none', color: '#60A5FA', cursor: 'pointer', padding: '4px' }}
+                      >
+                        <Edit2 size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteDynamicApp(appObj.id, e)}
+                        title="Delete App"
+                        style={{ background: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '4px' }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
@@ -1001,12 +1094,29 @@ export function ScreenTimePage() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <input
                         type="text"
-                        placeholder="Enter app name (e.g. Instagram, YouTube)"
+                        placeholder="Enter app name (e.g. Instagram)"
                         value={newAppNameInput}
                         onChange={(e) => setNewAppNameInput(e.target.value)}
                         style={{
                           flex: 1,
                           padding: '7px 10px',
+                          borderRadius: '7px',
+                          background: 'var(--card-bg)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-primary)',
+                          fontSize: '0.8rem',
+                        }}
+                      />
+                      <input
+                        type="number"
+                        min="1"
+                        max="1440"
+                        placeholder="Limit (m)"
+                        value={newAppLimitInput}
+                        onChange={(e) => setNewAppLimitInput(e.target.value)}
+                        style={{
+                          width: '78px',
+                          padding: '7px 8px',
                           borderRadius: '7px',
                           background: 'var(--card-bg)',
                           border: '1px solid var(--border-color)',
@@ -1056,13 +1166,14 @@ export function ScreenTimePage() {
 
               <div>
                 <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
-                  Time Spent (Minutes) <span className="required-star">*</span>
+                  Time Spent (HH:MM) <span className="required-star">*</span>
                 </label>
                 <input
-                  type="number"
-                  min="1"
-                  max="1440"
+                  type="text"
                   required
+                  placeholder="HH:MM (e.g. 00:30 or 01:45)"
+                  pattern="^(\d{1,2}:[0-5]\d|\d+)$"
+                  title="Enter time in HH:MM format (e.g. 00:30 or 01:45)"
                   value={appForm.spentMinutes}
                   onChange={(e) => setAppForm({ ...appForm, spentMinutes: e.target.value })}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}

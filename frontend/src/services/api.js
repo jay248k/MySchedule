@@ -24,7 +24,7 @@ const resolveApiBaseUrl = () => {
   return 'http://localhost:5000/api';
 };
 
-const API_BASE_URL = resolveApiBaseUrl();
+export const API_BASE_URL = resolveApiBaseUrl();
 
 /**
  * Custom Axios client configured for MySchedule API
@@ -180,7 +180,7 @@ export const api = {
 
   // Work Tracker & Time Sessions
   getWorkSessions: (params = {}) => apiClient.get('/work-sessions', { params }),
-  getActiveWorkSession: () => apiClient.get('/work-sessions/active'),
+  getActiveWorkSession: () => apiClient.get('/work-sessions/active', { params: { _t: Date.now() } }),
   setActiveWorkSession: (payload) => apiClient.post('/work-sessions/active', payload),
   clearActiveWorkSession: () => apiClient.delete('/work-sessions/active'),
   createWorkSession: (payload) => apiClient.post('/work-sessions', payload),
@@ -214,7 +214,7 @@ export const api = {
   search: (q) => apiClient.get('/search', { params: { q } }),
 
   // Dashboard Aggregated Summary & Fast Bootstrap
-  getBootstrap: () => apiClient.get('/dashboard/bootstrap'),
+  getBootstrap: () => apiClient.get('/dashboard/bootstrap', { params: { _t: Date.now() } }),
   getDashboardSummary: (date) => apiClient.get('/dashboard/summary', { params: { date } }),
   getAnalyticsCharts: (params = {}) => apiClient.get('/dashboard/analytics/charts', { params }),
   getScreenTimeReport: (date, params = {}) => apiClient.get(`/dashboard/analytics/screen-time/${date}`, { params }),
@@ -262,12 +262,14 @@ export const api = {
   getTopic: (id) => apiClient.get(`/topics/topic/${id}`),
   createTopic: (payload) => apiClient.post('/topics/topic', payload),
   updateTopic: (id, payload) => apiClient.put(`/topics/topic/${id}`, payload),
+  toggleTopicComplete: (id, isCompleted) => apiClient.patch(`/topics/topic/${id}/toggle`, isCompleted !== undefined ? { isCompleted } : {}),
   deleteTopic: (id) => apiClient.delete(`/topics/topic/${id}`),
 
   getSubtopicsByTopic: (topicId) => apiClient.get(`/topics/subtopic/topic/${topicId}`),
   getSubtopic: (id) => apiClient.get(`/topics/subtopic/${id}`),
   createSubtopic: (payload) => apiClient.post('/topics/subtopic', payload),
   updateSubtopic: (id, payload) => apiClient.put(`/topics/subtopic/${id}`, payload),
+  toggleSubtopicComplete: (id, isCompleted) => apiClient.patch(`/topics/subtopic/${id}/toggle`, isCompleted !== undefined ? { isCompleted } : {}),
   deleteSubtopic: (id) => apiClient.delete(`/topics/subtopic/${id}`),
 
   // Curriculum Import
@@ -293,6 +295,13 @@ export const api = {
   // Lesson Chain
   getLessonChain: (subtopicId) => apiClient.get(`/knowledge/chain/${subtopicId}`),
   rebuildLessonChain: (subtopicId) => apiClient.post(`/knowledge/chain/${subtopicId}/rebuild`),
+
+  // Help Guides
+  getHelpGuides: () => apiClient.get('/help'),
+  getHelpGuide: (id) => apiClient.get(`/help/${id}`),
+  createHelpGuide: (payload) => apiClient.post('/help', payload),
+  updateHelpGuide: (id, payload) => apiClient.put(`/help/${id}`, payload),
+  deleteHelpGuide: (id) => apiClient.delete(`/help/${id}`),
 };
 
 export default api;

@@ -300,33 +300,62 @@ exports.getDynamicApps = async (req, res, next) => {
 exports.upsertDynamicApp = async (req, res, next) => {
   try {
     const userId = req.userId || null;
-    const { appName, color, dailyLimitMinutes, category } = req.body || {};
+    const { id, appName, color, dailyLimitMinutes, category } = req.body || {};
     if (!appName || !String(appName).trim()) {
       return res.status(400).json({ success: false, message: 'appName is required.' });
     }
 
     const cleanName = String(appName).trim();
-    let row = await ScreenTimeLimit.findOne({
-      where: { appName: { [Op.iLike]: cleanName }, ...(userId ? { userId } : {}) },
-    });
+    let row = null;
+    if (id) {
+      row = await ScreenTimeLimit.findByPk(id);
+    }
+    if (!row) {
+      row = await ScreenTimeLimit.findOne({
+        where: { appName: { [Op.iLike]: cleanName }, ...(userId ? { userId } : {}) },
+      });
+    }
+
+    const parsedLimit =
+      dailyLimitMinutes !== undefined && dailyLimitMinutes !== '' && dailyLimitMinutes !== null
+        ? Math.max(1, parseInt(dailyLimitMinutes, 10) || 30)
+        : row?.dailyLimitMinutes || 60;
 
     const payload = {
       appName: cleanName,
-      color: color || '#EC4899',
-      dailyLimitMinutes: dailyLimitMinutes !== undefined && dailyLimitMinutes !== '' && dailyLimitMinutes !== null
-        ? Math.max(1, parseInt(dailyLimitMinutes, 10) || 30)
-        : 60,
-      category: category || 'General',
+      color: color || row?.color || '#EC4899',
+      dailyLimitMinutes: parsedLimit,
+      category: category || row?.category || 'General',
       isActive: true,
-      userId: userId || null,
+      userId: userId || row?.userId || null,
     };
 
+    const previousName = row ? row.appName : null;
     if (row) {
       await row.update(payload);
     } else {
       payload.id = `stl-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       row = await ScreenTimeLimit.create(payload);
     }
+
+    // Recalculate exceeded status on existing logs for this app
+    const logWhere = previousName
+      ? { [Op.or]: [{ screenTimeLimitId: row.id }, { appName: { [Op.iLike]: previousName } }] }
+      : { appName: { [Op.iLike]: cleanName } };
+    const existingLogs = await ScreenTimeLog.findAll({ where: logWhere });
+    await Promise.all(
+      existingLogs.map((log) => {
+        const spent = Number(log.spentMinutes) || 0;
+        const isExceeded = spent > parsedLimit;
+        return log.update({
+          appName: cleanName,
+          screenTimeLimitId: row.id,
+          targetLimitMinutes: parsedLimit,
+          isExceeded,
+          exceededMinutes: isExceeded ? spent - parsedLimit : 0,
+        });
+      })
+    );
 
     res.json({ success: true, message: `${cleanName} saved to your apps.`, data: row });
   } catch (err) {

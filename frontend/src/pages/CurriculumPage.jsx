@@ -74,7 +74,7 @@ export function CurriculumPage() {
 
   const [showSubtopicModal, setShowSubtopicModal] = useState(false);
   const [editingSubtopic, setEditingSubtopic] = useState(null);
-  const [subtopicForm, setSubtopicForm] = useState({ title: '', description: '', topicId: '', orderIndex: 0 });
+  const [subtopicForm, setSubtopicForm] = useState({ title: '', description: '', topicId: '', parentSubtopicId: null, orderIndex: 0 });
 
   // UI state
   const [activeTab, setActiveTab] = useState('plans'); // 'plans' | 'import'
@@ -367,22 +367,46 @@ export function CurriculumPage() {
       }
       setShowSubtopicModal(false);
       setEditingSubtopic(null);
-      setSubtopicForm({ title: '', description: '', topicId: '', orderIndex: 0 });
+      setSubtopicForm({ title: '', description: '', topicId: '', parentSubtopicId: null, orderIndex: 0 });
       fetchPlanHierarchy(selectedPlan.id);
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
   };
 
-  const openSubtopicModal = (subtopic = null, topicId = '') => {
+  const openSubtopicModal = (subtopic = null, topicId = '', parentSubtopicId = null) => {
     if (subtopic) {
       setEditingSubtopic(subtopic);
-      setSubtopicForm({ title: subtopic.title, description: subtopic.description || '', topicId: subtopic.topicId, orderIndex: subtopic.orderIndex || 0 });
+      setSubtopicForm({
+        title: subtopic.title,
+        description: subtopic.description || '',
+        topicId: subtopic.topicId,
+        parentSubtopicId: subtopic.parentSubtopicId || null,
+        orderIndex: subtopic.orderIndex || 0,
+      });
     } else {
       setEditingSubtopic(null);
-      setSubtopicForm({ title: '', description: '', topicId, orderIndex: 0 });
+      setSubtopicForm({ title: '', description: '', topicId, parentSubtopicId: parentSubtopicId || null, orderIndex: 0 });
     }
     setShowSubtopicModal(true);
+  };
+
+  const handleToggleTopicComplete = async (topic) => {
+    try {
+      await api.toggleTopicComplete(topic.id, !topic.isCompleted);
+      fetchPlanHierarchy(selectedPlan.id);
+    } catch (err) {
+      showToast({ type: 'danger', title: 'Error', message: err.message });
+    }
+  };
+
+  const handleToggleSubtopicComplete = async (subtopic) => {
+    try {
+      await api.toggleSubtopicComplete(subtopic.id, !subtopic.isCompleted);
+      fetchPlanHierarchy(selectedPlan.id);
+    } catch (err) {
+      showToast({ type: 'danger', title: 'Error', message: err.message });
+    }
   };
 
   const handleDeleteSubtopic = async (subtopicId) => {
@@ -428,25 +452,55 @@ export function CurriculumPage() {
       );
     };
 
-    const renderSubtopics = (subtopics, indent = 3) => {
+    const renderSubtopics = (subtopics, indent = 3, parentPrefix = '') => {
       if (!subtopics || subtopics.length === 0) return null;
       return (
-        <div className="curriculum-subtopics" style={{ marginLeft: `${indent * 20}px` }}>
-          {subtopics.map(subtopic => (
-            <div key={subtopic.id} className="curriculum-node subtopic-node">
-              <div className="node-header" onClick={() => toggleNode(`subtopic-${subtopic.id}`)}>
-                <ChevronRight className={`node-chevron ${expandedNodes.has(`subtopic-${subtopic.id}`) ? 'expanded' : ''}`} />
-                <span className="node-icon"><FileText size={16} color="#8B5CF6" /></span>
-                <span className="node-title">{subtopic.title}</span>
-                <span className="node-badge">Subtopic</span>
-                <div className="node-actions">
-                  <button onClick={(e) => { e.stopPropagation(); openSubtopicModal(subtopic, subtopic.topicId); }} title="Edit"><Edit2 size={14} /></button>
-                  <button onClick={(e) => { e.stopPropagation(); handleDeleteSubtopic(subtopic.id); }} title="Delete" className="danger"><Trash2 size={14} /></button>
+        <div className="curriculum-subtopics" style={{ marginLeft: `${indent * 16}px` }}>
+          {subtopics.map((subtopic, sIdx) => {
+            const code = parentPrefix ? `${parentPrefix}.${sIdx + 1}` : `${sIdx + 1}`;
+            const isDone = Boolean(subtopic.isCompleted);
+            const hasChildren = Array.isArray(subtopic.children) && subtopic.children.length > 0;
+            const isExpanded = expandedNodes.has(`subtopic-${subtopic.id}`);
+            return (
+              <div key={subtopic.id} className="curriculum-node subtopic-node">
+                <div className={`node-header ${isDone ? 'is-completed' : ''}`} onClick={() => toggleNode(`subtopic-${subtopic.id}`)}>
+                  <ChevronRight className={`node-chevron ${isExpanded ? 'expanded' : ''}`} />
+                  <button
+                    type="button"
+                    className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleSubtopicComplete(subtopic);
+                    }}
+                    title={isDone ? 'Completed (Click to undo)' : 'Mark Subtopic Complete'}
+                  >
+                    {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
+                  </button>
+                  <span className="node-num-badge">{code}</span>
+                  <span className="node-title" style={{ textDecoration: isDone ? 'line-through' : 'none', opacity: isDone ? 0.78 : 1 }}>
+                    {subtopic.title}
+                  </span>
+                  <span className="node-badge">Subtopic {code}</span>
+                  <div className="node-actions">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openSubtopicModal(null, subtopic.topicId, subtopic.id);
+                      }}
+                      title={`Add Subtopic ${code}.1`}
+                    >
+                      <Plus size={14} color="#3B82F6" />
+                    </button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); openSubtopicModal(subtopic, subtopic.topicId, subtopic.parentSubtopicId); }} title="Edit"><Edit2 size={14} /></button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteSubtopic(subtopic.id); }} title="Delete" className="danger"><Trash2 size={14} /></button>
+                  </div>
                 </div>
+                {isExpanded && hasChildren && renderSubtopics(subtopic.children, 1, code)}
+                {isExpanded && renderLessons(subtopic.lessons, 1)}
               </div>
-              {expandedNodes.has(`subtopic-${subtopic.id}`) && renderLessons(subtopic.lessons, indent + 1)}
-            </div>
-          ))}
+            );
+          })}
         </div>
       );
     };
@@ -454,23 +508,41 @@ export function CurriculumPage() {
     const renderTopics = (topics, indent = 2) => {
       if (!topics || topics.length === 0) return null;
       return (
-        <div className="curriculum-topics" style={{ marginLeft: `${indent * 20}px` }}>
-          {topics.map(topic => (
-            <div key={topic.id} className="curriculum-node topic-node">
-              <div className="node-header" onClick={() => toggleNode(`topic-${topic.id}`)}>
-                <ChevronRight className={`node-chevron ${expandedNodes.has(`topic-${topic.id}`) ? 'expanded' : ''}`} />
-                <span className="node-icon"><Target size={16} color="#EC4899" /></span>
-                <span className="node-title">{topic.title}</span>
-                <span className="node-badge">Topic</span>
-                <div className="node-actions">
-                  <button onClick={(e) => { e.stopPropagation(); openTopicModal(topic, topic.subsectionId); }} title="Edit"><Edit2 size={14} /></button>
-                  <button onClick={(e) => { e.stopPropagation(); openSubtopicModal(null, topic.id); }} title="Add Subtopic"><Plus size={14} color="#8B5CF6" /></button>
-                  <button onClick={(e) => { e.stopPropagation(); handleDeleteTopic(topic.id); }} title="Delete" className="danger"><Trash2 size={14} /></button>
+        <div className="curriculum-topics" style={{ marginLeft: `${indent * 16}px` }}>
+          {topics.map((topic, tIdx) => {
+            const topicNum = String(tIdx + 1);
+            const isDone = Boolean(topic.isCompleted);
+            const isExpanded = expandedNodes.has(`topic-${topic.id}`);
+            return (
+              <div key={topic.id} className="curriculum-node topic-node">
+                <div className={`node-header ${isDone ? 'is-completed' : ''}`} onClick={() => toggleNode(`topic-${topic.id}`)}>
+                  <ChevronRight className={`node-chevron ${isExpanded ? 'expanded' : ''}`} />
+                  <button
+                    type="button"
+                    className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleToggleTopicComplete(topic);
+                    }}
+                    title={isDone ? 'Completed (Click to undo)' : 'Mark Topic Complete'}
+                  >
+                    {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
+                  </button>
+                  <span className="node-num-badge">{topicNum}</span>
+                  <span className="node-title" style={{ textDecoration: isDone ? 'line-through' : 'none', opacity: isDone ? 0.78 : 1 }}>
+                    {topic.title}
+                  </span>
+                  <span className="node-badge">Topic {topicNum}</span>
+                  <div className="node-actions">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); openSubtopicModal(null, topic.id, null); }} title={`Add Subtopic ${topicNum}.1`}><Plus size={14} color="#8B5CF6" /></button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); openTopicModal(topic, topic.subsectionId); }} title="Edit"><Edit2 size={14} /></button>
+                    <button type="button" onClick={(e) => { e.stopPropagation(); handleDeleteTopic(topic.id); }} title="Delete" className="danger"><Trash2 size={14} /></button>
+                  </div>
                 </div>
+                {isExpanded && renderSubtopics(topic.subtopics, 1, topicNum)}
               </div>
-              {expandedNodes.has(`topic-${topic.id}`) && renderSubtopics(topic.subtopics, indent + 1)}
-            </div>
-          ))}
+            );
+          })}
         </div>
       );
     };
@@ -534,7 +606,13 @@ export function CurriculumPage() {
             </div>
           </div>
           <div className="plan-actions">
-            <button onClick={() => openSectionModal(null, planHierarchy.id)} className="btn btn-primary btn-sm">
+            <button type="button" onClick={() => openPlanModal(planHierarchy)} className="btn btn-secondary btn-sm" title="Edit Plan">
+              <Edit2 size={13} /> Edit
+            </button>
+            <button type="button" onClick={() => handleDeletePlan(planHierarchy.id)} className="btn btn-secondary btn-sm" style={{ color: '#EF4444' }} title="Delete Plan">
+              <Trash2 size={13} /> Delete
+            </button>
+            <button type="button" onClick={() => openSectionModal(null, planHierarchy.id)} className="btn btn-primary btn-sm">
               <Plus size={14} /> Add Section
             </button>
           </div>

@@ -29,6 +29,7 @@ const SubtopicModel = require('./Subtopic');
 const ScreenTimeLimitModel = require('./ScreenTimeLimit');
 const ScreenTimeLogModel = require('./ScreenTimeLog');
 const DailyScreenTimeModel = require('./DailyScreenTime');
+const HelpGuideModel = require('./HelpGuide');
 
 // Initialize models
 const db = {
@@ -59,6 +60,7 @@ const db = {
   ScreenTimeLimit: ScreenTimeLimitModel(sequelize),
   ScreenTimeLog: ScreenTimeLogModel(sequelize),
   DailyScreenTime: DailyScreenTimeModel(sequelize),
+  HelpGuide: HelpGuideModel(sequelize),
 };
 
 // Establish associations

@@ -21,6 +21,7 @@ import {
   RefreshCw,
   GitBranch,
   Smartphone,
+  HelpCircle,
 } from 'lucide-react';
 
 /**
@@ -37,6 +38,8 @@ export const REPORTS_SUB_ITEMS = [
   { path: '/reports/goals', key: 'goals', name: 'Goal Progression', label: 'Goal Progression & Milestones', color: '#A855F7', icon: Target },
   { path: '/reports/red-flags', key: 'red-flags', name: 'Red Flag Report', label: 'Red Flag Diagnostic Report', color: '#DC2626', icon: Flag },
   { path: '/reports/tracker-logs', key: 'tracker-logs', name: 'Tracker & Gap Logs', label: 'Tracker & Gap Logs', color: '#06B6D4', icon: Timer },
+  { path: '/reports/screen-time', key: 'screen-time', name: 'Screen Time', label: 'Mobile Screen Time Report', color: '#EC4899', icon: Smartphone },
+  { path: '/reports/screen-time-overdue', key: 'screen-time-overdue', name: 'Screen Time Overdue', label: 'Screen Time Overdue Report', color: '#EF4444', icon: AlertTriangle },
   { path: '/reports', key: 'today-report', name: 'Daily Standup', label: 'Daily Standup & Work Report', color: '#38BDF8', icon: FileText },
 ];
 
@@ -78,6 +81,7 @@ export const SIDEBAR_NAV_ITEMS = [
     subItems: REPORTS_SUB_ITEMS,
   },
   { name: 'Reports Archive', path: '/archive', icon: Archive, iconColor: '#64748B' },
+  { name: 'Help & Guides', path: '/help', icon: HelpCircle, iconColor: '#3B82F6' },
   { name: 'Settings', path: '/settings', icon: Settings, iconColor: '#94A3B8' },
 ];
 

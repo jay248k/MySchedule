@@ -34,14 +34,35 @@ const sectionRoutes = require('./routes/sectionRoutes');
 const topicRoutes = require('./routes/topicRoutes');
 const curriculumImportRoutes = require('./routes/curriculumImportRoutes');
 const screenTimeRoutes = require('./routes/screenTimeRoutes');
+const helpRoutes = require('./routes/helpRoutes');
 
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Performance Middleware: Gzip/Brotli compression for all JSON responses
-app.use(compression());
+// Performance Middleware: Gzip/Brotli compression for all JSON responses (skip SSE stream)
+app.use(
+  compression({
+    filter: (req, res) => {
+      if (req.path === '/api/sync/stream') return false;
+      return compression.filter(req, res);
+    },
+  })
+);
+
+// Real-time SSE clients for instant cross-device sync
+const sseClients = new Set();
+const broadcastSync = (payload) => {
+  const msg = `event: sync\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(msg);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+};
 
 // Middleware
 app.use(
@@ -66,9 +87,43 @@ app.use((req, res, next) => {
   res.on('finish', () => {
     const duration = Date.now() - start;
     console.log(`⬅️  [${timestamp}] COMPLETED: ${req.method} ${apiPath} | Status: ${res.statusCode} (${duration}ms)`);
+    if (
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) &&
+      res.statusCode < 400 &&
+      apiPath.startsWith('/api') &&
+      !apiPath.startsWith('/api/auth')
+    ) {
+      broadcastSync({ method: req.method, path: apiPath, ts: Date.now() });
+    }
   });
 
   next();
+});
+
+// Real-time Server-Sent Events (SSE) endpoint for instant web sync when mobile mutates data
+app.get('/api/sync/stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  res.write(`event: connected\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`);
+  sseClients.add(res);
+
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(heartbeat);
+      sseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    sseClients.delete(res);
+  });
 });
 
 // Welcome root route
@@ -126,6 +181,7 @@ app.use('/api/sections', sectionRoutes);
 app.use('/api/topics', topicRoutes);
 app.use('/api/curriculum-import', curriculumImportRoutes);
 app.use('/api/screen-time', screenTimeRoutes);
+app.use('/api/help', helpRoutes);
 
 // Root Status Endpoint
 app.get('/', (req, res) => {
@@ -184,6 +240,9 @@ if (!process.env.VERCEL) {
         await sequelize.query('ALTER TABLE users DROP COLUMN IF EXISTS "roleId";');
         await sequelize.query('ALTER TABLE users DROP COLUMN IF EXISTS "role";');
         await sequelize.query('ALTER TABLE tasks ADD COLUMN IF NOT EXISTS "color" VARCHAR(255);');
+        await sequelize.query('ALTER TABLE topics ADD COLUMN IF NOT EXISTS "isCompleted" BOOLEAN DEFAULT false;');
+        await sequelize.query('ALTER TABLE subtopics ADD COLUMN IF NOT EXISTS "isCompleted" BOOLEAN DEFAULT false;');
+        await sequelize.query('ALTER TABLE subtopics ADD COLUMN IF NOT EXISTS "parentSubtopicId" VARCHAR(255);');
       } catch (cleanupErr) {
         // safe ignore if already cleaned
       }

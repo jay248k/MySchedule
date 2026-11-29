@@ -31,6 +31,7 @@ const HabitsPage = lazy(() => import('./pages/HabitsPage').then(m => ({ default:
 const CurriculumPage = lazy(() => import('./pages/CurriculumPage').then(m => ({ default: m.CurriculumPage || m.default })));
 const AnalyticsChartsPage = lazy(() => import('./pages/AnalyticsChartsPage').then(m => ({ default: m.AnalyticsChartsPage || m.default })));
 const ScreenTimePage = lazy(() => import('./pages/ScreenTimePage').then(m => ({ default: m.ScreenTimePage || m.default })));
+const HelpPage = lazy(() => import('./pages/HelpPage').then(m => ({ default: m.HelpPage || m.default })));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -108,6 +109,7 @@ function AppRoutes() {
           <Route path="reports/:reportType" element={<Reports />} />
           <Route path="archive" element={<ReportsArchive />} />
           <Route path="reports/archive" element={<ReportsArchive />} />
+          <Route path="help" element={<HelpPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>

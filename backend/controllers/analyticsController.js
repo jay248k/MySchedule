@@ -70,7 +70,10 @@ exports.getCharts = async (req, res, next) => {
     const workRange = ['week', 'month', 'year'].includes(req.query.workRange)
       ? req.query.workRange
       : 'month';
-    const cacheKey = `charts_v3_${userId || 'guest'}_${range.startStr}_${range.endStr}_${workRange}`;
+    const taskMonth = /^\d{4}-\d{2}$/.test(String(req.query.taskMonth || ''))
+      ? String(req.query.taskMonth)
+      : 'last30';
+    const cacheKey = `charts_v4_${userId || 'guest'}_${range.startStr}_${range.endStr}_${workRange}_${taskMonth}`;
 
     const cached = cacheManager.get(cacheKey);
     if (cached) {
@@ -189,10 +192,23 @@ exports.getCharts = async (req, res, next) => {
       }
     });
 
-    // Tasks per day series for bar chart
+    // Tasks per day series for line/bar chart (full month when taskMonth YYYY-MM is selected)
     const tasksByDaySeries = [];
-    let d = new Date(range.startDate);
-    const endDateInclusive = new Date(range.endDate);
+    let taskRangeStart = new Date(range.startDate);
+    let taskRangeEnd = new Date(range.endDate);
+    if (taskMonth !== 'last30') {
+      const [yr, mo] = taskMonth.split('-').map(Number);
+      taskRangeStart = new Date(yr, mo - 1, 1);
+      taskRangeEnd = new Date(yr, mo, 0);
+    }
+    const taskRangeStartStr = fmtDate(taskRangeStart);
+    const taskRangeEndStr = fmtDate(taskRangeEnd);
+    const taskMonthCompletedCount = (tasksRows || []).filter(
+      (t) => t.status === 'completed' && isDateStr(t.date) && t.date >= taskRangeStartStr && t.date <= taskRangeEndStr
+    ).length;
+
+    let d = new Date(taskRangeStart);
+    const endDateInclusive = new Date(taskRangeEnd);
     while (d <= endDateInclusive) {
       const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       tasksByDaySeries.push({ date: ds, label: d.toLocaleDateString('en-US', { weekday: 'short' }), count: tasksPerDay.get(ds) || 0 });
@@ -349,6 +365,7 @@ exports.getCharts = async (req, res, next) => {
         totalTasks: tasksRows ? tasksRows.length : 0,
         byStatus: taskCountByStatus,
         byCategory: categoryDistribution,
+        monthCompletedCount: taskMonthCompletedCount,
       },
       tasksByDay: tasksByDaySeries,
       goals: {

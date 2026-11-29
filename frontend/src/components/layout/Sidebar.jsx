@@ -122,18 +122,9 @@ export function Sidebar() {
 
   const allNavItems = useMemo(() => {
     const badgesByPath = {
-      '/today': { badge: pendingActiveCount > 0 ? pendingActiveCount : null },
       '/work-tracker': {
         badge: isTrackingLive ? 'LIVE' : null,
         badgeColor: isTrackingLive ? '#10B981' : undefined,
-      },
-      '/red-flags': {
-        badge: activeRedFlagsCount > 0 ? activeRedFlagsCount : null,
-        badgeColor: '#EF4444',
-      },
-      '/requests': {
-        badge: pendingRequestsCount > 0 ? pendingRequestsCount : null,
-        badgeColor: '#F59E0B',
       },
     };
 
@@ -143,7 +134,7 @@ export function Sidebar() {
       ...(badgesByPath[item.path] || {}),
       ...(item.path === '/reports' ? { subItems: sortedReportsSubItems } : {}),
     }));
-  }, [isSelectedToday, pendingActiveCount, isTrackingLive, activeRedFlagsCount, pendingRequestsCount, sortedReportsSubItems]);
+  }, [isSelectedToday, isTrackingLive, sortedReportsSubItems]);
 
   // Dynamic ordering support from settings.navigationOrder and visibility filtering from settings.hiddenNavigationItems
   const visibleNavItems = useMemo(() => {
@@ -332,17 +323,6 @@ export function Sidebar() {
             );
           })}
         </nav>
-
-        {/* Motivational Widget */}
-        {!sidebarCollapsed && (
-          <div className="sidebar-motivation">
-            <div className="sidebar-motivation-title">
-              <Sparkles size={16} color="var(--primary-color, #38BDF8)" />
-              <span>Daily Focus</span>
-            </div>
-            
-          </div>
-        )}
 
         {/* Unified Sidebar Footer */}
         <div

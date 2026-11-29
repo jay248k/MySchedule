@@ -1,7 +1,7 @@
 /* Curriculum Page Styles */
 .curriculum-page {
-  padding: 20px 24px;
-  max-width: 1400px;
+  padding: 14px 18px;
+  max-width: 1440px;
   margin: 0 auto;
 }
 
@@ -9,35 +9,33 @@
 .curriculum-banner-card {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.06) 100%);
   border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: 14px;
-  padding: 16px 22px;
-  margin-bottom: 18px;
+  border-radius: 11px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .curriculum-banner-left {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 240px;
+  gap: 2px;
+  min-width: 220px;
 }
 
 .curriculum-badge-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 2px;
+  display: none;
 }
 
 .curriculum-badge-emerald {
   background: rgba(16, 185, 129, 0.18);
   color: #10B981;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -45,38 +43,38 @@
 
 .curriculum-banner-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.12rem;
   font-weight: 800;
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: 10px;
-  line-height: 1.25;
+  gap: 8px;
+  line-height: 1.2;
 }
 
 .curriculum-banner-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: rgba(16, 185, 129, 0.14);
   border: 1px solid rgba(16, 185, 129, 0.25);
   flex-shrink: 0;
 }
 
 .curriculum-banner-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.84rem;
+  margin: 1px 0 0;
+  font-size: 0.76rem;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .curriculum-banner-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -86,10 +84,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 9px;
-  font-size: 0.84rem;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -133,24 +131,24 @@
 
 .curriculum-tabs {
   display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--border-color);
-  padding-bottom: 4px;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 2px;
 }
 
 .curriculum-tabs button {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
+  gap: 6px;
+  padding: 7px 14px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   cursor: pointer;
-  border-radius: 8px 8px 0 0;
+  border-radius: 7px 7px 0 0;
   transition: all 0.2s;
 }
 
@@ -167,16 +165,16 @@
 
 .curriculum-main {
   display: flex;
-  gap: 24px;
-  min-height: 600px;
+  gap: 14px;
+  min-height: 480px;
 }
 
 .curriculum-sidebar {
-  width: 280px;
+  width: 240px;
   flex-shrink: 0;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -186,13 +184,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .sidebar-header h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
@@ -213,17 +211,17 @@
 .plans-list {
   list-style: none;
   margin: 0;
-  padding: 8px;
+  padding: 6px;
   overflow-y: auto;
   flex: 1;
 }
 
 .plans-list li {
-  padding: 12px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
   cursor: pointer;
   transition: all 0.2s;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .plans-list li:hover {
@@ -238,15 +236,16 @@
 .plan-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .plan-meta {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .empty-state {
@@ -307,28 +306,28 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 20px;
+  padding: 12px 16px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  margin-bottom: 16px;
+  border-radius: 10px;
+  margin-bottom: 10px;
 }
 
 .plan-info {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .plan-info h2 {
-  margin: 0 0 4px;
-  font-size: 1.25rem;
+  margin: 0 0 2px;
+  font-size: 1.08rem;
 }
 
 .plan-info p {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .plan-actions {
@@ -362,14 +361,14 @@
 .node-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
   cursor: pointer;
   transition: all 0.2s;
   background: var(--card-bg);
   border: 1px solid transparent;
-  margin: 8px 0;
+  margin: 4px 0;
 }
 
 .node-header:hover {
@@ -426,12 +425,56 @@
 .node-actions {
   display: flex;
   gap: 6px;
-  opacity: 0;
+  opacity: 0.78;
   transition: opacity 0.2s;
 }
 
 .node-header:hover .node-actions {
   opacity: 1;
+}
+
+.blue-tick-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(59, 130, 246, 0.55);
+  background: transparent;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: all 0.16s ease;
+}
+
+.blue-tick-btn:hover {
+  border-color: #3B82F6;
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.blue-tick-btn.completed {
+  background: #3B82F6;
+  border-color: #3B82F6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.45);
+}
+
+.node-num-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #60A5FA;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.node-header.is-completed {
+  border-color: rgba(59, 130, 246, 0.28);
+  background: rgba(59, 130, 246, 0.05);
 }
 
 .node-actions button {

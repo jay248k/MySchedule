@@ -27,9 +27,23 @@ module.exports = (sequelize) => {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
       },
+      parentSubtopicId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        references: {
+          model: 'subtopics',
+          key: 'id',
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE',
+      },
       orderIndex: {
         type: DataTypes.INTEGER,
         defaultValue: 0,
+      },
+      isCompleted: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
       },
       userId: {
         type: DataTypes.UUID,
@@ -57,6 +71,8 @@ module.exports = (sequelize) => {
     if (models.Topic) {
       Subtopic.belongsTo(models.Topic, { foreignKey: 'topicId', as: 'topic' });
     }
+    Subtopic.belongsTo(Subtopic, { foreignKey: 'parentSubtopicId', as: 'parentSubtopic' });
+    Subtopic.hasMany(Subtopic, { foreignKey: 'parentSubtopicId', as: 'children', onDelete: 'CASCADE' });
     if (models.User) {
       Subtopic.belongsTo(models.User, { foreignKey: 'userId', as: 'user' });
     }

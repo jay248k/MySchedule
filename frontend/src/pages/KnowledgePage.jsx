@@ -317,8 +317,13 @@ export function KnowledgePage() {
       }
     });
 
+    // When inside an open folder, keep all items in one unified sequential chain
+    if (currentFolder && chains.length > 1) {
+      return [chains.flat()];
+    }
+
     return chains;
-  }, [chainableItemsInFolder]);
+  }, [chainableItemsInFolder, currentFolder]);
 
   // Current active lesson's sequential pathway details (position, prev, next)
   const currentChainInfo = useMemo(() => {
@@ -487,7 +492,13 @@ export function KnowledgePage() {
       formattedContent = JSON.stringify({ headers: cleanHeaders, rows: cleanRows });
     }
 
-    const appendFromId = chainParentId;
+    let appendFromId = chainParentId;
+    if (!appendFromId && currentFolder && (itemType === 'lesson' || itemType === 'folder') && chainSequence.length > 0) {
+      const folderChain = chainSequence[chainSequence.length - 1];
+      if (folderChain && folderChain.length > 0) {
+        appendFromId = folderChain[folderChain.length - 1].id;
+      }
+    }
     const payload = {
       title: itemTitle,
       type: itemType,
@@ -1986,7 +1997,13 @@ export function KnowledgePage() {
                                   ? 0.45
                                   : 1,
                             }}
-                            onClick={() => setActiveItem(lesson)}
+                            onClick={() => {
+                              if (lesson.type === 'folder') {
+                                handleOpenFolder(lesson);
+                              } else {
+                                setActiveItem(lesson);
+                              }
+                            }}
                           >
                             {showLineBefore && (
                               <div
