@@ -1,0 +1,18 @@
+/* ProtectedRoute Component Styles */
+
+.protected-route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: var(--text-secondary);
+}
+
+.protected-route-loading-inner {
+  text-align: center;
+}
+
+.protected-route-spinner {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}

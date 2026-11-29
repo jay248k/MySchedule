@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import '../../styles/components/progress-ring.css';
 
 export function ProgressRing({
   radius = 48,
@@ -47,9 +48,9 @@ export function ProgressRing({
   const strokeColor = gradientColors && gradientColors.length >= 2 ? `url(#${gradId})` : color;
 
   return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-      <div style={{ position: 'relative', width: radius * 2, height: radius * 2 }}>
-        <svg height={radius * 2} width={radius * 2} style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
+    <div className="progress-ring-wrapper">
+      <div className="progress-ring-circle-box" style={{ width: radius * 2, height: radius * 2 }}>
+        <svg className="progress-ring-svg" height={radius * 2} width={radius * 2}>
           {gradientColors && gradientColors.length >= 2 && (
             <defs>
               <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -69,13 +70,13 @@ export function ProgressRing({
           />
           {/* Animated Value Arc with subtle glow */}
           <circle
+            className="progress-ring-arc"
             stroke={strokeColor}
             fill="transparent"
             strokeWidth={stroke}
             strokeDasharray={`${circumference} ${circumference}`}
             style={{
               strokeDashoffset,
-              transition: 'stroke-dashoffset 0.1s linear',
               filter: currentProgress > 0 ? `drop-shadow(0 0 5px ${gradientColors ? gradientColors[0] : color}55)` : 'none',
             }}
             strokeLinecap="round"
@@ -87,36 +88,17 @@ export function ProgressRing({
 
         {/* Center Readout - Percentage in Circle */}
         {showPercentageInCenter && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              lineHeight: 1,
-              gap: '3px',
-              zIndex: 2,
-            }}
-          >
+          <div className="progress-ring-center">
             <span
-              style={{
-                fontSize: `${Math.round(radius * 0.44)}px`,
-                fontWeight: 900,
-                color: 'var(--text-primary)',
-                letterSpacing: '-0.025em',
-              }}
+              className="progress-ring-percent"
+              style={{ fontSize: `${Math.round(radius * 0.44)}px` }}
             >
               {Math.round(currentProgress)}%
             </span>
             {subtitle && (
               <span
-                style={{
-                  fontSize: `${Math.max(11, Math.round(radius * 0.22))}px`,
-                  fontWeight: 700,
-                  color: 'var(--text-muted)',
-                }}
+                className="progress-ring-subtitle"
+                style={{ fontSize: `${Math.max(11, Math.round(radius * 0.22))}px` }}
               >
                 {subtitle}
               </span>
@@ -125,18 +107,7 @@ export function ProgressRing({
         )}
       </div>
       {label && (
-        <span
-          style={{
-            fontSize: '0.78rem',
-            fontWeight: 800,
-            color: 'var(--text-secondary)',
-            background: 'var(--card-hover, rgba(255, 255, 255, 0.05))',
-            border: '1px solid var(--border-color)',
-            padding: '2px 10px',
-            borderRadius: '999px',
-            marginTop: '2px',
-          }}
-        >
+        <span className="progress-ring-label">
           {label}
         </span>
       )}
@@ -172,29 +143,19 @@ export function ProgressBar({ progress = 0, height = 8, color = '#1769FF', showL
   }, [progress, target]);
 
   return (
-    <div style={{ width: '100%' }}>
+    <div className="progress-bar-wrapper">
       {showLabel && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px', fontSize: '0.8rem', fontWeight: 600 }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Progress</span>
-          <span style={{ color: 'var(--text-primary)' }}>{Math.round(currentWidth)}%</span>
+        <div className="progress-bar-header">
+          <span className="progress-bar-title">Progress</span>
+          <span className="progress-bar-value">{Math.round(currentWidth)}%</span>
         </div>
       )}
-      <div
-        style={{
-          width: '100%',
-          height: `${height}px`,
-          backgroundColor: 'var(--border-color)',
-          borderRadius: '9999px',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="progress-bar-track" style={{ height: `${height}px` }}>
         <div
+          className="progress-bar-fill"
           style={{
             width: `${currentWidth}%`,
-            height: '100%',
             backgroundColor: color,
-            borderRadius: '9999px',
-            transition: 'width 0.05s linear',
           }}
         />
       </div>

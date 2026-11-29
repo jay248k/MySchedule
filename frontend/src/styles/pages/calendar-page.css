@@ -1,0 +1,74 @@
+/* CalendarPage styles */
+
+.cal-page-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.cal-page-subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cal-page-date-label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.cal-page-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-page-nav-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.cal-page-today-btn {
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cal-page-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-page-filter-select {
+  width: 180px;
+}
+
+.cal-page-view-switcher {
+  display: flex;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.cal-page-view-btn {
+  text-transform: capitalize;
+  padding: 6px 14px;
+  font-weight: 700;
+}
+
+.cal-page-add-btn {
+  font-weight: 700;
+}
+
+.cal-page-event-pill {
+  color: var(--text-primary);
+  border-left-width: 3px;
+  border-left-style: solid;
+}

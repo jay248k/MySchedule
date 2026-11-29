@@ -302,11 +302,7 @@ export function Goals() {
                   </h3>
                   {goal.description ? (
                     <p
-                      className="goal-card-desc"
-                      style={{
-                        WebkitLineClamp: isExpanded ? 'unset' : 1,
-                        overflow: isExpanded ? 'visible' : 'hidden',
-                      }}
+                      className={`goal-card-desc ${isExpanded ? 'goal-card-desc--expanded' : 'goal-card-desc--collapsed'}`}
                       title={!isExpanded ? goal.description : undefined}
                     >
                       {goal.description}
@@ -321,8 +317,7 @@ export function Goals() {
                       {hasLinkedTasks ? `Auto-track: ${completedLinkedCount}/${relatedTasks.length} done` : 'Manual progress'}
                     </span>
                     <strong
-                      className="goal-percent-val"
-                      style={{ color: isCompleted ? '#10B981' : 'var(--primary-color)' }}
+                      className={`goal-percent-val ${isCompleted ? 'goal-percent-val--completed' : 'goal-percent-val--active'}`}
                     >
                       {effectiveProgress}%
                     </strong>
@@ -419,11 +414,7 @@ export function Goals() {
                             return (
                               <div
                                 key={task.id}
-                                className="goal-task-row"
-                                style={{
-                                  background: isTaskDone ? 'rgba(16, 185, 129, 0.08)' : 'var(--page-bg)',
-                                  border: `1px solid ${isTaskDone ? 'rgba(16, 185, 129, 0.25)' : 'var(--border-color)'}`,
-                                }}
+                                className={`goal-task-row ${isTaskDone ? 'goal-task-row--done' : 'goal-task-row--pending'}`}
                               >
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
                                   {/* Clickable Checkbox */}
@@ -436,11 +427,7 @@ export function Goals() {
                                   </div>
 
                                   <span
-                                    className="text-xs font-semibold truncate cursor-pointer"
-                                    style={{
-                                      color: isTaskDone ? 'var(--text-muted)' : 'var(--text-primary)',
-                                      textDecoration: isTaskDone ? 'line-through' : 'none',
-                                    }}
+                                    className={`text-xs font-semibold truncate cursor-pointer ${isTaskDone ? 'goal-task-title--done' : 'goal-task-title--pending'}`}
                                     onClick={() => toggleTaskComplete(task.id)}
                                     title={`Click to toggle: ${task.title}`}
                                   >

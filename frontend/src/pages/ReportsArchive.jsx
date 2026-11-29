@@ -201,17 +201,7 @@ export function ReportsArchive() {
         <div className="archive-header-actions">
           <button
             type="button"
-            className="btn btn-primary btn-sm btn-no-print"
-            style={{
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-              borderColor: '#059669',
-              fontWeight: 800,
-              fontSize: '0.78rem',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
-            }}
+            className="btn btn-primary btn-sm btn-no-print archive-auto-create-btn"
             onClick={handleAutoCreateTodayReport}
             title="Auto-generates report with today's timer start-stops & completed works, and submits it immediately"
           >
@@ -251,7 +241,7 @@ export function ReportsArchive() {
       {showKPIs && (
         <div className="archive-kpi-grid">
           <div className="card archive-kpi-card">
-            <div className="archive-kpi-icon-wrap" style={{ background: 'rgba(59, 130, 246, 0.12)', color: '#3B82F6' }}>
+            <div className="archive-kpi-icon-wrap archive-kpi-icon-wrap--blue">
               <FileText size={15} />
             </div>
             <div>
@@ -265,7 +255,7 @@ export function ReportsArchive() {
           </div>
 
           <div className="card archive-kpi-card">
-            <div className="archive-kpi-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#10B981' }}>
+            <div className="archive-kpi-icon-wrap archive-kpi-icon-wrap--green">
               <Clock size={15} />
             </div>
             <div>
@@ -279,7 +269,7 @@ export function ReportsArchive() {
           </div>
 
           <div className="card archive-kpi-card">
-            <div className="archive-kpi-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.12)', color: '#F59E0B' }}>
+            <div className="archive-kpi-icon-wrap archive-kpi-icon-wrap--amber">
               <Flame size={15} />
             </div>
             <div>
@@ -293,7 +283,7 @@ export function ReportsArchive() {
           </div>
 
           <div className="card archive-kpi-card">
-            <div className="archive-kpi-icon-wrap" style={{ background: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6' }}>
+            <div className="archive-kpi-icon-wrap archive-kpi-icon-wrap--purple">
               <TrendingUp size={15} />
             </div>
             <div>
@@ -350,12 +340,9 @@ export function ReportsArchive() {
                 key={f.id}
                 type="button"
                 onClick={() => setArchiveMoodFilter(f.id)}
-                className="badge text-xs px-2.5 py-1 cursor-pointer transition-all"
-                style={{
-                  background: archiveMoodFilter === f.id ? 'var(--primary-color)' : 'var(--card-hover)',
-                  color: archiveMoodFilter === f.id ? '#ffffff' : 'var(--text-secondary)',
-                  border: archiveMoodFilter === f.id ? '1px solid var(--primary-color)' : '1px solid var(--border-color)',
-                }}
+                className={`badge text-xs px-2.5 py-1 cursor-pointer transition-all ${
+                  archiveMoodFilter === f.id ? 'archive-mood-filter-btn--active' : 'archive-mood-filter-btn'
+                }`}
               >
                 {f.label}
               </button>
@@ -616,7 +603,7 @@ export function ReportsArchive() {
                             </span>
                           </td>
 
-                          <td style={{ maxWidth: '420px' }}>
+                          <td className="archive-table-accomplishments-cell">
                             <div className="flex flex-col gap-0.5">
                               {bullets.slice(0, 2).map((b, i) => (
                                 <div key={i} className="text-xs text-primary truncate">
@@ -696,12 +683,7 @@ export function ReportsArchive() {
                         {moodMeta.emoji}
                       </div>
 
-                      <div
-                        className="archive-history-card"
-                        style={{
-                          borderLeft: "2px solid var(--primary-color)",
-                        }}
-                      >
+                      <div className="archive-history-card archive-history-card--accent">
                         <div className="flex items-center justify-between flex-wrap gap-2">
                           <div className="flex items-center gap-2">
                             <strong className="text-sm text-primary">

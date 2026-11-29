@@ -223,7 +223,7 @@ export default function RequestsPage() {
 
         {/* Search */}
         <div className="requests-search-box">
-          <Search size={15} color="var(--text-secondary)" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+          <Search size={15} color="var(--text-secondary)" className="requests-search-icon" />
           <input
             type="text"
             value={searchQuery}
@@ -236,10 +236,7 @@ export default function RequestsPage() {
 
       {/* Requests Grid: Compact multi-column grid, no full-width stretching or empty dead spaces */}
       <div
-        className="requests-grid"
-        style={{
-          gridTemplateColumns: filteredRequests.length === 0 ? '1fr' : 'repeat(auto-fill, minmax(360px, 1fr))',
-        }}
+        className={`requests-grid ${filteredRequests.length === 0 ? 'requests-grid--empty' : 'requests-grid--populated'}`}
       >
         {filteredRequests.length === 0 ? (
           <div className="card p-8 text-center shadow-sm">
@@ -281,23 +278,15 @@ export default function RequestsPage() {
                       {req.title}
                     </h3>
                     <span
-                      className="text-xs font-extrabold px-1.5 py-0.5 rounded uppercase shrink-0"
-                      style={{
-                        background: isPending
-                          ? 'rgba(245, 158, 11, 0.15)'
+                      className={`text-xs font-extrabold px-1.5 py-0.5 rounded uppercase shrink-0 ${
+                        isPending
+                          ? 'requests-status-badge--pending'
                           : isCompleted
-                          ? 'rgba(16, 185, 129, 0.15)'
+                          ? 'requests-status-badge--completed'
                           : isCancelled
-                          ? 'rgba(239, 68, 68, 0.15)'
-                          : 'rgba(59, 130, 246, 0.15)',
-                        color: isPending
-                          ? '#F59E0B'
-                          : isCompleted
-                          ? '#10B981'
-                          : isCancelled
-                          ? '#EF4444'
-                          : '#3B82F6',
-                      }}
+                          ? 'requests-status-badge--cancelled'
+                          : 'requests-status-badge--rescheduled'
+                      }`}
                     >
                       {req.status}
                     </span>
@@ -339,10 +328,13 @@ export default function RequestsPage() {
                 {/* Audit remarks if any */}
                 {(req.actionRemarks || req.rescheduledDate) && (
                   <div
-                    className="requests-card-audit"
-                    style={{
-                      color: isCancelled ? '#EF4444' : isCompleted ? '#10B981' : '#3B82F6',
-                    }}
+                    className={`requests-card-audit ${
+                      isCancelled
+                        ? 'requests-card-audit--cancelled'
+                        : isCompleted
+                        ? 'requests-card-audit--completed'
+                        : 'requests-card-audit--default'
+                    }`}
                   >
                     Audit: {req.actionRemarks || `Rescheduled to ${req.rescheduledDate}`}
                     {req.rescheduledDate && !req.actionRemarks?.includes(req.rescheduledDate) && (

@@ -1,0 +1,40 @@
+/* ConfirmDialog Component Styles */
+
+.confirm-dialog-card {
+  max-width: 440px;
+}
+
+.confirm-dialog-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirm-dialog-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-dialog-icon--primary {
+  background: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.confirm-dialog-icon--danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.confirm-dialog-title {
+  font-size: 1.1rem;
+}
+
+.confirm-dialog-message {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}

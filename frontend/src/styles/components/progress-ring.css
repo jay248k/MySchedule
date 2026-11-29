@@ -1,0 +1,88 @@
+/* ProgressRing & ProgressBar Component Styles */
+
+.progress-ring-wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-ring-circle-box {
+  position: relative;
+}
+
+.progress-ring-svg {
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.progress-ring-arc {
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.progress-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 3px;
+  z-index: 2;
+}
+
+.progress-ring-percent {
+  font-weight: 900;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+}
+
+.progress-ring-subtitle {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.progress-ring-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  background: var(--card-hover, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-color);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.progress-bar-wrapper {
+  width: 100%;
+}
+
+.progress-bar-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.progress-bar-title {
+  color: var(--text-secondary);
+}
+
+.progress-bar-value {
+  color: var(--text-primary);
+}
+
+.progress-bar-track {
+  width: 100%;
+  background-color: var(--border-color);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.05s linear;
+}

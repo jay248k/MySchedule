@@ -96,46 +96,26 @@ function CustomTrendTooltip({ active, payload, label }) {
     uniquePayload.sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0));
 
     return (
-      <div
-        style={{
-          backgroundColor: 'var(--card-bg)',
-          background: 'var(--card-bg)',
-          border: '1.5px solid var(--border-color)',
-          borderRadius: '10px',
-          padding: '10px 14px',
-          color: 'var(--text-primary)',
-          fontSize: '0.82rem',
-          boxShadow: 'var(--shadow-lg)',
-          minWidth: '185px',
-          maxWidth: '280px',
-          zIndex: 999999,
-          pointerEvents: 'none',
-          position: 'relative',
-          opacity: 1,
-        }}
-      >
-        <div
-          style={{
-            fontWeight: 800,
-            marginBottom: '8px',
-            color: 'var(--text-primary)',
-            fontSize: '0.84rem',
-            borderBottom: '1px solid var(--border-color)',
-            paddingBottom: '5px',
-          }}
-        >
+      <div className="dash-trend-tooltip">
+        <div className="dash-trend-tooltip__title">
           {title}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div className="dash-trend-tooltip__list">
           {uniquePayload.map((entry, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: entry.color, flexShrink: 0 }} />
-                <span style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div key={idx} className="dash-trend-tooltip__row">
+              <div className="dash-trend-tooltip__label-wrap">
+                <span
+                  className="dash-trend-tooltip__dot"
+                  style={{ backgroundColor: entry.color }}
+                />
+                <span className="dash-trend-tooltip__label">
                   {entry.name}:
                 </span>
               </div>
-              <strong style={{ color: entry.color || 'var(--primary-color)', fontSize: '0.84rem', flexShrink: 0 }}>
+              <strong
+                className="dash-trend-tooltip__value"
+                style={{ color: entry.color || 'var(--primary-color)' }}
+              >
                 {entry.value || 0}
               </strong>
             </div>
@@ -516,7 +496,7 @@ export function Dashboard() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+      className="dash-page"
     >
       {/* 1. Work Hours Live Clock Widget Card */}
       <motion.section variants={cardVariants}>
@@ -528,45 +508,21 @@ export function Dashboard() {
         {/* Productivity Trend Area Chart (8 Columns) - Production Level Design */}
         <motion.div
           variants={cardVariants}
-          className="card"
-          style={{
-            gridColumn: 'span 8',
-            padding: '12px 18px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-            borderRadius: '16px',
-          }}
+          className="card dash-trend-card"
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'nowrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(23, 105, 255, 0.14)',
-                  color: 'var(--primary-color)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: '1px solid rgba(23, 105, 255, 0.28)',
-                  flexShrink: 0,
-                }}
-              >
+          <div className="dash-trend-card__header">
+            <div className="dash-trend-card__title-group">
+              <div className="dash-trend-card__icon">
                 <TrendingUp size={17} strokeWidth={2.4} />
               </div>
-              <h2
-                className="card-title"
-                style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-              >
+              <h2 className="card-title dash-trend-card__title">
                 {trendRange === 'week' ? 'Weekly' : trendRange === 'month' ? 'Monthly' : 'Yearly'} Productivity Trend
               </h2>
             </div>
 
             {/* Filter Controls: CustomSelect Category Filter + Week/Month/Year Toggle */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-              <div style={{ width: '145px' }}>
+            <div className="dash-trend-card__controls">
+              <div className="dash-trend-card__select-wrap">
                 <CustomSelect
                   value={selectedTrendCategory}
                   onChange={(val) => setSelectedTrendCategory(val)}
@@ -586,16 +542,7 @@ export function Dashboard() {
               </div>
 
               {/* Time Range Filter Pill Buttons */}
-              <div
-                style={{
-                  display: 'inline-flex',
-                  background: 'var(--page-bg)',
-                  padding: '2px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color)',
-                  gap: '2px',
-                }}
-              >
+              <div className="dash-trend-card__range-pills">
                 {[
                   { key: 'week', label: 'Week' },
                   { key: 'month', label: 'Month' },
@@ -607,17 +554,7 @@ export function Dashboard() {
                       key={item.key}
                       type="button"
                       onClick={() => setTrendRange(item.key)}
-                      style={{
-                        border: 'none',
-                        background: isActive ? 'var(--primary-color)' : 'transparent',
-                        color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
-                        padding: '3px 10px',
-                        borderRadius: '6px',
-                        fontSize: '0.74rem',
-                        fontWeight: isActive ? 700 : 600,
-                        cursor: 'pointer',
-                        transition: 'background 0.15s ease',
-                      }}
+                      className={`dash-trend-card__range-btn ${isActive ? 'dash-trend-card__range-btn--active' : ''}`}
                     >
                       {item.label}
                     </button>
@@ -628,7 +565,7 @@ export function Dashboard() {
           </div>
 
           {/* Productivity Trend Chart: Total Tasks, Pending / Missed Tasks, and Completed Tasks */}
-          <div style={{ width: '100%', height: '180px', marginTop: '2px', position: 'relative' }}>
+          <div className="dash-trend-card__chart-wrap">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData} margin={{ top: 12, right: 12, left: -20, bottom: 4 }}>
                 <defs>
@@ -744,57 +681,27 @@ export function Dashboard() {
           </div>
 
           {/* Chart Line Legends */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '12px 20px',
-              paddingTop: '8px',
-              marginTop: '2px',
-              borderTop: '1px solid var(--border-color)',
-              fontSize: '0.74rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="dash-trend-card__legend">
+            <div className="dash-trend-card__legend-item">
               <span
+                className="dash-trend-card__legend-dot"
                 style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
                   backgroundColor: selectedTrendCategory === 'all' ? '#38BDF8' : currentCategory?.color || '#38BDF8',
-                  display: 'inline-block',
                 }}
               />
-              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+              <span className="dash-trend-card__legend-label">
                 {selectedTrendCategory === 'all' ? 'Total Scheduled Tasks' : `${currentCategory?.name || 'Category'} Total`}
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span
-                style={{
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  backgroundColor: '#EF4444',
-                  display: 'inline-block',
-                }}
-              />
-              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+            <div className="dash-trend-card__legend-item">
+              <span className="dash-trend-card__legend-dot dash-trend-card__legend-dot--missed" />
+              <span className="dash-trend-card__legend-label">
                 {selectedTrendCategory === 'all' ? 'Pending Tasks' : `${currentCategory?.name || 'Category'} Missed`}
               </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span
-                style={{
-                  width: '14px',
-                  height: '2px',
-                  borderTop: '2px dashed #10B981',
-                  display: 'inline-block',
-                }}
-              />
-              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Completed Tasks</span>
+            <div className="dash-trend-card__legend-item">
+              <span className="dash-trend-card__legend-dashed" />
+              <span className="dash-trend-card__legend-label--muted">Completed Tasks</span>
             </div>
           </div>
 
@@ -803,58 +710,26 @@ export function Dashboard() {
         {/* Progress Overview (4 Columns) - Compact, High-End Aesthetic */}
         <motion.div
           variants={cardVariants}
-          className="card"
-          style={{
-            gridColumn: 'span 4',
-            padding: '12px 18px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '8px',
-            borderRadius: '16px',
-          }}
+          className="card dash-progress-card"
         >
           {/* Header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'rgba(16, 185, 129, 0.14)',
-                  color: '#10B981',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: '1px solid rgba(16, 185, 129, 0.28)',
-                }}
-              >
+          <div className="dash-progress-card__header">
+            <div className="dash-progress-card__title-group">
+              <div className="dash-progress-card__icon">
                 <Zap size={17} strokeWidth={2.4} />
               </div>
               <div>
-                <h2 className="card-title" style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800 }}>
+                <h2 className="card-title dash-progress-card__title">
                   Progress Overview
                 </h2>
-                <span className="card-subtitle" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                <span className="card-subtitle dash-progress-card__subtitle">
                   Daily & monthly velocity
                 </span>
               </div>
             </div>
 
             <span
-              style={{
-                background: todayStats.percentage === 100 ? 'rgba(16, 185, 129, 0.14)' : 'rgba(56, 189, 248, 0.14)',
-                color: todayStats.percentage === 100 ? '#10B981' : 'var(--primary-color)',
-                border: `1px solid ${todayStats.percentage === 100 ? 'rgba(16, 185, 129, 0.4)' : 'rgba(56, 189, 248, 0.35)'}`,
-                padding: '2px 8px',
-                borderRadius: '999px',
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
+              className={`dash-progress-card__badge ${todayStats.percentage === 100 ? 'dash-progress-card__badge--perfect' : ''}`}
             >
               {todayStats.percentage === 100 ? (
                 <>
@@ -869,7 +744,7 @@ export function Dashboard() {
           </div>
 
           {/* Dual Circular Rings - Compact & Centered */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '2px 0' }}>
+          <div className="dash-progress-card__rings">
             <ProgressRing
               radius={52}
               stroke={8}
@@ -897,11 +772,11 @@ export function Dashboard() {
           </div>
 
           {/* Progress Bars (Compact Micro-Bars) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="dash-progress-card__bars">
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: '3px' }}>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Today's Tasks Done</span>
-                <strong style={{ color: 'var(--text-primary)' }}>
+              <div className="dash-progress-card__bar-head">
+                <span className="dash-progress-card__bar-label">Today's Tasks Done</span>
+                <strong className="dash-progress-card__bar-val">
                   {todayStats.completed} / {todayStats.total} ({todayStats.percentage}%)
                 </strong>
               </div>
@@ -909,9 +784,9 @@ export function Dashboard() {
             </div>
 
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: '3px' }}>
-                <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Monthly Target</span>
-                <strong style={{ color: 'var(--text-primary)' }}>
+              <div className="dash-progress-card__bar-head">
+                <span className="dash-progress-card__bar-label">Monthly Target</span>
+                <strong className="dash-progress-card__bar-val">
                   {currentMonthStats.completed} / {currentMonthStats.total} ({currentMonthStats.percentage}%)
                 </strong>
               </div>
@@ -924,135 +799,59 @@ export function Dashboard() {
       {/* 6. Today's Schedule Sequence (Full Screen Width) */}
       <motion.div
         variants={cardVariants}
-        className="card"
-        style={{
-          padding: '14px 18px',
-          width: '100%',
-          borderRadius: '16px',
-          background: 'var(--card-bg)',
-          border: '1.5px solid var(--border-color)',
-          boxShadow: 'var(--shadow-sm)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
+        className="card dash-schedule-card"
       >
         {/* Subtle ambient lighting accent */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '-80px',
-            right: '-80px',
-            width: '280px',
-            height: '280px',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(23, 105, 255, 0.08) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }}
-        />
+        <div className="dash-schedule-card__ambient" />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '10px', position: 'relative', zIndex: 2 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #1769FF 0%, #38BDF8 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 3px 10px rgba(23, 105, 255, 0.25)',
-                color: '#ffffff',
-                flexShrink: 0,
-              }}
-            >
+        <div className="dash-schedule-card__header">
+          <div className="dash-schedule-card__title-group">
+            <div className="dash-schedule-card__icon">
               <CalendarDays size={18} strokeWidth={2.4} />
             </div>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+              <div className="dash-schedule-card__title-row">
+                <h2 className="dash-schedule-card__title">
                   Today's Schedule Sequence
                 </h2>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '5px',
-                    padding: '3px 9px',
-                    borderRadius: '9999px',
-                    background: 'rgba(16, 185, 129, 0.15)',
-                    border: '1px solid rgba(16, 185, 129, 0.4)',
-                    color: '#10B981',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                  }}
-                >
-                  <span className="live-pulse-dot" style={{ width: '6px', height: '6px', background: '#10B981' }} />
+                <span className="dash-schedule-card__live-pill">
+                  <span className="live-pulse-dot dash-schedule-card__live-dot" />
                   Live Flow
                 </span>
               </div>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: '2px', display: 'block' }}>
+              <span className="dash-schedule-card__subtitle">
                 Sequential timeline progression of planned tasks
               </span>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="dash-schedule-card__controls">
             {/* Progress Pill */}
             {todayStats.total > 0 && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '5px 12px',
-                  borderRadius: '10px',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <div className="dash-schedule-card__progress-pill">
+                <span className="dash-schedule-card__progress-text">
                   {todayStats.completed}/{todayStats.total} Done
                 </span>
-                <div style={{ width: '56px', height: '6px', background: 'var(--border-color)', borderRadius: '999px', overflow: 'hidden' }}>
+                <div className="dash-schedule-card__progress-track">
                   <div
-                    style={{
-                      width: `${todayStats.percentage}%`,
-                      height: '100%',
-                      background: 'linear-gradient(90deg, #10B981 0%, #34D399 100%)',
-                      borderRadius: '999px',
-                      transition: 'width 0.4s ease',
-                    }}
+                    className="dash-schedule-card__progress-fill"
+                    style={{ width: `${todayStats.percentage}%` }}
                   />
                 </div>
-                <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#10B981' }}>
+                <span className="dash-schedule-card__progress-pct">
                   {todayStats.percentage}%
                 </span>
               </div>
             )}
 
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <span className="dash-schedule-card__date">
               {formatDate(todayStr, { weekday: 'short', day: 'numeric', month: 'short' })}
             </span>
 
             <button
               type="button"
-              className="btn btn-sm"
+              className="btn btn-sm dash-schedule-card__cal-btn"
               onClick={() => navigate('/calendar')}
-              style={{
-                background: 'rgba(23, 105, 255, 0.14)',
-                border: '1px solid rgba(23, 105, 255, 0.35)',
-                color: '#60A5FA',
-                fontWeight: 700,
-                gap: '6px',
-                fontSize: '0.78rem',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
             >
               <span>Calendar View</span>
               <ArrowRight size={13} />
@@ -1076,80 +875,33 @@ export function Dashboard() {
       {/* 365-Day Task Contribution Graph (Heatmap) */}
       <motion.div
         variants={cardVariants}
-        className="card"
-        style={{
-          padding: '20px 24px',
-          width: '100%',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
+        className="card dash-heatmap-card"
       >
         {/* Heatmap Card Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            marginBottom: '16px',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
+        <div className="dash-heatmap-card__header">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h2
-                style={{
-                  fontSize: '1.12rem',
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                  margin: 0,
-                  letterSpacing: '-0.01em',
-                }}
-              >
+            <div className="dash-heatmap-card__title-row">
+              <h2 className="dash-heatmap-card__title">
                 365-Day Task Contribution Graph
               </h2>
               {heatmapStats.currentStreak > 0 && (
                 <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: '9999px',
-                    background: 'rgba(245, 158, 11, 0.15)',
-                    color: '#F59E0B',
-                    border: '1px solid rgba(245, 158, 11, 0.35)',
-                  }}
+                  className="dash-heatmap-card__streak-badge"
                   title="Consecutive daily task completion streak"
                 >
                   <Flame size={12} /> {heatmapStats.currentStreak}d Streak
                 </span>
               )}
             </div>
-            <p
-              style={{
-                fontSize: '0.82rem',
-                color: 'var(--text-secondary)',
-                margin: '4px 0 0 0',
-              }}
-            >
+            <p className="dash-heatmap-card__subtitle">
               Overall consistency across all completed tasks over the past 52 weeks
             </p>
           </div>
 
           {/* Controls: Goal Filter + Legend */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '14px',
-              flexWrap: 'wrap',
-            }}
-          >
+          <div className="dash-heatmap-card__controls">
             {/* Goal Filter */}
-            <div style={{ width: '210px' }}>
+            <div className="dash-heatmap-card__goal-wrap">
               <CustomSelect
                 value={selectedHeatmapGoal}
                 onChange={(val) => setSelectedHeatmapGoal(val)}
@@ -1168,67 +920,26 @@ export function Dashboard() {
             </div>
 
             {/* Legend */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.74rem',
-                color: 'var(--text-muted)',
-                userSelect: 'none',
-              }}
-            >
+            <div className="dash-heatmap-card__legend">
               <span>Less</span>
               <span
-                style={{
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '3px',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  display: 'inline-block',
-                }}
+                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l0"
                 title="0 tasks"
               />
               <span
-                style={{
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '3px',
-                  background: 'rgba(16, 185, 129, 0.35)',
-                  display: 'inline-block',
-                }}
+                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l1"
                 title="1 task"
               />
               <span
-                style={{
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '3px',
-                  background: 'rgba(16, 185, 129, 0.65)',
-                  display: 'inline-block',
-                }}
+                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l2"
                 title="2 tasks"
               />
               <span
-                style={{
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '3px',
-                  background: '#10B981',
-                  display: 'inline-block',
-                }}
+                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l3"
                 title="3 tasks"
               />
               <span
-                style={{
-                  width: '11px',
-                  height: '11px',
-                  borderRadius: '3px',
-                  background: '#34D399',
-                  boxShadow: '0 0 6px rgba(52, 211, 153, 0.5)',
-                  display: 'inline-block',
-                }}
+                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l4"
                 title="4+ tasks"
               />
               <span>More</span>
@@ -1237,21 +948,10 @@ export function Dashboard() {
         </div>
 
         {/* Heatmap Grid */}
-        <div style={{ overflowX: 'auto', paddingBottom: '6px' }}>
-          <div style={{ minWidth: '780px' }}>
+        <div className="dash-heatmap-card__scroll">
+          <div className="dash-heatmap-card__grid-inner">
             {/* Months row */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '36px repeat(52, minmax(0, 1fr))',
-                gap: '3px',
-                marginBottom: '8px',
-                fontSize: '0.72rem',
-                color: 'var(--text-muted)',
-                fontWeight: 600,
-                alignItems: 'center',
-              }}
-            >
+            <div className="dash-heatmap-card__months-row">
               <div />
               {monthLabels.map((m, idx) => {
                 const isSelectedMonth = selectedHeatmapMonth === m.monthIndex;
@@ -1259,17 +959,8 @@ export function Dashboard() {
                   <div
                     key={idx}
                     onClick={() => setSelectedHeatmapMonth(isSelectedMonth ? null : m.monthIndex)}
-                    style={{
-                      gridColumnStart: m.col + 2,
-                      gridRowStart: 1,
-                      textAlign: 'left',
-                      whiteSpace: 'nowrap',
-                      color: isSelectedMonth ? '#38BDF8' : m.isYearTransition ? '#93C5FD' : '#94A3B8',
-                      fontWeight: m.isYearTransition || isSelectedMonth ? 700 : 600,
-                      cursor: 'pointer',
-                      transition: 'color 0.15s ease',
-                      padding: '2px 0',
-                    }}
+                    className={`dash-heatmap-card__month-label ${m.isYearTransition ? 'dash-heatmap-card__month-label--year' : ''} ${isSelectedMonth ? 'dash-heatmap-card__month-label--selected' : ''}`}
+                    style={{ gridColumnStart: m.col + 2 }}
                     title={`${m.fullLabel} - Click to filter month`}
                   >
                     {m.label}
@@ -1279,33 +970,16 @@ export function Dashboard() {
             </div>
 
             {/* Main Heatmap: 36px Day Labels Column + 52 Week Columns */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '36px repeat(52, minmax(0, 1fr))',
-                gap: '3px',
-                alignItems: 'stretch',
-              }}
-            >
+            <div className="dash-heatmap-card__main-grid">
               {/* Day labels column - Exactly 7 rows matching the 7 cell rows */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateRows: 'repeat(7, 1fr)',
-                  gap: '3px',
-                  fontSize: '0.68rem',
-                  fontWeight: 600,
-                  userSelect: 'none',
-                  paddingRight: '6px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', color: '#CBD5E1', fontWeight: 700 }}>Mon</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#64748B', fontSize: '0.62rem' }}>Tue</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#CBD5E1', fontWeight: 700 }}>Wed</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#64748B', fontSize: '0.62rem' }}>Thu</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#CBD5E1', fontWeight: 700 }}>Fri</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#64748B', fontSize: '0.62rem' }}>Sat</div>
-                <div style={{ display: 'flex', alignItems: 'center', color: '#CBD5E1', fontWeight: 700 }}>Sun</div>
+              <div className="dash-heatmap-card__day-labels">
+                <div className="dash-heatmap-card__day-label">Mon</div>
+                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Tue</div>
+                <div className="dash-heatmap-card__day-label">Wed</div>
+                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Thu</div>
+                <div className="dash-heatmap-card__day-label">Fri</div>
+                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Sat</div>
+                <div className="dash-heatmap-card__day-label">Sun</div>
               </div>
 
               {/* 52 Columns */}
@@ -1314,11 +988,7 @@ export function Dashboard() {
                 return (
                   <div
                     key={colIdx}
-                    style={{
-                      display: 'grid',
-                      gridTemplateRows: 'repeat(7, 1fr)',
-                      gap: '3px',
-                    }}
+                    className="dash-heatmap-card__week-col"
                   >
                     {weekDays.map((day) => {
                       const count = completedTaskCountsByDate[day.dateStr] || 0;
@@ -1326,39 +996,17 @@ export function Dashboard() {
                       const isSelected = selectedHeatmapDay === day.dateStr;
                       const isMonthMatch = selectedHeatmapMonth === null || day.month === selectedHeatmapMonth;
 
-                      let bg = 'rgba(255, 255, 255, 0.04)';
-                      let border = '1px solid rgba(255, 255, 255, 0.07)';
-
-                      if (day.isFuture) {
-                        bg = 'transparent';
-                        border = '1px dashed rgba(255, 255, 255, 0.05)';
-                      } else if (count >= 4) {
-                        bg = '#34D399';
-                        border = '1px solid #10B981';
-                      } else if (count === 3) {
-                        bg = '#10B981';
-                        border = '1px solid #059669';
-                      } else if (count === 2) {
-                        bg = 'rgba(16, 185, 129, 0.65)';
-                        border = '1px solid rgba(16, 185, 129, 0.8)';
-                      } else if (count === 1) {
-                        bg = 'rgba(16, 185, 129, 0.35)';
-                        border = '1px solid rgba(16, 185, 129, 0.5)';
-                      }
-
-                      let opacity = isMonthMatch ? 1 : 0.22;
-                      let outline = isSelected ? '2px solid #F59E0B' : 'none';
-                      let boxShadow = isSelected
-                        ? '0 0 10px rgba(245, 158, 11, 0.7)'
-                        : isTodayDate
-                          ? '0 0 8px rgba(56, 189, 248, 0.8)'
-                          : count >= 3
-                            ? '0 0 5px rgba(16, 185, 129, 0.4)'
-                            : 'none';
-
-                      if (isTodayDate) {
-                        border = '2px solid #38BDF8';
-                      }
+                      const levelClass = day.isFuture
+                        ? 'dash-heatmap-card__cell--future'
+                        : count >= 4
+                          ? 'dash-heatmap-card__cell--l4'
+                          : count === 3
+                            ? 'dash-heatmap-card__cell--l3'
+                            : count === 2
+                              ? 'dash-heatmap-card__cell--l2'
+                              : count === 1
+                                ? 'dash-heatmap-card__cell--l1'
+                                : '';
 
                       return (
                         <div
@@ -1391,36 +1039,10 @@ export function Dashboard() {
                             setHeatmapTooltip(null);
                             setHoveredDay(null);
                           }}
-                          style={{
-                            width: '100%',
-                            aspectRatio: '1 / 1',
-                            minWidth: '10px',
-                            minHeight: '10px',
-                            borderRadius: '3px',
-                            background: bg,
-                            border,
-                            outline,
-                            opacity,
-                            boxShadow,
-                            cursor: day.isFuture ? 'default' : 'pointer',
-                            position: 'relative',
-                            transition: 'transform 0.15s ease, filter 0.15s ease, opacity 0.2s ease',
-                          }}
+                          className={`dash-heatmap-card__cell ${levelClass} ${!isMonthMatch ? 'dash-heatmap-card__cell--dimmed' : ''} ${isTodayDate ? 'dash-heatmap-card__cell--today' : ''} ${isSelected ? 'dash-heatmap-card__cell--selected' : ''}`}
                         >
                           {isTodayDate && (
-                            <div
-                              style={{
-                                position: 'absolute',
-                                top: '50%',
-                                left: '50%',
-                                transform: 'translate(-50%, -50%)',
-                                width: '3px',
-                                height: '3px',
-                                borderRadius: '50%',
-                                background: '#38BDF8',
-                                pointerEvents: 'none',
-                              }}
-                            />
+                            <div className="dash-heatmap-card__today-dot" />
                           )}
                         </div>
                       );
@@ -1433,128 +1055,68 @@ export function Dashboard() {
         </div>
 
         {/* Live Date, Day & Month Inspector Bar */}
-        <div
-          style={{
-            marginTop: '14px',
-            padding: '12px 18px',
-            borderRadius: '12px',
-            background: 'var(--page-bg)',
-            border: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
+        <div className="dash-heatmap-inspector">
           {/* Left: Active/Hovered Day details */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="dash-heatmap-inspector__left">
             <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: activeInspectionDay?.count > 0 ? 'rgba(16, 185, 129, 0.15)' : 'var(--card-bg)',
-                color: activeInspectionDay?.count > 0 ? '#10B981' : 'var(--text-muted)',
-                border: `1px solid ${activeInspectionDay?.count > 0 ? 'rgba(16, 185, 129, 0.3)' : 'var(--border-color)'}`,
-                flexShrink: 0,
-              }}
+              className={`dash-heatmap-inspector__icon ${activeInspectionDay?.count > 0 ? 'dash-heatmap-inspector__icon--active' : ''}`}
             >
               <CalendarDays size={18} />
             </div>
 
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <div className="dash-heatmap-inspector__date-row">
+                <span className="dash-heatmap-inspector__date">
                   {activeInspectionDay?.dayName}, {activeInspectionDay?.formattedDate}
                 </span>
                 {activeInspectionDay?.isToday && (
-                  <span
-                    style={{
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: '9999px',
-                      background: 'rgba(56, 189, 248, 0.15)',
-                      color: 'var(--primary-color)',
-                      border: '1px solid rgba(56, 189, 248, 0.35)',
-                    }}
-                  >
+                  <span className="dash-heatmap-inspector__today-pill">
                     Today
                   </span>
                 )}
                 {selectedHeatmapDay && selectedHeatmapDay === activeInspectionDay?.dateStr && (
-                  <span
-                    style={{
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: '9999px',
-                      background: 'rgba(245, 158, 11, 0.15)',
-                      color: '#F59E0B',
-                      border: '1px solid rgba(245, 158, 11, 0.35)',
-                    }}
-                  >
+                  <span className="dash-heatmap-inspector__selected-pill">
                     Selected
                   </span>
                 )}
                 {selectedHeatmapMonth !== null && (
                   <button
                     onClick={() => setSelectedHeatmapMonth(null)}
-                    style={{
-                      background: 'var(--card-bg)',
-                      border: '1px solid var(--border-color)',
-                      color: 'var(--text-secondary)',
-                      fontSize: '0.68rem',
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
+                    className="dash-heatmap-inspector__reset-btn"
                   >
                     Reset Month Filter ✕
                   </button>
                 )}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px', fontSize: '0.78rem' }}>
+              <div className="dash-heatmap-inspector__status-row">
                 {activeInspectionDay?.isFuture ? (
-                  <span style={{ color: 'var(--text-muted)' }}>Upcoming date (future)</span>
+                  <span className="dash-heatmap-inspector__status-muted">Upcoming date (future)</span>
                 ) : activeInspectionDay?.count > 0 ? (
-                  <span style={{ color: '#10B981', fontWeight: 700 }}>
+                  <span className="dash-heatmap-inspector__status-active">
                     ✓ {activeInspectionDay.count} {activeInspectionDay.count === 1 ? 'task' : 'tasks'} completed on this day
                   </span>
                 ) : (
-                  <span style={{ color: 'var(--text-muted)' }}>No completed tasks recorded on this date</span>
+                  <span className="dash-heatmap-inspector__status-muted">No completed tasks recorded on this date</span>
                 )}
               </div>
             </div>
           </div>
 
           {/* Right: Year Range & Total Completed */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px',
-              fontSize: '0.78rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>52-Week Range</div>
-              <div style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+          <div className="dash-heatmap-inspector__right">
+            <div className="dash-heatmap-inspector__stat">
+              <div className="dash-heatmap-inspector__stat-label">52-Week Range</div>
+              <div className="dash-heatmap-inspector__stat-val">
                 {heatmapDays[0]?.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} – {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
               </div>
             </div>
 
-            <div style={{ width: '1px', height: '24px', background: 'var(--border-color)' }} />
+            <div className="dash-heatmap-inspector__divider" />
 
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>Total Year Activity</div>
-              <div style={{ color: '#10B981', fontWeight: 800 }}>
+            <div className="dash-heatmap-inspector__stat">
+              <div className="dash-heatmap-inspector__stat-label">Total Year Activity</div>
+              <div className="dash-heatmap-inspector__stat-val--highlight">
                 {heatmapStats.totalCompletedYear} completed tasks
               </div>
             </div>
@@ -1564,44 +1126,25 @@ export function Dashboard() {
         {/* Floating Tooltip */}
         {heatmapTooltip && (
           <div
+            className="dash-heatmap-tooltip"
             style={{
-              position: 'fixed',
               left: `${heatmapTooltip.x}px`,
               top: `${heatmapTooltip.y}px`,
-              transform: 'translate(-50%, -100%)',
-              background: 'var(--card-bg)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-color)',
-              padding: '8px 14px',
-              borderRadius: '8px',
-              fontSize: '0.76rem',
-              fontWeight: 600,
-              pointerEvents: 'none',
-              zIndex: 9999,
-              boxShadow: 'var(--shadow-lg)',
-              whiteSpace: 'nowrap',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-              <span style={{ fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div className="dash-heatmap-tooltip__head">
+              <span className="dash-heatmap-tooltip__date">
                 {heatmapTooltip.dayName}, {heatmapTooltip.formattedDate}
               </span>
               {heatmapTooltip.dateStr === todayStr && (
-                <span
-                  style={{
-                    fontSize: '0.65rem',
-                    padding: '1px 5px',
-                    borderRadius: '4px',
-                    background: 'rgba(56, 189, 248, 0.15)',
-                    color: 'var(--primary-color)',
-                    border: '1px solid rgba(56, 189, 248, 0.35)',
-                  }}
-                >
+                <span className="dash-heatmap-tooltip__today-badge">
                   Today
                 </span>
               )}
             </div>
-            <div style={{ color: heatmapTooltip.count > 0 ? '#10B981' : 'var(--text-muted)', fontSize: '0.74rem' }}>
+            <div
+              className={`dash-heatmap-tooltip__count ${heatmapTooltip.count > 0 ? 'dash-heatmap-tooltip__count--active' : ''}`}
+            >
               {heatmapTooltip.count > 0
                 ? `✓ ${heatmapTooltip.count} ${heatmapTooltip.count === 1 ? 'task' : 'tasks'} completed`
                 : '0 tasks completed'}

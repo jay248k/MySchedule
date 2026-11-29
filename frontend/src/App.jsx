@@ -35,9 +35,9 @@ const HelpPage = lazy(() => import('./pages/HelpPage').then(m => ({ default: m.H
 
 // Loading fallback component
 const PageLoader = () => (
-  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '200px', color: '#94A3B8' }}>
-    <div style={{ textAlign: 'center' }}>
-      <div style={{ fontSize: '2rem', marginBottom: '12px', animation: 'pulse 1.5s infinite' }}>⚡</div>
+  <div className="app-page-loader">
+    <div className="app-loader-inner">
+      <div className="app-page-loader-icon">⚡</div>
       <p>Loading page...</p>
     </div>
   </div>
@@ -54,20 +54,9 @@ function AppRoutes() {
 
   if (initialLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          backgroundColor: '#070D18',
-          color: '#94A3B8',
-          fontSize: '0.95rem',
-          fontWeight: 600,
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>⚡</div>
+      <div className="app-initial-loader">
+        <div className="app-loader-inner">
+          <div className="app-initial-loader-icon">⚡</div>
           <p>Loading MySchedule...</p>
         </div>
       </div>

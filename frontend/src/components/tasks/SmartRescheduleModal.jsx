@@ -14,6 +14,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { getTodayDateString, formatDate, formatTime } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
+import '../../styles/components/smart-reschedule-modal.css';
 
 // Helper to convert "HH:MM" to minutes from midnight
 function timeToMinutes(tStr) {
@@ -217,64 +218,21 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
   return (
     <>
       <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.65)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 1000,
-        }}
+        className="smart-reschedule-backdrop"
         onClick={onClose}
       />
-      <div
-        style={{
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '92%',
-          maxWidth: '680px',
-          maxHeight: '90vh',
-          backgroundColor: 'var(--card-bg)',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: 'var(--shadow-xl)',
-          border: '1.5px solid var(--border-color)',
-          display: 'flex',
-          flexDirection: 'column',
-          zIndex: 1001,
-          overflow: 'hidden',
-        }}
-      >
+      <div className="smart-reschedule-modal">
         {/* Modal Header */}
-        <div
-          style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: 'rgba(var(--primary-rgb, 16, 185, 129), 0.15)',
-                color: 'var(--primary-color)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+        <div className="smart-reschedule-header">
+          <div className="smart-reschedule-header-left">
+            <div className="smart-reschedule-header-icon">
               <Wand2 size={20} />
             </div>
             <div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              <h3 className="smart-reschedule-title">
                 Smart Schedule Auto-Balancing
               </h3>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <span className="smart-reschedule-subtitle">
                 Intelligently redistribute overdue & unfinished tasks into open calendar gaps
               </span>
             </div>
@@ -286,61 +244,29 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="smart-reschedule-body">
           {overdueTasks.length === 0 ? (
-            <div
-              style={{
-                padding: '40px 20px',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '12px',
-              }}
-            >
-              <div
-                style={{
-                  width: '54px',
-                  height: '54px',
-                  borderRadius: '50%',
-                  background: 'rgba(var(--primary-rgb, 16, 185, 129), 0.15)',
-                  color: 'var(--primary-color)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+            <div className="smart-reschedule-empty">
+              <div className="smart-reschedule-empty-icon">
                 <CheckCircle2 size={28} />
               </div>
-              <h4 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>All Caught Up!</h4>
-              <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', maxWidth: '400px', margin: 0 }}>
+              <h4 className="smart-reschedule-empty-title">All Caught Up!</h4>
+              <p className="smart-reschedule-empty-desc">
                 No overdue or missed tasks were found from previous days. Your schedule is completely balanced and on track.
               </p>
             </div>
           ) : (
             <>
               {/* Strategy Banner */}
-              <div
-                style={{
-                  padding: '12px 16px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'rgba(var(--primary-rgb, 16, 185, 129), 0.08)',
-                  border: '1px solid rgba(var(--primary-rgb, 16, 185, 129), 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  fontSize: '0.82rem',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <Sparkles size={18} color="var(--primary-color)" style={{ flexShrink: 0 }} />
+              <div className="smart-reschedule-banner">
+                <Sparkles size={18} color="var(--primary-color)" className="smart-reschedule-banner-icon" />
                 <span>
                   Found <strong>{overdueTasks.length} overdue task{overdueTasks.length === 1 ? '' : 's'}</strong>. The auto-balancer analyzed upcoming calendar gaps and prioritized high-urgency items into non-conflicting time slots.
                 </span>
               </div>
 
               {/* Tasks Redistribution Preview List */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="smart-reschedule-list">
                 {proposedPlan.map((item) => {
                   const selected = isSelected(item.task.id);
                   const isHigh = item.task.priority?.toLowerCase() === 'high';
@@ -349,51 +275,31 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
                     <div
                       key={item.task.id}
                       onClick={() => toggleSelect(item.task.id)}
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: 'var(--radius-md)',
-                        background: selected ? 'var(--card-bg)' : 'var(--page-bg)',
-                        border: `1.5px solid ${selected ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '14px',
-                        transition: 'all 0.15s ease',
-                        opacity: selected ? 1 : 0.6,
-                      }}
+                      className={`smart-reschedule-item ${selected ? 'smart-reschedule-item--selected' : ''}`}
                     >
                       {/* Left: Checkbox + Title */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                      <div className="smart-reschedule-item-left">
                         <input
                           type="checkbox"
                           checked={selected}
                           onChange={() => toggleSelect(item.task.id)}
                           onClick={(e) => e.stopPropagation()}
-                          style={{ width: '16px', height: '16px', accentColor: 'var(--primary-color)', cursor: 'pointer' }}
+                          className="smart-reschedule-checkbox"
                         />
 
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                          <div className="smart-reschedule-item-title-row">
+                            <span className="smart-reschedule-item-title">
                               {item.task.title}
                             </span>
                             {isHigh && (
-                              <span
-                                className="badge"
-                                style={{
-                                  background: 'rgba(239, 68, 68, 0.15)',
-                                  color: 'var(--danger)',
-                                  fontSize: '0.66rem',
-                                  padding: '1px 6px',
-                                }}
-                              >
+                              <span className="badge smart-reschedule-high-badge">
                                 High Priority
                               </span>
                             )}
                           </div>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          <div className="smart-reschedule-item-orig">
                             <span>Originally: {formatDate(item.originalDate, { month: 'short', day: 'numeric' })}</span>
                             {item.originalStartTime && (
                               <span>({formatTime(item.originalStartTime)})</span>
@@ -403,24 +309,13 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
                       </div>
 
                       {/* Right: Proposed Slot Arrow */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          background: 'var(--page-bg)',
-                          padding: '6px 12px',
-                          borderRadius: 'var(--radius-md)',
-                          border: '1px solid var(--border-color)',
-                          flexShrink: 0,
-                        }}
-                      >
+                      <div className="smart-reschedule-slot-box">
                         <ArrowRight size={14} color="var(--primary-color)" />
-                        <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--primary-color)' }}>
+                        <div className="smart-reschedule-slot-text">
+                          <div className="smart-reschedule-slot-date">
                             {item.proposedDate === todayStr ? 'Today' : formatDate(item.proposedDate, { weekday: 'short', month: 'short', day: 'numeric' })}
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                          <div className="smart-reschedule-slot-time">
                             {formatTime(item.proposedStartTime)} - {formatTime(item.proposedEndTime)}
                           </div>
                         </div>
@@ -434,17 +329,8 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
         </div>
 
         {/* Modal Footer */}
-        <div
-          style={{
-            padding: '16px 24px',
-            borderTop: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--page-bg)',
-          }}
-        >
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+        <div className="smart-reschedule-footer">
+          <span className="smart-reschedule-count">
             {overdueTasks.length > 0 && (
               <>
                 {proposedPlan.filter((p) => isSelected(p.task.id)).length} of {proposedPlan.length} tasks ready to reschedule
@@ -452,16 +338,15 @@ export function SmartRescheduleModal({ isOpen, onClose }) {
             )}
           </span>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="smart-reschedule-footer-actions">
             <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
               Cancel
             </button>
             {overdueTasks.length > 0 && (
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm smart-reschedule-apply-btn"
                 onClick={handleApplyReschedule}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
               >
                 <Sparkles size={14} /> Apply Smart Reschedule
               </button>

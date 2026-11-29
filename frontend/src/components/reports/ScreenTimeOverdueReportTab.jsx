@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { AlertTriangle, Clock, Smartphone, Layers, TrendingUp } from 'lucide-react';
 import { api } from '../../services/api';
 import { ExcelReportTable } from './ExcelReportTable';
+import '../../styles/components/screen-time-overdue-report-tab.css';
 
 const formatDuration = (mins) => {
   const m = Math.max(0, Number(mins) || 0);
@@ -109,7 +110,7 @@ export function ScreenTimeOverdueReportTab() {
       label: 'Overdue Gap',
       sortable: true,
       render: (val) => (
-        <span style={{ color: '#EF4444', fontWeight: 700 }}>{val}</span>
+        <span className="st-overdue-gap">{val}</span>
       ),
     },
     { key: 'notes', label: 'Notes', sortable: false },
@@ -117,7 +118,7 @@ export function ScreenTimeOverdueReportTab() {
 
   if (loading && entries.length === 0) {
     return (
-      <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+      <div className="card st-overdue-loading">
         Loading Screen Time Overdue Report...
       </div>
     );

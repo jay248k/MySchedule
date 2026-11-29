@@ -3,6 +3,7 @@ import { X, Calendar } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getTodayDateString } from '../../utils/dateUtils';
 import { CustomSelect } from '../common/CustomSelect';
+import '../../styles/components/goal-modal.css';
 
 export function GoalModal() {
   const { activeModal, closeModal, addGoal, updateGoal, tasks } = useApp();
@@ -89,17 +90,7 @@ export function GoalModal() {
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             {error && (
-              <div
-                style={{
-                  background: 'var(--danger-bg)',
-                  color: 'var(--danger)',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  marginBottom: '16px',
-                }}
-              >
+              <div className="goal-modal-error">
                 {error}
               </div>
             )}
@@ -132,7 +123,7 @@ export function GoalModal() {
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">
-                  <Calendar size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Calendar size={14} className="goal-modal-label-icon" />
                   Target Date
                 </label>
                 <input
@@ -155,9 +146,9 @@ export function GoalModal() {
             </div>
 
             <div className="form-group">
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div className="goal-modal-progress-header">
                 <label className="form-label">Progress: {progress}%</label>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <span className="goal-modal-progress-status">
                   {progress === 100 ? 'Completed' : 'In Progress'}
                 </span>
               </div>
@@ -168,45 +159,25 @@ export function GoalModal() {
                 step="5"
                 value={progress}
                 onChange={(e) => setProgress(e.target.value)}
-                style={{ width: '100%', accentColor: 'var(--primary-color)' }}
+                className="goal-modal-range"
               />
             </div>
 
             {/* Related Tasks */}
             <div className="form-group">
               <label className="form-label">Link Related Tasks ({selectedTaskIds.length} selected)</label>
-              <div
-                style={{
-                  maxHeight: '140px',
-                  overflowY: 'auto',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '8px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '6px',
-                }}
-              >
+              <div className="goal-modal-tasks-list">
                 {tasks.slice(0, 10).map((t) => (
                   <label
                     key={t.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
-                      padding: '4px 6px',
-                      borderRadius: 'var(--radius-sm)',
-                      background: selectedTaskIds.includes(t.id) ? 'var(--primary-light)' : 'transparent',
-                    }}
+                    className={`goal-modal-task-item ${selectedTaskIds.includes(t.id) ? 'goal-modal-task-item--selected' : ''}`}
                   >
                     <input
                       type="checkbox"
                       checked={selectedTaskIds.includes(t.id)}
                       onChange={() => handleToggleTask(t.id)}
                     />
-                    <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <span className="goal-modal-task-title">
                       {t.title}
                     </span>
                   </label>

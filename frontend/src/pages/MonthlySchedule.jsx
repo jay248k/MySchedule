@@ -18,6 +18,7 @@ import { calculateMonthlyStats, calculateTaskStats } from '../utils/statistics';
 import { ProgressBar } from '../components/common/ProgressRing';
 import { TaskItem } from '../components/tasks/TaskItem';
 import { DailyScheduleTimeline } from '../components/tasks/DailyScheduleTimeline';
+import '../styles/pages/monthly-schedule.css';
 
 export function MonthlySchedule() {
   const { tasks, categories, goals, openModal, settings, selectedDate, setSelectedDate } = useApp();
@@ -104,32 +105,21 @@ export function MonthlySchedule() {
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    <div className="ms-page">
       {/* 1. Header with Month Navigator & View Toggles */}
-      <div
-        className="card"
-        style={{
-          padding: '14px 22px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-        }}
-      >
+      <div className="card ms-header-card">
         <div>
-          <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="ms-title">
             Monthly Schedule
           </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '3px' }}>
-            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--primary-color)' }}>
+          <div className="ms-subtitle-row">
+            <span className="ms-month-label">
               {formatMonthYear(currentYear, currentMonth)}
             </span>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <div className="ms-nav-group">
               <button
                 type="button"
-                className="btn-icon"
-                style={{ width: '28px', height: '28px' }}
+                className="btn-icon ms-nav-btn"
                 onClick={prevMonth}
                 title="Previous Month"
               >
@@ -137,16 +127,14 @@ export function MonthlySchedule() {
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm ms-today-btn"
                 onClick={jumpToTodayMonth}
-                style={{ padding: '2px 8px', fontSize: '0.75rem' }}
               >
                 Today
               </button>
               <button
                 type="button"
-                className="btn-icon"
-                style={{ width: '28px', height: '28px' }}
+                className="btn-icon ms-nav-btn"
                 onClick={nextMonth}
                 title="Next Month"
               >
@@ -157,23 +145,13 @@ export function MonthlySchedule() {
         </div>
 
         {/* View Options (Month, Week, Day) & Add Task */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <div
-            style={{
-              display: 'flex',
-              background: 'var(--page-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '3px',
-              gap: '2px',
-            }}
-          >
+        <div className="ms-toolbar-actions">
+          <div className="ms-view-switcher">
             {['month', 'week', 'day'].map((v) => (
               <button
                 key={v}
                 type="button"
-                className={`btn btn-sm ${viewMode === v ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ textTransform: 'capitalize', padding: '5px 12px' }}
+                className={`btn btn-sm ms-view-btn ${viewMode === v ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode(v)}
               >
                 {v} View
@@ -193,60 +171,45 @@ export function MonthlySchedule() {
       </div>
 
       {/* 2. Monthly Summary Metrics */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '10px',
-        }}
-      >
-        <div className="card" style={{ padding: '12px 18px' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Month Tasks</div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, marginTop: '2px' }}>{monthStats.total}</div>
+      <div className="ms-stats-grid">
+        <div className="card ms-stat-card">
+          <div className="ms-stat-label">Total Month Tasks</div>
+          <div className="ms-stat-value">{monthStats.total}</div>
         </div>
 
-        <div className="card" style={{ padding: '12px 18px' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Completed</div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--success)', marginTop: '2px' }}>
+        <div className="card ms-stat-card">
+          <div className="ms-stat-label">Completed</div>
+          <div className="ms-stat-value ms-stat-value--success">
             {monthStats.completed}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '12px 18px' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Pending</div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--warning)', marginTop: '2px' }}>
+        <div className="card ms-stat-card">
+          <div className="ms-stat-label">Pending</div>
+          <div className="ms-stat-value ms-stat-value--warning">
             {monthStats.pending}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '12px 18px' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Overdue</div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: 'var(--danger)', marginTop: '2px' }}>
+        <div className="card ms-stat-card">
+          <div className="ms-stat-label">Overdue</div>
+          <div className="ms-stat-value ms-stat-value--danger">
             {monthStats.overdue}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '12px 18px' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Monthly Progress</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
+        <div className="card ms-stat-card">
+          <div className="ms-stat-label">Monthly Progress</div>
+          <div className="ms-progress-row">
             <ProgressBar progress={monthStats.percentage} color="var(--primary-color)" />
-            <strong style={{ fontSize: '0.92rem' }}>{monthStats.percentage}%</strong>
+            <strong className="ms-progress-pct">{monthStats.percentage}%</strong>
           </div>
         </div>
       </div>
 
       {/* 3. Category Filter Pills */}
-      <div
-        className="card"
-        style={{
-          padding: '8px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', marginRight: '6px' }}>
+      <div className="card ms-filter-bar">
+        <span className="ms-filter-label">
           Categories:
         </span>
         <button
@@ -262,21 +225,13 @@ export function MonthlySchedule() {
             <button
               key={c.id}
               type="button"
-              className="btn btn-sm"
+              className={`btn btn-sm ms-cat-btn ${isSelected ? 'is-selected' : ''}`}
               onClick={() => toggleCategoryFilter(c.id)}
-              style={{
-                backgroundColor: isSelected ? c.color : 'transparent',
-                color: isSelected ? '#ffffff' : 'var(--text-primary)',
-                border: `1px solid ${isSelected ? c.color : 'var(--border-color)'}`,
-              }}
+              style={isSelected ? { backgroundColor: c.color, borderColor: c.color } : undefined}
             >
               <span
-                style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: isSelected ? '#ffffff' : c.color,
-                }}
+                className={`ms-cat-dot ${isSelected ? 'is-selected' : ''}`}
+                style={!isSelected ? { backgroundColor: c.color } : undefined}
               />
               {c.name}
             </button>
@@ -340,11 +295,10 @@ export function MonthlySchedule() {
                           return (
                             <div
                               key={t.id}
-                              className="cal-event-pill"
+                              className="cal-event-pill ms-cal-event-pill"
                               style={{
                                 backgroundColor: `${cat.color}16`,
-                                color: 'var(--text-primary)',
-                                borderLeft: `3px solid ${cat.color}`,
+                                borderLeftColor: cat.color,
                               }}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -370,8 +324,8 @@ export function MonthlySchedule() {
 
           {/* WEEK VIEW */}
           {viewMode === 'week' && (
-            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px' }}>
+            <div className="ms-week-view">
+              <div className="ms-week-grid">
                 {weekGrid.map((day) => {
                   const dayTasks = filterByCat(tasks.filter((t) => t.date === day.dateStr));
                   const isSelected = selectedDate === day.dateStr;
@@ -380,21 +334,13 @@ export function MonthlySchedule() {
                     <div
                       key={day.dateStr}
                       onClick={() => setSelectedDate(day.dateStr)}
-                      style={{
-                        padding: '12px',
-                        borderRadius: 'var(--radius-md)',
-                        border: `1.5px solid ${isSelected ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                        backgroundColor: isSelected ? 'var(--primary-light)' : 'var(--card-bg)',
-                        cursor: 'pointer',
-                        textAlign: 'center',
-                        transition: 'all 0.15s ease',
-                      }}
+                      className={`ms-week-day-card ${isSelected ? 'is-selected' : ''}`}
                     >
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                      <div className="ms-week-day-name">
                         {day.dayName}
                       </div>
-                      <div style={{ fontSize: '1.25rem', fontWeight: 800, margin: '4px 0' }}>{day.dayNumber}</div>
-                      <span className="badge badge-neutral" style={{ fontSize: '0.7rem' }}>
+                      <div className="ms-week-day-num">{day.dayNumber}</div>
+                      <span className="badge badge-neutral ms-week-day-count">
                         {dayTasks.length} tasks
                       </span>
                     </div>
@@ -403,16 +349,16 @@ export function MonthlySchedule() {
               </div>
 
               {/* Selected Day's Schedule in Week View */}
-              <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px' }}>
+              <div className="ms-week-schedule">
+                <h3 className="ms-week-schedule-title">
                   Schedule for {formatDate(selectedDate)}
                 </h3>
                 {selectedDateTasks.length === 0 ? (
-                  <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <div className="ms-week-empty">
                     No tasks scheduled for this day.
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div className="ms-task-list">
                     {selectedDateTasks.map((t) => (
                       <TaskItem key={t.id} task={t} />
                     ))}
@@ -424,13 +370,13 @@ export function MonthlySchedule() {
 
           {/* DAY VIEW */}
           {viewMode === 'day' && (
-            <div style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+            <div className="ms-day-view">
+              <div className="ms-day-header">
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>
+                  <h3 className="ms-day-title">
                     {formatDate(selectedDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                   </h3>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  <span className="ms-day-count">
                     {selectedDateTasks.length} tasks planned
                   </span>
                 </div>
@@ -444,11 +390,11 @@ export function MonthlySchedule() {
               </div>
 
               {selectedDateTasks.length === 0 ? (
-                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <div className="ms-day-empty">
                   No tasks for this day.
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div className="ms-task-list">
                   {selectedDateTasks.map((t) => (
                     <TaskItem key={t.id} task={t} />
                   ))}
@@ -459,36 +405,26 @@ export function MonthlySchedule() {
         </div>
 
         {/* Right Side Widgets Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', minWidth: 0 }}>
+        <div className="ms-side-col">
           {/* Widget 1: Selected Date Schedule Timeline & Tasks */}
           <div className="calendar-side-panel">
             <div className="calendar-side-panel-header">
               <div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h3 className="ms-side-title">
                   <CalendarIcon size={18} color="var(--primary-color)" />
                   {formatDate(selectedDate, { month: 'short', day: 'numeric' })} Tasks
                 </h3>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                <span className="ms-side-subtitle">
                   {selectedDateStats.total} {selectedDateStats.total === 1 ? 'task' : 'tasks'} total
                 </span>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div className="ms-side-actions">
                 {/* View toggle */}
-                <div
-                  style={{
-                    display: 'flex',
-                    background: 'var(--page-bg)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '2px',
-                    gap: '2px',
-                  }}
-                >
+                <div className="ms-side-view-switcher">
                   <button
                     type="button"
-                    className={`btn btn-sm ${dateScheduleView === 'timeline' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ padding: '3px 8px', fontSize: '0.72rem', height: '26px' }}
+                    className={`btn btn-sm ms-side-view-btn ${dateScheduleView === 'timeline' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setDateScheduleView('timeline')}
                     title="Daily Schedule Timeline"
                   >
@@ -496,8 +432,7 @@ export function MonthlySchedule() {
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${dateScheduleView === 'cards' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ padding: '3px 8px', fontSize: '0.72rem', height: '26px' }}
+                    className={`btn btn-sm ms-side-view-btn ${dateScheduleView === 'cards' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setDateScheduleView('cards')}
                     title="Grid of Cards"
                   >
@@ -505,8 +440,7 @@ export function MonthlySchedule() {
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${dateScheduleView === 'list' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ padding: '3px 8px', fontSize: '0.72rem', height: '26px' }}
+                    className={`btn btn-sm ms-side-view-btn ${dateScheduleView === 'list' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setDateScheduleView('list')}
                     title="Compact Row List"
                   >
@@ -516,8 +450,7 @@ export function MonthlySchedule() {
 
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
-                  style={{ padding: '4px 10px', fontSize: '0.75rem', height: '28px' }}
+                  className="btn btn-primary btn-sm ms-side-add-btn"
                   onClick={() => openModal('task', { date: selectedDate })}
                 >
                   <Plus size={13} /> Add
@@ -525,7 +458,7 @@ export function MonthlySchedule() {
               </div>
             </div>
 
-            <div className="calendar-side-panel-body" style={{ maxHeight: 'none', overflow: 'visible' }}>
+            <div className="calendar-side-panel-body ms-side-panel-body">
               {dateScheduleView === 'timeline' ? (
                 <DailyScheduleTimeline
                   date={selectedDate}
@@ -536,24 +469,17 @@ export function MonthlySchedule() {
                   emptyMessage={`No tasks scheduled for ${formatDate(selectedDate, { month: 'short', day: 'numeric' })}.`}
                 />
               ) : selectedDateTasks.length === 0 ? (
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center', padding: '28px 12px' }}>
+                <div className="ms-side-empty">
                   No tasks on this date.
                 </div>
               ) : dateScheduleView === 'cards' ? (
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                    gap: '12px',
-                    padding: '2px 0',
-                  }}
-                >
+                <div className="ms-side-cards-grid">
                   {selectedDateTasks.map((t) => (
                     <TaskItem key={t.id} task={t} asCard={true} />
                   ))}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div className="ms-task-list">
                   {selectedDateTasks.map((t) => (
                     <TaskItem key={t.id} task={t} compact={true} />
                   ))}

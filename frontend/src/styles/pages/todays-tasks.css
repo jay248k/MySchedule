@@ -1,0 +1,349 @@
+/* TodaysTasks page styles */
+.todays-tasks-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todays-tasks-header {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.todays-tasks-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todays-tasks-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.todays-tasks-today-badge {
+  font-size: 0.66rem;
+  padding: 2px 7px;
+}
+
+.todays-tasks-date-label {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.todays-tasks-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.todays-tasks-day-nav {
+  display: flex;
+  align-items: center;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.todays-tasks-nav-icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+.todays-tasks-today-btn {
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  height: 24px;
+}
+
+.form-input.todays-tasks-date-input,
+.todays-tasks-date-input {
+  width: 132px;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  height: 28px;
+}
+
+.todays-tasks-view-toggle {
+  display: inline-flex;
+  background: var(--card-hover);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.todays-tasks-view-btn {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.todays-tasks-view-btn--active {
+  font-weight: 700;
+}
+
+.todays-tasks-action-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.todays-tasks-reschedule-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  background: var(--card-bg);
+}
+
+.todays-tasks-reschedule-btn--overdue {
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.todays-tasks-overdue-pill {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 0.64rem;
+  font-weight: 800;
+}
+
+.todays-tasks-bulk-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.todays-tasks-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.todays-tasks-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.todays-tasks-stat-card {
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.todays-tasks-stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.todays-tasks-stat-icon--total {
+  background: rgba(37, 99, 235, 0.12);
+  color: #3B82F6;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+
+.todays-tasks-stat-icon--completed {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.todays-tasks-stat-icon--pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: #F59E0B;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.todays-tasks-stat-icon--overdue {
+  background: rgba(239, 68, 68, 0.12);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.todays-tasks-stat-label {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.todays-tasks-stat-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.todays-tasks-stat-value--completed {
+  color: var(--success);
+}
+
+.todays-tasks-stat-value--pending {
+  color: var(--warning);
+}
+
+.todays-tasks-stat-value--overdue {
+  color: var(--danger);
+}
+
+.todays-tasks-filters-card {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: visible;
+  position: relative;
+  z-index: 20;
+}
+
+.todays-tasks-status-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.todays-tasks-tab-count {
+  padding: 1px 5px;
+  border-radius: 9999px;
+  background: var(--border-subtle);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.todays-tasks-tab-count--active {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.todays-tasks-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.todays-tasks-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 185px;
+  flex-shrink: 0;
+}
+
+.todays-tasks-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.form-input.todays-tasks-search-input,
+.todays-tasks-search-input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 10px 4px 32px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1180px) {
+  .todays-tasks-header {
+    flex-wrap: wrap;
+  }
+  .todays-tasks-controls {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .todays-tasks-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.todays-tasks-periods {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.todays-tasks-period-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.todays-tasks-period-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.todays-tasks-period-header--morning {
+  color: var(--warning);
+}
+
+.todays-tasks-period-header--afternoon {
+  color: var(--primary-color);
+}
+
+.todays-tasks-period-header--evening {
+  color: #8B5CF6;
+}
+
+.todays-tasks-period-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

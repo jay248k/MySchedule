@@ -29,6 +29,7 @@ import { api } from '../services/api';
 import { getTodayDateString } from '../utils/dateUtils';
 import { CustomSelect } from '../components/common/CustomSelect';
 import '../styles/pages/dashboard.css';
+import '../styles/pages/analytics-charts-page.css';
 
 const formatAxisDate = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return dateStr;
@@ -70,39 +71,19 @@ const CustomLineTooltip = ({ active, payload, label, unit = '', valueFormatter }
       : label;
   const displayValue = valueFormatter ? valueFormatter(entry.value, row) : `${entry.value}${unit}`;
   return (
-    <div
-      style={{
-        background: 'var(--card-bg)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '12px',
-        padding: '10px 14px',
-        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28)',
-        backdropFilter: 'blur(8px)',
-        minWidth: '140px',
-      }}
-    >
-      <div
-        style={{
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          color: 'var(--text-secondary)',
-          marginBottom: '4px',
-        }}
-      >
+    <div className="acp-tooltip">
+      <div className="acp-tooltip__label">
         {displayLabel}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div className="acp-tooltip__row">
         <span
+          className="acp-tooltip__dot"
           style={{
-            width: '9px',
-            height: '9px',
-            borderRadius: '50%',
             backgroundColor: entry.color || '#3B82F6',
             boxShadow: `0 0 8px ${entry.color || '#3B82F6'}`,
-            flexShrink: 0,
           }}
         />
-        <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+        <span className="acp-tooltip__value">
           {displayValue}
         </span>
       </div>
@@ -243,55 +224,34 @@ export function AnalyticsChartsPage() {
     }
   };
 
-  const chartCardStyle = {
-    padding: '14px 16px',
-    borderRadius: '12px',
-    background: 'var(--card-bg)',
-    border: '1px solid var(--border-color)',
-    boxShadow: '0 2px 12px rgba(0, 0, 0, 0.06)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
-  };
-
   const renderChartHeader = (icon, title, subtitle, badgeText, badgeColor, badgeBg) => (
-    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+    <div className="acp-chart-header">
+      <div className="acp-chart-header__left">
         <div
+          className="acp-chart-header__icon"
           style={{
-            width: '38px',
-            height: '38px',
-            borderRadius: '10px',
             background: badgeBg,
-            border: `1px solid ${badgeColor}33`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            borderColor: `${badgeColor}33`,
             color: badgeColor,
-            flexShrink: 0,
           }}
         >
           {icon}
         </div>
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+          <h3 className="acp-chart-header__title">
             {title}
           </h3>
-          <p style={{ margin: '2px 0 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+          <p className="acp-chart-header__subtitle">
             {subtitle}
           </p>
         </div>
       </div>
       <span
+        className="acp-chart-header__badge"
         style={{
-          fontSize: '0.76rem',
-          fontWeight: 800,
-          padding: '5px 11px',
-          borderRadius: '8px',
           background: badgeBg,
           color: badgeColor,
-          border: `1px solid ${badgeColor}33`,
-          whiteSpace: 'nowrap',
+          borderColor: `${badgeColor}33`,
         }}
       >
         {badgeText}
@@ -300,20 +260,8 @@ export function AnalyticsChartsPage() {
   );
 
   const renderEmptyChart = (message) => (
-    <div
-      style={{
-        height: '260px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--text-muted)',
-        border: '1px dashed var(--border-color)',
-        borderRadius: '12px',
-        fontSize: '0.84rem',
-      }}
-    >
-      <Activity size={28} style={{ opacity: 0.4, marginBottom: '8px' }} />
+    <div className="acp-empty-chart">
+      <Activity size={28} className="acp-empty-chart__icon" />
       <span>{message}</span>
     </div>
   );
@@ -395,43 +343,18 @@ export function AnalyticsChartsPage() {
   }, [dailyScreenTimes, screenTimeByDay, selectedScreenTimeFilter, dynamicApps]);
 
   return (
-    <div className="dashboard-container" style={{ padding: '16px 20px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div className="dashboard-container acp-page">
       {/* Header Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '12px 16px',
-          borderRadius: '12px',
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
-          border: '1px solid rgba(59, 130, 246, 0.25)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'rgba(59, 130, 246, 0.18)',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#3B82F6',
-              flexShrink: 0,
-            }}
-          >
+      <div className="acp-banner">
+        <div className="acp-banner__left">
+          <div className="acp-banner__icon">
             <TrendingUp size={18} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h1 className="acp-banner__title">
               Analytics &amp; Comprehensive Charts Hub
             </h1>
-            <p style={{ margin: '1px 0 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+            <p className="acp-banner__subtitle">
               Goals, Categories, Task completion, Work hours &amp; Mobile screen time trends.
             </p>
           </div>
@@ -440,20 +363,7 @@ export function AnalyticsChartsPage() {
         <button
           type="button"
           onClick={() => setIsScreenTimeModalOpen(true)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '8px 14px',
-            borderRadius: '8px',
-            background: '#10B981',
-            color: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: '0.8rem',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 2px 10px rgba(16, 185, 129, 0.28)',
-          }}
+          className="acp-banner__cta"
         >
           <Smartphone size={14} />
           <span>Enter Mobile Screen Time</span>
@@ -461,7 +371,7 @@ export function AnalyticsChartsPage() {
       </div>
 
       {/* KPI Summary Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
+      <div className="acp-kpi-grid">
         {[
           {
             label: 'Avg Goal Progress',
@@ -492,55 +402,38 @@ export function AnalyticsChartsPage() {
             icon: <Smartphone size={18} />,
           },
         ].map((kpi) => (
-          <div
-            key={kpi.label}
-            style={{
-              padding: '11px 14px',
-              borderRadius: '11px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '11px',
-            }}
-          >
+          <div key={kpi.label} className="acp-kpi-card">
             <div
+              className="acp-kpi-card__icon"
               style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '9px',
                 background: `${kpi.color}18`,
                 color: kpi.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
               }}
             >
               {kpi.icon}
             </div>
             <div>
-              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <div className="acp-kpi-card__label">
                 {kpi.label}
               </div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+              <div className="acp-kpi-card__value">
                 {kpi.value}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{kpi.sub}</div>
+              <div className="acp-kpi-card__sub">{kpi.sub}</div>
             </div>
           </div>
         ))}
       </div>
 
       {loading && !analyticsData ? (
-        <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-          <Sparkles size={36} style={{ animation: 'pulse 1.5s infinite', margin: '0 auto 12px' }} />
-          <p style={{ fontWeight: 600 }}>Loading analytics line charts...</p>
+        <div className="acp-loading">
+          <Sparkles size={36} className="acp-loading__icon" />
+          <p className="acp-loading__text">Loading analytics line charts...</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '14px' }}>
+        <div className="acp-charts-grid">
           {/* 1. Goals Progress Bar Chart */}
-          <div className="card" style={chartCardStyle}>
+          <div className="card acp-chart-card">
             {renderChartHeader(
               <Target size={19} />,
               'Goals Progression Trend',
@@ -552,7 +445,7 @@ export function AnalyticsChartsPage() {
             {goalsList.length === 0 ? (
               renderEmptyChart('No goals tracked yet.')
             ) : (
-              <div style={{ height: '215px', width: '100%' }}>
+              <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={goalsList} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
@@ -579,7 +472,7 @@ export function AnalyticsChartsPage() {
           </div>
 
           {/* 2. Categories Task Distribution Bar Chart */}
-          <div className="card" style={chartCardStyle}>
+          <div className="card acp-chart-card">
             {renderChartHeader(
               <Layers size={19} />,
               'Categories Task Distribution',
@@ -591,7 +484,7 @@ export function AnalyticsChartsPage() {
             {categoryList.length === 0 ? (
               renderEmptyChart('No category task data available.')
             ) : (
-              <div style={{ height: '215px', width: '100%' }}>
+              <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={categoryList} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
@@ -618,51 +511,26 @@ export function AnalyticsChartsPage() {
           </div>
 
           {/* 3. Task Completion Rate Line Chart */}
-          <div className="card" style={chartCardStyle}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'nowrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                <div
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: 'rgba(16, 185, 129, 0.14)',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#10B981',
-                    flexShrink: 0,
-                  }}
-                >
+          <div className="card acp-chart-card">
+            <div className="acp-chart-header--nowrap">
+              <div className="acp-chart-header__left--min0">
+                <div className="acp-chart-header__icon acp-chart-header__icon--emerald">
                   <CheckCircle2 size={19} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <h3 className="acp-chart-header__title acp-chart-header__title--ellipsis">
                   Task Completion Rate
                 </h3>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, marginLeft: 'auto' }}>
+              <div className="acp-chart-header__controls">
                 <CustomSelect
                   value={taskMonth}
                   onChange={(val) => setTaskMonth(val)}
                   options={taskMonthOptions}
                   showSearch={false}
                   ariaLabel="Task Completion Month"
-                  style={{ width: '135px', flexShrink: 0 }}
+                  className="acp-select--month"
                 />
-                <span
-                  style={{
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    padding: '5px 11px',
-                    borderRadius: '8px',
-                    background: 'rgba(16, 185, 129, 0.14)',
-                    color: '#10B981',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
-                >
+                <span className="acp-chart-header__badge acp-chart-header__badge--emerald">
                   {taskMonth !== 'last30'
                     ? `${analyticsData?.taskSummary?.monthCompletedCount ?? 0} Completed`
                     : `${analyticsData?.taskSummary?.byStatus?.completed || 0} Completed`}
@@ -672,7 +540,7 @@ export function AnalyticsChartsPage() {
             {tasksByDay.length === 0 ? (
               renderEmptyChart('No daily task completion records yet.')
             ) : (
-              <div style={{ height: '215px', width: '100%' }}>
+              <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={tasksByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
@@ -694,43 +562,23 @@ export function AnalyticsChartsPage() {
           </div>
 
           {/* 4. Work Tracker Hours Line Chart (Week / Month / 7-Year Dropdown) */}
-          <div className="card" style={chartCardStyle}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'nowrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: 'rgba(6, 182, 212, 0.14)',
-                    border: '1px solid rgba(6, 182, 212, 0.25)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#06B6D4',
-                    flexShrink: 0,
-                  }}
-                >
+          <div className="card acp-chart-card">
+            <div className="acp-chart-header--nowrap">
+              <div className="acp-chart-header__left--flex1">
+                <div className="acp-chart-header__icon acp-chart-header__icon--cyan">
                   <Timer size={19} />
                 </div>
-                <div style={{ minWidth: 0 }}>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="acp-min-w-0">
+                  <h3 className="acp-chart-header__title acp-chart-header__title--ellipsis">
                     Work Tracker Time
                   </h3>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, flexWrap: 'wrap' }}>
+              <div className="acp-chart-header__controls--wrap">
                 <div
                   role="group"
                   aria-label="Work Tracker Chart View"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '3px',
-                    borderRadius: '9px',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid var(--border-color)',
-                  }}
+                  className="acp-chart-toggle"
                 >
                   {[
                     { value: 'line', label: 'Line' },
@@ -742,17 +590,7 @@ export function AnalyticsChartsPage() {
                         key={mode.value}
                         type="button"
                         onClick={() => setWorkChartType(mode.value)}
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '6px',
-                          border: 'none',
-                          fontSize: '0.74rem',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                          background: active ? 'rgba(6, 182, 212, 0.18)' : 'transparent',
-                          color: active ? '#06B6D4' : 'var(--text-secondary)',
-                        }}
+                        className={`acp-chart-toggle__btn ${active ? 'acp-chart-toggle__btn--active' : ''}`}
                       >
                         {mode.label}
                       </button>
@@ -769,14 +607,14 @@ export function AnalyticsChartsPage() {
                   ]}
                   showSearch={false}
                   ariaLabel="Work Tracker Time Range"
-                  style={{ width: '110px', flexShrink: 0 }}
+                  className="acp-select--range"
                 />
               </div>
             </div>
             {workByDay.length === 0 ? (
               renderEmptyChart('No work sessions logged yet.')
             ) : (
-              <div style={{ height: '215px', width: '100%' }}>
+              <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
                   {workChartType === 'bar' ? (
                     <BarChart data={workByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
@@ -858,69 +696,32 @@ export function AnalyticsChartsPage() {
           </div>
 
           {/* 5. Mobile Screen Time Line Chart & Report */}
-          <div className="card" style={{ ...chartCardStyle, gridColumn: '1 / -1' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-                <div
-                  style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: 'rgba(236, 72, 153, 0.14)',
-                    border: '1px solid rgba(236, 72, 153, 0.3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#EC4899',
-                    flexShrink: 0,
-                  }}
-                >
+          <div className="card acp-chart-card acp-chart-card--full">
+            <div className="acp-chart-header--nowrap">
+              <div className="acp-chart-header__left--min0">
+                <div className="acp-chart-header__icon acp-chart-header__icon--pink">
                   <Smartphone size={19} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <h3 className="acp-chart-header__title acp-chart-header__title--ellipsis">
                   Mobile Screen Time Trend &amp; Exceeded Limits
                 </h3>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'nowrap', flexShrink: 0, marginLeft: 'auto' }}>
+              <div className="acp-chart-header__controls">
                 <CustomSelect
                   value={selectedScreenTimeFilter}
                   onChange={(val) => setSelectedScreenTimeFilter(val)}
                   options={screenTimeFilterOptions}
                   showSearch={screenTimeFilterOptions.length > 5}
                   ariaLabel="Screen Time Filter"
-                  style={{ width: '175px', flexShrink: 0 }}
+                  className="acp-select--screentime"
                 />
-                <span
-                  style={{
-                    fontSize: '0.76rem',
-                    fontWeight: 800,
-                    padding: '5px 11px',
-                    borderRadius: '8px',
-                    background: 'rgba(239, 68, 68, 0.14)',
-                    color: '#EF4444',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
+                <span className="acp-chart-header__badge acp-chart-header__badge--danger">
                   {screenTimeReport?.totalExceededMinutes || 0}m Total Exceeded
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsScreenTimeModalOpen(true)}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: '8px',
-                    background: 'rgba(236, 72, 153, 0.15)',
-                    border: '1px solid rgba(236, 72, 153, 0.4)',
-                    color: '#EC4899',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    whiteSpace: 'nowrap',
-                  }}
+                  className="acp-add-screentime-btn"
                 >
                   <Plus size={14} /> Add Screen Time
                 </button>
@@ -931,7 +732,7 @@ export function AnalyticsChartsPage() {
             {screenTimeChartSeries.length === 0 ? (
               renderEmptyChart('No mobile screen time history available yet.')
             ) : (
-              <div style={{ height: '240px', width: '100%' }}>
+              <div className="acp-chart-body--tall">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={screenTimeChartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
@@ -955,27 +756,18 @@ export function AnalyticsChartsPage() {
                           year: 'numeric',
                         });
                         return (
-                          <div
-                            style={{
-                              background: 'var(--card-bg)',
-                              border: '1px solid var(--border-color)',
-                              borderRadius: '10px',
-                              padding: '9px 12px',
-                              boxShadow: '0 10px 28px rgba(0,0,0,0.28)',
-                              fontSize: '0.78rem',
-                            }}
-                          >
-                            <div style={{ fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '4px' }}>{displayDate}</div>
-                            <div style={{ color: '#EC4899', fontWeight: 800 }}>
+                          <div className="acp-st-tooltip">
+                            <div className="acp-st-tooltip__date">{displayDate}</div>
+                            <div className="acp-st-tooltip__entered">
                               Entered: {fmtMin(row.enteredMinutes)}
                             </div>
                             {row.limitMinutes !== null && (
-                              <div style={{ color: '#F59E0B', fontWeight: 700, marginTop: '2px' }}>
+                              <div className="acp-st-tooltip__limit">
                                 Limit: {fmtMin(row.limitMinutes)}
                               </div>
                             )}
                             {row.exceededMinutes > 0 && (
-                              <div style={{ color: '#EF4444', fontWeight: 800, marginTop: '2px' }}>
+                              <div className="acp-st-tooltip__exceeded">
                                 Over by +{fmtMin(row.exceededMinutes)}
                               </div>
                             )}
@@ -1016,103 +808,70 @@ export function AnalyticsChartsPage() {
       {/* Screen Time Entry Modal */}
       {isScreenTimeModalOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
+          className="acp-modal-backdrop"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsScreenTimeModalOpen(false);
           }}
         >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '460px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '20px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(236, 72, 153, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EC4899' }}>
+          <div className="card acp-modal-card">
+            <div className="acp-modal-header">
+              <div className="acp-modal-header__left">
+                <div className="acp-modal-header__icon">
                   <Smartphone size={20} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  <h3 className="acp-modal-header__title">
                     Enter Mobile Screen Time
                   </h3>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                  <p className="acp-modal-header__subtitle">
                     Log daily usage per app (e.g. Instagram 15m)
                   </p>
                 </div>
               </div>
-              <button type="button" onClick={() => setIsScreenTimeModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setIsScreenTimeModalOpen(false)} className="acp-modal-close">
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveScreenTime} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSaveScreenTime} className="acp-modal-form">
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Date:</label>
+                <label className="acp-modal-label">Date:</label>
                 <input
                   type="date"
-                  className="form-input"
+                  className="form-input acp-modal-input"
                   value={screenTimeForm.date}
                   onChange={(e) => setScreenTimeForm({ ...screenTimeForm, date: e.target.value })}
                   required
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
                 />
               </div>
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <div className="acp-modal-app-row">
+                  <label className="acp-modal-label--inline">
                     Select App:
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowNewAppInline((v) => !v)}
-                    style={{
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                      color: '#10B981',
-                      borderRadius: '6px',
-                      padding: '2px 8px',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
+                    className="acp-modal-add-app-btn"
                   >
                     {showNewAppInline ? 'Close' : '+ Add New App'}
                   </button>
                 </div>
 
                 {showNewAppInline && (
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                  <div className="acp-modal-inline-app">
                     <input
                       type="text"
                       placeholder="New app name..."
                       value={newAppInlineName}
                       onChange={(e) => setNewAppInlineName(e.target.value)}
-                      style={{ flex: 1, padding: '8px 10px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}
+                      className="acp-modal-inline-input"
                     />
                     <button
                       type="button"
                       onClick={handleAddInlineApp}
-                      style={{ padding: '8px 12px', borderRadius: '8px', background: '#10B981', color: '#fff', fontWeight: 700, fontSize: '0.78rem', border: 'none', cursor: 'pointer' }}
+                      className="acp-modal-inline-save"
                     >
                       Save
                     </button>
@@ -1134,37 +893,35 @@ export function AnalyticsChartsPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Time Spent (HH:MM):</label>
+                <label className="acp-modal-label">Time Spent (HH:MM):</label>
                 <input
                   type="text"
-                  className="form-input"
+                  className="form-input acp-modal-input"
                   placeholder="HH:MM (e.g. 00:15 or 01:30)"
                   value={screenTimeForm.spentTime}
                   onChange={(e) => setScreenTimeForm({ ...screenTimeForm, spentTime: e.target.value })}
                   pattern="^(\d{1,2}:[0-5]\d|\d+)$"
                   title="Enter time in HH:MM format (e.g. 00:15 or 01:30)"
                   required
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Notes / Remarks (Optional):</label>
+                <label className="acp-modal-label">Notes / Remarks (Optional):</label>
                 <textarea
                   rows={2}
-                  className="form-input"
+                  className="form-input acp-modal-textarea"
                   placeholder="e.g. Saw reels for 15m instead of 10m target..."
                   value={screenTimeForm.notes}
                   onChange={(e) => setScreenTimeForm({ ...screenTimeForm, notes: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', resize: 'vertical' }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '8px' }}>
-                <button type="button" onClick={() => setIsScreenTimeModalOpen(false)} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '8px' }}>
+              <div className="acp-modal-footer">
+                <button type="button" onClick={() => setIsScreenTimeModalOpen(false)} className="btn btn-secondary acp-modal-cancel-btn">
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ padding: '8px 20px', borderRadius: '8px', background: '#EC4899', color: '#fff', fontWeight: 700, border: 'none', cursor: 'pointer' }}>
+                <button type="submit" className="btn btn-primary acp-modal-submit-btn">
                   Save Screen Time
                 </button>
               </div>

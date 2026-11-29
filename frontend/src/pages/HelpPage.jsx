@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
+import '../styles/pages/help-page.css';
 
 export function HelpPage() {
   const { showToast } = useApp();
@@ -149,82 +150,38 @@ export function HelpPage() {
   };
 
   return (
-    <div style={{ padding: '16px 20px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div className="help-page">
       {/* Header Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '12px 16px',
-          borderRadius: '12px',
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%)',
-          border: '1px solid rgba(59, 130, 246, 0.25)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'rgba(59, 130, 246, 0.18)',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#3B82F6',
-            }}
-          >
+      <div className="help-header-banner">
+        <div className="help-header-left">
+          <div className="help-header-icon">
             <HelpCircle size={18} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h1 className="help-header-title">
               Help &amp; Module Process Guide
             </h1>
-            <p style={{ margin: '1px 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+            <p className="help-header-subtitle">
               Select any module to view step-by-step instructions, button names, and exact UI positions.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ position: 'relative' }}>
-            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+        <div className="help-header-actions">
+          <div className="help-search-wrap">
+            <Search size={14} className="help-search-icon" />
             <input
               type="text"
               placeholder="Search modules..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                padding: '7px 10px 7px 30px',
-                borderRadius: '8px',
-                background: 'var(--card-bg)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-primary)',
-                fontSize: '0.78rem',
-                width: '190px',
-              }}
+              className="help-search-input"
             />
           </div>
           <button
             type="button"
             onClick={() => openModal(null)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              background: '#3B82F6',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.8rem',
-              border: 'none',
-              cursor: 'pointer',
-            }}
+            className="help-add-btn"
           >
             <Plus size={14} /> Add Guide
           </button>
@@ -232,14 +189,14 @@ export function HelpPage() {
       </div>
 
       {/* 2-Column Layout: Module List + Step-by-Step Guide */}
-      <div style={{ display: 'grid', gridTemplateColumns: '280px minmax(0, 1fr)', gap: '14px', alignItems: 'start' }}>
+      <div className="help-layout">
         {/* Left: Module Names */}
-        <div className="card" style={{ padding: '10px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)', padding: '4px 8px' }}>
+        <div className="card help-sidebar">
+          <div className="help-sidebar-label">
             Modules ({filteredGuides.length})
           </div>
           {loading ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem' }}>Loading...</div>
+            <div className="help-sidebar-loading">Loading...</div>
           ) : (
             filteredGuides.map((g) => {
               const active = selectedGuide?.id === g.id;
@@ -248,28 +205,21 @@ export function HelpPage() {
                   key={g.id}
                   type="button"
                   onClick={() => setSelectedGuide(g)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '8px',
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '9px 10px',
-                    borderRadius: '8px',
-                    border: active ? `1px solid ${g.color || '#3B82F6'}55` : '1px solid transparent',
-                    background: active ? `${g.color || '#3B82F6'}18` : 'transparent',
-                    color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    fontWeight: active ? 700 : 600,
-                    fontSize: '0.84rem',
-                    cursor: 'pointer',
-                  }}
+                  className={`help-module-btn ${active ? 'help-module-btn--active' : ''}`}
+                  style={
+                    active
+                      ? {
+                          borderColor: `${g.color || '#3B82F6'}55`,
+                          background: `${g.color || '#3B82F6'}18`,
+                        }
+                      : undefined
+                  }
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: g.color || '#3B82F6', flexShrink: 0 }} />
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.moduleName}</span>
+                  <div className="help-module-btn-left">
+                    <span className="help-module-dot" style={{ background: g.color || '#3B82F6' }} />
+                    <span className="help-module-name">{g.moduleName}</span>
                   </div>
-                  <ChevronRight size={14} style={{ opacity: active ? 1 : 0.4, flexShrink: 0 }} />
+                  <ChevronRight size={14} className="help-module-chevron" />
                 </button>
               );
             })
@@ -277,119 +227,72 @@ export function HelpPage() {
         </div>
 
         {/* Right: Step-by-Step Process */}
-        <div className="card" style={{ padding: '18px 20px', borderRadius: '12px', minHeight: '420px' }}>
+        <div className="card help-detail-card">
           {!selectedGuide ? (
-            <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--text-muted)' }}>
-              <BookOpen size={36} style={{ opacity: 0.4, margin: '0 auto 10px' }} />
+            <div className="help-empty-state">
+              <BookOpen size={36} className="help-empty-icon" />
               <p>Select a module on the left to view its step-by-step process.</p>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--border-color)', paddingBottom: '14px' }}>
+            <div className="help-detail-content">
+              <div className="help-detail-header">
                 <div>
                   <span
+                    className="help-guide-category"
                     style={{
-                      fontSize: '0.68rem',
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      padding: '2px 8px',
-                      borderRadius: '5px',
                       background: `${selectedGuide.color || '#3B82F6'}1A`,
                       color: selectedGuide.color || '#3B82F6',
                     }}
                   >
                     {selectedGuide.category || 'Module'}
                   </span>
-                  <h2 style={{ margin: '6px 0 4px', fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  <h2 className="help-guide-title">
                     {selectedGuide.moduleName}
                   </h2>
                   {selectedGuide.summary && (
-                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{selectedGuide.summary}</p>
+                    <p className="help-guide-summary">{selectedGuide.summary}</p>
                   )}
                 </div>
-                <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                <div className="help-detail-actions">
                   <button type="button" onClick={() => openModal(selectedGuide)} className="btn btn-secondary btn-sm">
                     <Edit2 size={13} /> Edit
                   </button>
-                  <button type="button" onClick={() => handleDelete(selectedGuide)} className="btn btn-secondary btn-sm" style={{ color: '#EF4444' }}>
+                  <button type="button" onClick={() => handleDelete(selectedGuide)} className="btn btn-secondary btn-sm help-delete-btn">
                     <Trash2 size={13} />
                   </button>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="help-steps-list">
                 {(selectedGuide.steps || []).map((step, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      padding: '14px 16px',
-                      borderRadius: '10px',
-                      background: 'var(--surface-bg)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      gap: '12px',
-                      alignItems: 'flex-start',
-                    }}
-                  >
+                  <div key={idx} className="help-step-card">
                     <div
+                      className="help-step-number"
                       style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '8px',
                         background: `${selectedGuide.color || '#3B82F6'}20`,
                         color: selectedGuide.color || '#3B82F6',
-                        fontWeight: 800,
-                        fontSize: '0.82rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
                       }}
                     >
                       {step.stepNumber || idx + 1}
                     </div>
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                    <div className="help-step-body">
+                      <div className="help-step-title">
                         {step.title}
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      <div className="help-step-badges">
                         {step.buttonName && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              fontSize: '0.74rem',
-                              fontWeight: 700,
-                              padding: '3px 9px',
-                              borderRadius: '6px',
-                              background: 'rgba(16, 185, 129, 0.14)',
-                              color: '#10B981',
-                            }}
-                          >
+                          <span className="help-step-badge-btn">
                             <MousePointerClick size={12} /> Button: {step.buttonName}
                           </span>
                         )}
                         {step.buttonPosition && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              fontSize: '0.74rem',
-                              fontWeight: 700,
-                              padding: '3px 9px',
-                              borderRadius: '6px',
-                              background: 'rgba(139, 92, 246, 0.14)',
-                              color: '#A78BFA',
-                            }}
-                          >
+                          <span className="help-step-badge-pos">
                             <MapPin size={12} /> Position: {step.buttonPosition}
                           </span>
                         )}
                       </div>
                       {step.description && (
-                        <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                        <p className="help-step-desc">
                           {step.description}
                         </p>
                       )}
@@ -405,45 +308,35 @@ export function HelpPage() {
       {/* Create / Edit Modal */}
       {isModalOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            background: 'rgba(0,0,0,0.7)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
+          className="help-modal-overlay"
           onClick={(e) => { if (e.target === e.currentTarget) setIsModalOpen(false); }}
         >
-          <div className="card" style={{ width: '100%', maxWidth: '620px', maxHeight: '88vh', overflowY: 'auto', padding: '20px', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800 }}>
+          <div className="card help-modal-card">
+            <div className="help-modal-header">
+              <h3 className="help-modal-title">
                 {editingGuide ? `Edit ${editingGuide.moduleName}` : 'Add Module Help Guide'}
               </h3>
-              <button type="button" onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setIsModalOpen(false)} className="help-modal-close">
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px' }}>
+            <form onSubmit={handleSave} className="help-modal-form">
+              <div className="help-modal-row">
                 <input
                   type="text"
                   required
                   placeholder="Module Name"
                   value={form.moduleName}
                   onChange={(e) => setForm({ ...form, moduleName: e.target.value })}
-                  style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="help-modal-input"
                 />
                 <input
                   type="text"
                   placeholder="Category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="help-modal-input"
                 />
               </div>
               <textarea
@@ -451,11 +344,11 @@ export function HelpPage() {
                 placeholder="Module summary..."
                 value={form.summary}
                 onChange={(e) => setForm({ ...form, summary: e.target.value })}
-                style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                className="help-modal-input"
               />
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 800 }}>Step-by-Step Process</span>
+              <div className="help-modal-steps-header">
+                <span className="help-modal-steps-label">Step-by-Step Process</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -471,14 +364,14 @@ export function HelpPage() {
               </div>
 
               {form.steps.map((st, idx) => (
-                <div key={idx} style={{ padding: '10px', borderRadius: '10px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#3B82F6' }}>Step {idx + 1}</span>
+                <div key={idx} className="help-modal-step-card">
+                  <div className="help-modal-step-top">
+                    <span className="help-modal-step-num">Step {idx + 1}</span>
                     {form.steps.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setForm((prev) => ({ ...prev, steps: prev.steps.filter((_, i) => i !== idx) }))}
-                        style={{ background: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer' }}
+                        className="help-modal-step-remove"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -489,22 +382,22 @@ export function HelpPage() {
                     placeholder="Step Title"
                     value={st.title}
                     onChange={(e) => updateStepField(idx, 'title', e.target.value)}
-                    style={{ padding: '7px 10px', borderRadius: '7px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}
+                    className="help-modal-step-input"
                   />
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div className="help-modal-step-grid">
                     <input
                       type="text"
                       placeholder="Button Name (e.g. + Add Task)"
                       value={st.buttonName}
                       onChange={(e) => updateStepField(idx, 'buttonName', e.target.value)}
-                      style={{ padding: '7px 10px', borderRadius: '7px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}
+                      className="help-modal-step-input"
                     />
                     <input
                       type="text"
                       placeholder="Button Position (e.g. Top-Right)"
                       value={st.buttonPosition}
                       onChange={(e) => updateStepField(idx, 'buttonPosition', e.target.value)}
-                      style={{ padding: '7px 10px', borderRadius: '7px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}
+                      className="help-modal-step-input"
                     />
                   </div>
                   <textarea
@@ -512,12 +405,12 @@ export function HelpPage() {
                     placeholder="Step instructions..."
                     value={st.description}
                     onChange={(e) => updateStepField(idx, 'description', e.target.value)}
-                    style={{ padding: '7px 10px', borderRadius: '7px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.82rem' }}
+                    className="help-modal-step-input"
                   />
                 </div>
               ))}
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+              <div className="help-modal-footer">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="btn btn-secondary btn-sm">Cancel</button>
                 <button type="submit" disabled={saving} className="btn btn-primary btn-sm">
                   {saving ? 'Saving...' : 'Save Guide'}

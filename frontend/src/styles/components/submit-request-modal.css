@@ -1,0 +1,186 @@
+/* SubmitRequestModal styles */
+.submit-request-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.submit-request-modal {
+  background: var(--bg-secondary, #1a2234);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: none;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.submit-request-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.03));
+}
+
+.submit-request-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.submit-request-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(23, 105, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #1769FF);
+}
+
+.submit-request-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.submit-request-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.submit-request-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.submit-request-form {
+  padding: 20px 22px;
+}
+
+.submit-request-field {
+  margin-bottom: 14px;
+}
+
+.submit-request-field--reason {
+  margin-bottom: 16px;
+}
+
+.submit-request-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.submit-request-mandatory {
+  color: #EF4444;
+  font-size: 0.78rem;
+}
+
+.submit-request-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-primary, #0f172a);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.submit-request-datetime-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.submit-request-datetime-input {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg-primary, #0f172a);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.submit-request-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-primary, #0f172a);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.submit-request-textarea--error {
+  border: 1px solid #EF4444;
+}
+
+.submit-request-error {
+  margin: 6px 0 0 0;
+  font-size: 0.78rem;
+  color: #EF4444;
+  font-weight: 600;
+}
+
+.submit-request-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.submit-request-cancel-btn {
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit-request-submit-btn {
+  padding: 9px 20px;
+  border-radius: 9px;
+  border: none;
+  background: var(--accent-primary, #1769FF);
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

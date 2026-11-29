@@ -16,6 +16,7 @@ import { GoogleWeekGrid } from '../components/calendar/GoogleWeekGrid';
 import { DayGoogleCalendar } from '../components/tasks/DayGoogleCalendar';
 import { DayDetailModal } from '../components/calendar/DayDetailModal';
 import { CustomSelect } from '../components/common/CustomSelect';
+import '../styles/pages/calendar-page.css';
 
 // Helper to shift a date by N days
 const shiftDate = (dateStr, days) => {
@@ -172,18 +173,17 @@ export function CalendarPage() {
       {/* 1. Full-Page Top Toolbar (Clean, Borderless, Not a Card) */}
       <div className="calendar-fullpage-header">
         <div>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="cal-page-title">
             Calendar & Events
           </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
-            <span style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--primary-color)' }}>
+          <div className="cal-page-subtitle-row">
+            <span className="cal-page-date-label">
               {getHeaderDateLabel()}
             </span>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <div className="cal-page-nav-group">
               <button
                 type="button"
-                className="btn-icon"
-                style={{ width: '28px', height: '28px' }}
+                className="btn-icon cal-page-nav-btn"
                 onClick={handlePrev}
                 title="Previous"
               >
@@ -191,16 +191,14 @@ export function CalendarPage() {
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
-                style={{ padding: '2px 10px', fontSize: '0.78rem', fontWeight: 700 }}
+                className="btn btn-ghost btn-sm cal-page-today-btn"
                 onClick={jumpToToday}
               >
                 Today
               </button>
               <button
                 type="button"
-                className="btn-icon"
-                style={{ width: '28px', height: '28px' }}
+                className="btn-icon cal-page-nav-btn"
                 onClick={handleNext}
                 title="Next"
               >
@@ -211,9 +209,9 @@ export function CalendarPage() {
         </div>
 
         {/* View Mode Toggle, Filters, and Add Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="cal-page-toolbar-controls">
           {/* Item Type filter */}
-          <div style={{ width: '180px' }}>
+          <div className="cal-page-filter-select">
             <CustomSelect
               value={itemTypeFilter}
               onChange={(val) => setItemTypeFilter(val)}
@@ -228,7 +226,7 @@ export function CalendarPage() {
           </div>
 
           {/* Category Filter */}
-          <div style={{ width: '180px' }}>
+          <div className="cal-page-filter-select">
             <CustomSelect
               value={selectedCategoryId}
               onChange={(val) => setSelectedCategoryId(val)}
@@ -247,22 +245,12 @@ export function CalendarPage() {
           </div>
 
           {/* View Mode Switcher (Month, Week, Day) */}
-          <div
-            style={{
-              display: 'flex',
-              background: 'var(--page-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '3px',
-              gap: '2px',
-            }}
-          >
+          <div className="cal-page-view-switcher">
             {['month', 'week', 'day'].map((v) => (
               <button
                 key={v}
                 type="button"
-                className={`btn btn-sm ${viewMode === v ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ textTransform: 'capitalize', padding: '6px 14px', fontWeight: 700 }}
+                className={`btn btn-sm cal-page-view-btn ${viewMode === v ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setViewMode(v)}
               >
                 {v}
@@ -273,9 +261,8 @@ export function CalendarPage() {
           {/* Add Event Button */}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary cal-page-add-btn"
             onClick={() => openModal('event', { date: selectedDate })}
-            style={{ fontWeight: 700 }}
           >
             <Plus size={16} />
             Add Event
@@ -342,11 +329,10 @@ export function CalendarPage() {
                           return (
                             <div
                               key={item.id}
-                              className="cal-event-pill"
+                              className="cal-event-pill cal-page-event-pill"
                               style={{
                                 backgroundColor: `${chipColor}16`,
-                                color: 'var(--text-primary)',
-                                borderLeft: `3px solid ${chipColor}`,
+                                borderLeftColor: chipColor,
                               }}
                               onClick={(e) => {
                                 e.stopPropagation();

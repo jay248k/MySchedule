@@ -10,6 +10,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
+import '../../styles/components/mobile-navigation.css';
 
 export function MobileNavigation() {
   const { tasks } = useApp();
@@ -37,7 +38,7 @@ export function MobileNavigation() {
             end={item.path === '/'}
             className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
           >
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="mobile-nav-icon-wrap">
               <Icon size={20} />
               {item.badge && (
                 <span className="mobile-nav-badge">{item.badge}</span>

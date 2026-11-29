@@ -38,6 +38,7 @@ import { getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
 import { analyzeRedFlags } from '../../utils/redFlagEngine';
 import { SIDEBAR_NAV_ITEMS, REPORTS_SUB_ITEMS } from '../../constants/navigationConfig';
+import '../../styles/components/sidebar.css';
 
 export function Sidebar() {
   const location = useLocation();
@@ -212,8 +213,7 @@ export function Sidebar() {
           {mobileSidebarOpen && (
             <button
               type="button"
-              className="btn-icon"
-              style={{ marginLeft: 'auto', color: 'var(--sidebar-muted)' }}
+              className="btn-icon sidebar-mobile-close-btn"
               onClick={() => setMobileSidebarOpen(false)}
             >
               <X size={20} />
@@ -231,7 +231,10 @@ export function Sidebar() {
               const isOpen = reportsSubmenuOpen || isItemActive;
 
               return (
-                <div key={item.path} style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: sidebarCollapsed ? 'center' : 'stretch' }}>
+                <div
+                  key={item.path}
+                  className={`sidebar-submenu-group ${sidebarCollapsed ? 'sidebar-submenu-group--collapsed' : ''}`}
+                >
                   <NavLink
                     to={item.path}
                     className={({ isActive }) =>
@@ -244,10 +247,10 @@ export function Sidebar() {
                     }}
                     title={sidebarCollapsed ? item.name : undefined}
                   >
-                    <Icon size={sidebarCollapsed ? 19 : 17} style={{ flexShrink: 0 }} />
+                    <Icon size={sidebarCollapsed ? 19 : 17} className="sidebar-nav-icon" />
                     {!sidebarCollapsed && <span>{item.name}</span>}
                     {!sidebarCollapsed && (
-                      <span style={{ marginLeft: 'auto', color: 'inherit', display: 'flex', alignItems: 'center' }}>
+                      <span className="sidebar-submenu-chevron">
                         {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                       </span>
                     )}
@@ -268,7 +271,7 @@ export function Sidebar() {
                             }
                             onClick={() => setMobileSidebarOpen(false)}
                           >
-                            <SubIcon size={13} style={{ flexShrink: 0 }} />
+                            <SubIcon size={13} className="sidebar-sub-icon" />
                             <span>{sub.name}</span>
                           </NavLink>
                         );
@@ -290,32 +293,22 @@ export function Sidebar() {
                 onClick={() => setMobileSidebarOpen(false)}
                 title={sidebarCollapsed ? item.name : undefined}
               >
-                <Icon size={sidebarCollapsed ? 19 : 17} style={{ flexShrink: 0 }} />
+                <Icon size={sidebarCollapsed ? 19 : 17} className="sidebar-nav-icon" />
                 {!sidebarCollapsed && <span>{item.name}</span>}
                 {!sidebarCollapsed && item.badge && (
                   <span
-                    className="sidebar-nav-badge"
-                    style={
-                      item.badgeColor
-                        ? { background: item.badgeColor, color: '#FFFFFF', fontWeight: 800, letterSpacing: '0.04em' }
-                        : undefined
-                    }
+                    className={`sidebar-nav-badge ${item.badgeColor ? 'sidebar-nav-badge--colored' : ''}`}
+                    style={item.badgeColor ? { background: item.badgeColor } : undefined}
                   >
                     {item.badge}
                   </span>
                 )}
                 {sidebarCollapsed && item.badge && (
                   <span
+                    className="sidebar-nav-collapsed-dot"
                     style={{
-                      position: 'absolute',
-                      top: '6px',
-                      right: '6px',
-                      width: '7px',
-                      height: '7px',
-                      borderRadius: '50%',
                       backgroundColor: item.badgeColor || '#38BDF8',
                       boxShadow: `0 0 6px ${item.badgeColor || '#38BDF8'}`,
-                      pointerEvents: 'none',
                     }}
                   />
                 )}
@@ -325,40 +318,13 @@ export function Sidebar() {
         </nav>
 
         {/* Unified Sidebar Footer */}
-        <div
-          className="sidebar-footer"
-          style={{
-            padding: sidebarCollapsed ? '10px 0' : '8px 12px',
-            borderTop: '1px solid var(--sidebar-border, rgba(255, 255, 255, 0.08))',
-            display: 'flex',
-            flexDirection: sidebarCollapsed ? 'column' : 'row',
-            alignItems: 'center',
-            justifyContent: sidebarCollapsed ? 'center' : 'space-between',
-            gap: sidebarCollapsed ? '8px' : '8px',
-            flexShrink: 0,
-            boxSizing: 'border-box',
-          }}
-        >
+        <div className={`sidebar-footer ${sidebarCollapsed ? 'sidebar-footer--collapsed' : ''}`}>
           {sidebarCollapsed ? (
             <>
               <button
                 type="button"
-                style={{
-                  width: '34px',
-                  height: '34px',
-                  borderRadius: '50%',
-                  background: currentUser?.avatarBg || '#1769FF',
-                  color: '#ffffff',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                  border: '1.5px solid rgba(255, 255, 255, 0.2)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
-                  transition: 'all 0.15s ease',
-                }}
+                className="sidebar-avatar-btn-collapsed"
+                style={currentUser?.avatarBg ? { background: currentUser.avatarBg } : undefined}
                 onClick={openLoginModal}
                 title={isAuthenticated ? `${currentUser?.name} (${currentUser?.email})` : 'Sign In / Register'}
               >
@@ -366,20 +332,7 @@ export function Sidebar() {
               </button>
               <button
                 type="button"
-                className="btn-icon"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--sidebar-muted)',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                }}
+                className="btn-icon sidebar-expand-btn"
                 onClick={() => setSidebarCollapsed(false)}
                 title="Expand sidebar"
               >
@@ -388,50 +341,21 @@ export function Sidebar() {
             </>
           ) : (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', minWidth: 0 }}>
+              <div className="sidebar-user-info">
                 <div
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    background: currentUser?.avatarBg || '#1769FF',
-                    color: '#ffffff',
-                    fontWeight: 700,
-                    fontSize: '0.75rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                  }}
+                  className="sidebar-avatar"
+                  style={currentUser?.avatarBg ? { background: currentUser.avatarBg } : undefined}
                 >
                   {currentUser?.avatarInitials || 'AM'}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                  <span
-                    style={{
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      color: 'var(--sidebar-text-title, #ffffff)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
+                <div className="sidebar-user-text">
+                  <span className="sidebar-user-name">
                     {currentUser?.name || 'Guest User'}
                   </span>
-                  <span
-                    style={{
-                      fontSize: '0.7rem',
-                      color: isAuthenticated ? '#10B981' : 'var(--text-muted, #94a3b8)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
+                  <span className={`sidebar-user-status ${isAuthenticated ? 'sidebar-user-status--synced' : ''}`}>
                     {isAuthenticated ? (
                       <>
-                        <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10B981' }} />
+                        <span className="sidebar-sync-dot" />
                         Cloud Synced
                       </>
                     ) : (
@@ -441,24 +365,12 @@ export function Sidebar() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+              <div className="sidebar-footer-actions">
                 {!isAuthenticated ? (
                   <button
                     type="button"
+                    className="sidebar-signin-btn"
                     onClick={openLoginModal}
-                    style={{
-                      padding: '4px 8px',
-                      borderRadius: '6px',
-                      border: '1px solid rgba(56, 189, 248, 0.4)',
-                      background: 'rgba(56, 189, 248, 0.12)',
-                      color: '#38BDF8',
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
                     title="Sign In or Register"
                   >
                     <LogIn size={12} />
@@ -468,19 +380,7 @@ export function Sidebar() {
                   <button
                     type="button"
                     onClick={logout}
-                    className="btn-icon"
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      color: '#ef4444',
-                      background: 'rgba(239, 68, 68, 0.1)',
-                      borderRadius: '6px',
-                      border: 'none',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    className="btn-icon sidebar-signout-btn"
                     title="Sign Out"
                   >
                     <LogOut size={13} />
@@ -489,17 +389,7 @@ export function Sidebar() {
 
                 <button
                   type="button"
-                  className="btn-icon"
-                  style={{
-                    width: '28px',
-                    height: '28px',
-                    color: 'var(--sidebar-muted)',
-                    borderRadius: '6px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
+                  className="btn-icon sidebar-collapse-btn"
                   onClick={() => setSidebarCollapsed(true)}
                   title="Collapse sidebar"
                 >

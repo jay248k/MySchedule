@@ -507,41 +507,30 @@ export function WorkTracker() {
 
       {/* 2. SLEEK TOGGL-STYLE LIVE TIMER & TASK BAR */}
       <div className={`wt-v3-timer-bar ${isRunning ? 'is-running' : isPaused ? 'is-paused' : ''}`}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexShrink: 0 }}>
-          <span
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: '50%',
-              background: isRunning ? '#10B981' : isPaused ? '#F59E0B' : '#3B82F6',
-              boxShadow: isRunning ? '0 0 10px #10B981' : 'none',
-            }}
-          />
-          <div
-            className="wt-v3-clock"
-            style={{ color: isRunning ? '#10B981' : isPaused ? '#F59E0B' : 'var(--text-primary)' }}
-          >
+        <div className="wt-v3-timer-left">
+          <span className="wt-v3-status-dot" />
+          <div className="wt-v3-clock">
             {String(activeHrs).padStart(2, '0')}:{String(activeMins).padStart(2, '0')}:{String(activeSecs).padStart(2, '0')}
           </div>
         </div>
 
-        <div style={{ flex: 1, minWidth: '240px' }}>
+        <div className="wt-v3-timer-center">
           {isPaused ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="wt-v3-paused-row">
               <Coffee size={16} color="#F59E0B" />
-              <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+              <span className="wt-v3-paused-reason">
                 Paused: {(todayChain.lastPauseReason || 'Break').replace(/["'“”]/g, '')}
               </span>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <span className="wt-v3-paused-time">
                 at {todayChain.lastPausedTimeStr}
               </span>
             </div>
           ) : isRunning ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#10B981', letterSpacing: '0.05em' }}>
+            <div className="wt-v3-running-info">
+              <span className="wt-v3-running-kicker">
                 TRACKING LIVE · STARTED {activeWorkSession.startTime}
               </span>
-              <span style={{ fontSize: '0.94rem', fontWeight: 750, color: 'var(--text-primary)' }}>
+              <span className="wt-v3-running-title">
                 {activeWorkSession.taskTitle || 'General Focus Session'}
               </span>
             </div>
@@ -549,8 +538,7 @@ export function WorkTracker() {
             <select
               value={selectedTaskId}
               onChange={(e) => setSelectedTaskId(e.target.value)}
-              className="cockpit-task-select"
-              style={{ width: '100%' }}
+              className="cockpit-task-select wt-v3-task-select"
             >
               <option value="">🎯 General Focus (No linked task)</option>
               {dateTasks.map((t) => (
@@ -562,7 +550,7 @@ export function WorkTracker() {
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+        <div className="wt-v3-timer-actions">
           {isRunning ? (
             <button
               type="button"
@@ -624,15 +612,15 @@ export function WorkTracker() {
       {/* 3. CLEAN SESSION LEDGER TABLE (ONLY TABLE BODY SCROLLS) */}
       <div className="wt-v3-table-card">
         <div className="wt-v3-table-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+          <div className="wt-v3-table-title-row">
+            <h2 className="wt-v3-table-title">
               Session Log
             </h2>
             <span className="focus-stream-counter">{filteredStream.length} entries</span>
-            <span className="stream-badge-work" style={{ fontSize: '0.72rem', padding: '2px 9px' }}>
+            <span className="stream-badge-work wt-v3-header-badge">
               <Zap size={10} /> Focus: {tabTotals.workLabel}
             </span>
-            <span className="stream-badge-break" style={{ fontSize: '0.72rem', padding: '2px 9px' }}>
+            <span className="stream-badge-break wt-v3-header-badge">
               <Coffee size={10} /> Breaks: {tabTotals.breakLabel}
             </span>
           </div>
@@ -656,12 +644,12 @@ export function WorkTracker() {
         </div>
 
         {filteredStream.length === 0 ? (
-          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <Timer size={32} style={{ margin: '0 auto 10px', opacity: 0.5 }} />
-            <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
+          <div className="wt-v3-empty-state">
+            <Timer size={32} className="wt-v3-empty-icon" />
+            <div className="wt-v3-empty-title">
               No sessions recorded yet
             </div>
-            <div style={{ fontSize: '0.8rem' }}>
+            <div className="wt-v3-empty-sub">
               Click <strong>Start Focus</strong> above to begin tracking your work.
             </div>
           </div>
@@ -670,11 +658,11 @@ export function WorkTracker() {
             <table className="wt-v3-table">
               <thead>
                 <tr>
-                  <th style={{ width: '120px' }}>Type</th>
+                  <th className="wt-v3-col-type">Type</th>
                   <th>Session / Break Reason</th>
-                  <th style={{ width: '230px' }}>Time Range</th>
-                  <th style={{ width: '120px' }}>Duration</th>
-                  <th style={{ width: '100px', textAlign: 'right' }}>Action</th>
+                  <th className="wt-v3-col-time">Time Range</th>
+                  <th className="wt-v3-col-duration">Duration</th>
+                  <th className="wt-v3-col-action">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -703,8 +691,8 @@ export function WorkTracker() {
                         )}
                       </td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontWeight: 700 }}>
+                        <div className="wt-v3-cell-title-wrap">
+                          <span className="wt-v3-cell-title">
                             {isWork ? (item.taskTitle || 'Focus Session') : (item.reason || 'Break').replace(/["'“”]/g, '')}
                           </span>
                           {catName && (
@@ -712,28 +700,26 @@ export function WorkTracker() {
                           )}
                         </div>
                       </td>
-                      <td style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <td className="wt-v3-cell-time">
                         {isLive ? `Started ${item.startTime}` : `${item.startTime} → ${item.endTime}`}
                       </td>
-                      <td style={{ fontFamily: 'monospace', fontWeight: 800, color: isWork || isLive ? '#10B981' : '#F59E0B' }}>
+                      <td className={`wt-v3-cell-duration ${isWork || isLive ? 'wt-v3-cell-duration--work' : 'wt-v3-cell-duration--break'}`}>
                         {item.durationStr}
                       </td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="wt-v3-cell-action">
                         {isLive ? (
                           <button
                             type="button"
-                            className="btn-stop-focus"
+                            className="btn-stop-focus wt-v3-table-action-btn"
                             onClick={requestStopWorkSession}
-                            style={{ padding: '4px 10px', fontSize: '0.72rem' }}
                           >
                             Stop
                           </button>
                         ) : isOngoing ? (
                           <button
                             type="button"
-                            className="btn-resume-focus"
+                            className="btn-resume-focus wt-v3-table-action-btn"
                             onClick={handleStartSession}
-                            style={{ padding: '4px 10px', fontSize: '0.72rem' }}
                           >
                             Resume
                           </button>
@@ -760,68 +746,22 @@ export function WorkTracker() {
                           {/* Manual Past Session Modal */}
                           {isManualModalOpen && (
                             <div
-                              className="modal-overlay"
-                              style={{
-                                position: 'fixed',
-                                inset: 0,
-                                zIndex: 1000,
-                                backgroundColor: 'rgba(0, 0, 0, 0.72)',
-                                backdropFilter: 'blur(8px)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: '16px',
-                                animation: 'fadeIn 0.2s ease-out',
-                              }}
+                              className="modal-overlay wt-modal-overlay"
                               onClick={(e) => {
                                 if (e.target === e.currentTarget) setIsManualModalOpen(false);
                               }}
                             >
-                              <div
-                                className="card"
-                                style={{
-                                  width: '100%',
-                                  maxWidth: '480px',
-                                  background: 'var(--card-bg)',
-                                  border: '1px solid var(--border-color)',
-                                  borderRadius: '16px',
-                                  boxShadow: 'var(--shadow-xl)',
-                                  overflow: 'hidden',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                }}
-                              >
-                                <div
-                                  style={{
-                                    padding: '16px 20px',
-                                    borderBottom: '1px solid var(--border-color)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    background: 'linear-gradient(180deg, rgba(var(--primary-rgb, 23, 105, 255), 0.08) 0%, transparent 100%)',
-                                  }}
-                                >
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div
-                                      style={{
-                                        width: '34px',
-                                        height: '34px',
-                                        borderRadius: '9px',
-                                        background: 'rgba(var(--primary-rgb, 23, 105, 255), 0.12)',
-                                        border: '1px solid rgba(var(--primary-rgb, 23, 105, 255), 0.3)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: 'var(--primary-color)',
-                                      }}
-                                    >
+                              <div className="card wt-modal-card wt-modal-card--manual">
+                                <div className="wt-modal-header">
+                                  <div className="wt-modal-header-left">
+                                    <div className="wt-modal-header-icon">
                                       <Plus size={16} />
                                     </div>
                                     <div>
-                                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+                                      <h3 className="wt-modal-title">
                                         Log Past Work Session
                                       </h3>
-                                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                                      <div className="wt-modal-subtitle">
                                         Manually add a completed focus interval
                                       </div>
                                     </div>
@@ -829,137 +769,82 @@ export function WorkTracker() {
 
                                   <button
                                     type="button"
-                                    className="btn-icon"
+                                    className="btn-icon wt-modal-close-btn"
                                     onClick={() => setIsManualModalOpen(false)}
-                                    style={{
-                                      width: '30px',
-                                      height: '30px',
-                                      borderRadius: '8px',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      color: 'var(--text-muted)',
-                                      cursor: 'pointer',
-                                    }}
                                   >
                                     <X size={16} />
                                   </button>
                                 </div>
 
-                                <form onSubmit={handleSaveManualSession} style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                <form onSubmit={handleSaveManualSession} className="wt-modal-form">
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Calendar size={13} style={{ color: 'var(--primary-color)' }} />
+                                    <label className="wt-modal-label">
+                                      <Calendar size={13} className="wt-icon-primary" />
                                       <span>Date:</span>
                                     </label>
                                     <input
                                       type="date"
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={manualForm.date}
                                       onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })}
                                       required
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                      }}
                                     />
                                   </div>
 
-                                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                                  <div className="wt-modal-grid-2">
                                     <div>
-                                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                        <Clock size={13} style={{ color: '#10B981' }} />
+                                      <label className="wt-modal-label">
+                                        <Clock size={13} className="wt-icon-emerald" />
                                         <span>Start Time:</span>
                                       </label>
                                       <input
                                         type="time"
-                                        className="form-input"
+                                        className="form-input wt-modal-input"
                                         value={manualForm.startTime}
                                         onChange={(e) => setManualForm({ ...manualForm, startTime: e.target.value })}
                                         required
-                                        style={{
-                                          width: '100%',
-                                          padding: '9px 12px',
-                                          borderRadius: '8px',
-                                          background: 'var(--card-bg)',
-                                          border: '1px solid var(--border-color)',
-                                          color: 'var(--text-primary)',
-                                          fontSize: '0.86rem',
-                                        }}
                                       />
                                     </div>
                                     <div>
-                                      <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                        <Clock size={13} style={{ color: '#F59E0B' }} />
+                                      <label className="wt-modal-label">
+                                        <Clock size={13} className="wt-icon-amber" />
                                         <span>End Time:</span>
                                       </label>
                                       <input
                                         type="time"
-                                        className="form-input"
+                                        className="form-input wt-modal-input"
                                         value={manualForm.endTime}
                                         onChange={(e) => setManualForm({ ...manualForm, endTime: e.target.value })}
                                         required
-                                        style={{
-                                          width: '100%',
-                                          padding: '9px 12px',
-                                          borderRadius: '8px',
-                                          background: 'var(--card-bg)',
-                                          border: '1px solid var(--border-color)',
-                                          color: 'var(--text-primary)',
-                                          fontSize: '0.86rem',
-                                        }}
                                       />
                                     </div>
                                   </div>
 
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Timer size={13} style={{ color: '#10B981' }} />
+                                    <label className="wt-modal-label">
+                                      <Timer size={13} className="wt-icon-emerald" />
                                       <span>Duration (Minutes):</span>
                                     </label>
                                     <input
                                       type="number"
                                       min="1"
                                       max="1440"
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={manualForm.durationMinutes}
                                       onChange={(e) => setManualForm({ ...manualForm, durationMinutes: e.target.value })}
                                       required
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                      }}
                                     />
                                   </div>
 
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Coffee size={13} style={{ color: '#F59E0B' }} />
+                                    <label className="wt-modal-label">
+                                      <Coffee size={13} className="wt-icon-amber" />
                                       <span>Reason for Stopping / Pause:</span>
                                     </label>
                                     <select
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={manualForm.stopReason}
                                       onChange={(e) => setManualForm({ ...manualForm, stopReason: e.target.value })}
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                      }}
                                     >
                                       <option value="Coffee / Tea Break">☕ Coffee / Tea Break</option>
                                       <option value="Lunch / Dinner Break">🍱 Lunch / Dinner Break</option>
@@ -975,23 +860,14 @@ export function WorkTracker() {
                                   </div>
 
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Target size={13} style={{ color: '#8B5CF6' }} />
+                                    <label className="wt-modal-label">
+                                      <Target size={13} className="wt-icon-violet" />
                                       <span>Linked Task (Optional):</span>
                                     </label>
                                     <select
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={manualForm.taskId}
                                       onChange={(e) => setManualForm({ ...manualForm, taskId: e.target.value })}
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                      }}
                                     >
                                       <option value="">🎯 General Focus / No Task</option>
                                       {dateTasks.map((t) => (
@@ -1003,66 +879,30 @@ export function WorkTracker() {
                                   </div>
 
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <FileText size={13} style={{ color: '#06B6D4' }} />
+                                    <label className="wt-modal-label">
+                                      <FileText size={13} className="wt-icon-cyan" />
                                       <span>Notes / Progress:</span>
                                     </label>
                                     <textarea
                                       rows={2}
-                                      className="form-input"
+                                      className="form-input wt-modal-input wt-modal-textarea"
                                       placeholder="What was completed during this block..."
                                       value={manualForm.notes}
                                       onChange={(e) => setManualForm({ ...manualForm, notes: e.target.value })}
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                        resize: 'vertical',
-                                      }}
                                     />
                                   </div>
 
-                                  <div
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'flex-end',
-                                      gap: '10px',
-                                      paddingTop: '8px',
-                                      borderTop: '1px solid var(--border-color)',
-                                    }}
-                                  >
+                                  <div className="wt-modal-footer">
                                     <button
                                       type="button"
-                                      className="btn btn-secondary"
+                                      className="btn btn-secondary wt-modal-btn-cancel"
                                       onClick={() => setIsManualModalOpen(false)}
-                                      style={{
-                                        fontSize: '0.84rem',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        padding: '7px 14px',
-                                      }}
                                     >
                                       <X size={14} /> Cancel
                                     </button>
                                     <button
                                       type="submit"
-                                      className="btn btn-primary"
-                                      style={{
-                                        fontSize: '0.84rem',
-                                        fontWeight: 700,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        padding: '7px 18px',
-                                        background: 'var(--primary-color, #1769FF)',
-                                        boxShadow: '0 4px 14px rgba(23, 105, 255, 0.35)',
-                                      }}
+                                      className="btn btn-primary wt-modal-btn-submit"
                                     >
                                       <Check size={14} /> Save Session Log
                                     </button>
@@ -1075,69 +915,23 @@ export function WorkTracker() {
                           {/* Edit Session Modal */}
                           {editingSession && (
                             <div
-                              className="modal-overlay"
-                              style={{
-                                position: 'fixed',
-                                inset: 0,
-                                zIndex: 1000,
-                                backgroundColor: 'rgba(0, 0, 0, 0.72)',
-                                backdropFilter: 'blur(8px)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: '16px',
-                                animation: 'fadeIn 0.2s ease-out',
-                              }}
+                              className="modal-overlay wt-modal-overlay"
                               onClick={(e) => {
                                 if (e.target === e.currentTarget) setEditingSession(null);
                               }}
                             >
-                              <div
-                                className="card"
-                                style={{
-                                  width: '100%',
-                                  maxWidth: '490px',
-                                  background: 'var(--card-bg)',
-                                  border: '1px solid var(--border-color)',
-                                  borderRadius: '16px',
-                                  boxShadow: 'var(--shadow-xl)',
-                                  overflow: 'hidden',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                }}
-                              >
+                              <div className="card wt-modal-card wt-modal-card--edit">
                                 {/* Modal Header */}
-                                <div
-                                  style={{
-                                    padding: '16px 20px',
-                                    borderBottom: '1px solid var(--border-color)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    background: 'linear-gradient(180deg, rgba(var(--primary-rgb, 23, 105, 255), 0.08) 0%, transparent 100%)',
-                                  }}
-                                >
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    <div
-                                      style={{
-                                        width: '34px',
-                                        height: '34px',
-                                        borderRadius: '9px',
-                                        background: 'rgba(var(--primary-rgb, 23, 105, 255), 0.12)',
-                                        border: '1px solid rgba(var(--primary-rgb, 23, 105, 255), 0.3)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: 'var(--primary-color)',
-                                      }}
-                                    >
+                                <div className="wt-modal-header">
+                                  <div className="wt-modal-header-left">
+                                    <div className="wt-modal-header-icon">
                                       <Edit2 size={16} />
                                     </div>
                                     <div>
-                                      <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+                                      <h3 className="wt-modal-title">
                                         Edit Work Session Details
                                       </h3>
-                                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                                      <div className="wt-modal-subtitle">
                                         Update stop reason or linked task
                                       </div>
                                     </div>
@@ -1145,47 +939,27 @@ export function WorkTracker() {
 
                                   <button
                                     type="button"
-                                    className="btn-icon"
+                                    className="btn-icon wt-modal-close-btn"
                                     onClick={() => setEditingSession(null)}
-                                    style={{
-                                      width: '30px',
-                                      height: '30px',
-                                      borderRadius: '8px',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      color: 'var(--text-muted)',
-                                      cursor: 'pointer',
-                                    }}
                                   >
                                     <X size={16} />
                                   </button>
                                 </div>
 
-                                <form onSubmit={handleSaveEditSession} style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                <form onSubmit={handleSaveEditSession} className="wt-modal-form">
                                   {/* Session Meta Strip */}
                                   {(editingSession.startTime || editingSession.durationSeconds) && (
-                                    <div
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        padding: '9px 13px',
-                                        borderRadius: '10px',
-                                        background: 'rgba(var(--primary-rgb, 23, 105, 255), 0.08)',
-                                        border: '1px solid rgba(var(--primary-rgb, 23, 105, 255), 0.2)',
-                                      }}
-                                    >
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                                        <Clock size={13} style={{ color: 'var(--primary-color)' }} />
-                                        <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                                    <div className="wt-edit-meta-strip">
+                                      <div className="wt-edit-meta-left">
+                                        <Clock size={13} className="wt-icon-primary" />
+                                        <span className="wt-edit-meta-time">
                                           {editingSession.startTime || 'Start'} → {editingSession.endTime || 'Present'}
                                         </span>
                                       </div>
                                       {editingSession.durationSeconds ? (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                          <Timer size={12} style={{ color: '#10B981' }} />
-                                          <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#10B981', fontFamily: 'monospace' }}>
+                                        <div className="wt-edit-meta-dur-wrap">
+                                          <Timer size={12} className="wt-icon-emerald" />
+                                          <span className="wt-edit-meta-dur">
                                             {Math.floor(editingSession.durationSeconds / 60)}m {editingSession.durationSeconds % 60}s
                                           </span>
                                         </div>
@@ -1195,13 +969,13 @@ export function WorkTracker() {
 
                                   {/* Stop / Break Reason Field */}
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Coffee size={13} style={{ color: '#F59E0B' }} />
+                                    <label className="wt-modal-label">
+                                      <Coffee size={13} className="wt-icon-amber" />
                                       <span>Stop Reason:</span>
                                     </label>
 
                                     {/* Quick Presets */}
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '8px' }}>
+                                    <div className="wt-edit-presets">
                                       {[
                                         'Coffee / Tea Break',
                                         'Lunch Break',
@@ -1217,23 +991,7 @@ export function WorkTracker() {
                                             key={preset}
                                             type="button"
                                             onClick={() => setEditingSession({ ...editingSession, stopReason: preset })}
-                                            style={{
-                                              fontSize: '0.72rem',
-                                              fontWeight: 600,
-                                              padding: '3px 8px',
-                                              borderRadius: '6px',
-                                              border: isSelected
-                                                ? '1px solid var(--primary-color, #1769FF)'
-                                                : '1px solid var(--border-color)',
-                                              background: isSelected
-                                                ? 'rgba(var(--primary-rgb, 23, 105, 255), 0.14)'
-                                                : 'var(--card-hover)',
-                                              color: isSelected
-                                                ? 'var(--primary-color, #1769FF)'
-                                                : 'var(--text-secondary)',
-                                              cursor: 'pointer',
-                                              transition: 'all 0.15s ease',
-                                            }}
+                                            className={`wt-edit-preset-btn ${isSelected ? 'is-selected' : ''}`}
                                           >
                                             {preset}
                                           </button>
@@ -1243,31 +1001,22 @@ export function WorkTracker() {
 
                                     <input
                                       type="text"
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={editingSession.stopReason || ''}
                                       onChange={(e) => setEditingSession({ ...editingSession, stopReason: e.target.value })}
                                       placeholder="e.g. Lunch, Team Meeting, Call..."
                                       required
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
-                                      }}
                                     />
                                   </div>
 
                                   {/* Linked Task Field */}
                                   <div>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
-                                      <Target size={13} style={{ color: '#8B5CF6' }} />
+                                    <label className="wt-modal-label">
+                                      <Target size={13} className="wt-icon-violet" />
                                       <span>Linked Task:</span>
                                     </label>
                                     <select
-                                      className="form-input"
+                                      className="form-input wt-modal-input"
                                       value={editingSession.taskId || ''}
                                       onChange={(e) => {
                                         const selectedId = e.target.value;
@@ -1277,15 +1026,6 @@ export function WorkTracker() {
                                           taskId: selectedId || null,
                                           taskTitle: taskObj ? taskObj.title : 'General Focus Session',
                                         });
-                                      }}
-                                      style={{
-                                        width: '100%',
-                                        padding: '9px 12px',
-                                        borderRadius: '8px',
-                                        background: 'var(--card-bg)',
-                                        border: '1px solid var(--border-color)',
-                                        color: 'var(--text-primary)',
-                                        fontSize: '0.86rem',
                                       }}
                                     >
                                       <option value="">🎯 General Focus (No linked task)</option>
@@ -1298,43 +1038,17 @@ export function WorkTracker() {
                                   </div>
 
                                   {/* Modal Footer Actions */}
-                                  <div
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'flex-end',
-                                      gap: '10px',
-                                      paddingTop: '8px',
-                                      borderTop: '1px solid var(--border-color)',
-                                    }}
-                                  >
+                                  <div className="wt-modal-footer">
                                     <button
                                       type="button"
-                                      className="btn btn-secondary"
+                                      className="btn btn-secondary wt-modal-btn-cancel"
                                       onClick={() => setEditingSession(null)}
-                                      style={{
-                                        fontSize: '0.84rem',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        padding: '7px 14px',
-                                      }}
                                     >
                                       <X size={14} /> Cancel
                                     </button>
                                     <button
                                       type="submit"
-                                      className="btn btn-primary"
-                                      style={{
-                                        fontSize: '0.84rem',
-                                        fontWeight: 700,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        padding: '7px 18px',
-                                        background: 'var(--primary-color, #1769FF)',
-                                        boxShadow: '0 4px 14px rgba(23, 105, 255, 0.35)',
-                                      }}
+                                      className="btn btn-primary wt-modal-btn-submit"
                                     >
                                       <Check size={14} /> Update Session
                                     </button>

@@ -1,0 +1,64 @@
+/* GoalModal styles */
+.goal-modal-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.goal-modal-label-icon {
+  display: inline;
+  margin-right: 6px;
+}
+
+.goal-modal-progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.goal-modal-progress-status {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.goal-modal-range {
+  width: 100%;
+  accent-color: var(--primary-color);
+}
+
+.goal-modal-tasks-list {
+  max-height: 140px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goal-modal-task-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.goal-modal-task-item--selected {
+  background: var(--primary-light);
+}
+
+.goal-modal-task-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Smartphone, Clock, AlertTriangle, CheckCircle2, Layers } from 'lucide-react';
 import { api } from '../../services/api';
 import { ExcelReportTable } from './ExcelReportTable';
+import '../../styles/components/screen-time-report-tab.css';
 
 const formatDuration = (mins) => {
   const m = Math.max(0, Number(mins) || 0);
@@ -91,7 +92,7 @@ export function ScreenTimeReportTab() {
 
   if (loading && entries.length === 0) {
     return (
-      <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+      <div className="card st-report-loading">
         Loading Mobile Screen Time Report...
       </div>
     );

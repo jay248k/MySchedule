@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, X, ArrowRight } from 'lucide-react';
+import '../../styles/components/reschedule-request-modal.css';
 
 export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, request = null }) {
   const [date, setDate] = useState('');
@@ -31,189 +32,76 @@ export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, req
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 2000,
-        backgroundColor: 'rgba(0,0,0,0.75)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
+      className="reschedule-modal-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        style={{
-          background: 'var(--bg-secondary, #1a2234)',
-          border: '1px solid rgba(59, 130, 246, 0.35)',
-          borderRadius: '16px',
-          width: '100%',
-          maxWidth: '480px',
-          boxShadow: 'none',
-          overflow: 'hidden',
-          animation: 'fadeIn 0.2s ease-out',
-        }}
-      >
+      <div className="reschedule-modal">
         {/* Header */}
-        <div
-          style={{
-            padding: '18px 22px',
-            borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.08))',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'rgba(59, 130, 246, 0.08)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'rgba(59, 130, 246, 0.18)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#3B82F6',
-              }}
-            >
+        <div className="reschedule-modal-header">
+          <div className="reschedule-modal-header-left">
+            <div className="reschedule-modal-icon-box">
               <Calendar size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <h3 className="reschedule-modal-title">
                 Reschedule Work
               </h3>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <p className="reschedule-modal-subtitle">
                 {request.title || 'Missed Work Entry'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              padding: '6px',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="reschedule-modal-close-btn"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} style={{ padding: '20px 22px' }}>
-          <div style={{ marginBottom: '14px' }}>
-            <label
-              style={{
-                display: 'block',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                color: 'var(--text-secondary)',
-                marginBottom: '6px',
-              }}
-            >
+        <form onSubmit={handleSubmit} className="reschedule-modal-form">
+          <div className="reschedule-modal-field">
+            <label className="reschedule-modal-label">
               New Date*             </label>
             <input
               type="date"
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                background: 'var(--bg-primary, #0f172a)',
-                border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                color: 'var(--text-primary)',
-                fontSize: '0.88rem',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
+              className="reschedule-modal-input"
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+          <div className="reschedule-modal-time-grid">
             <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  color: 'var(--text-secondary)',
-                  marginBottom: '6px',
-                }}
-              >
+              <label className="reschedule-modal-label">
                 Start Time*               </label>
               <input
                 type="time"
                 required
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  background: 'var(--bg-primary, #0f172a)',
-                  border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.88rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
+                className="reschedule-modal-input"
               />
             </div>
             <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  color: 'var(--text-secondary)',
-                  marginBottom: '6px',
-                }}
-              >
+              <label className="reschedule-modal-label">
                 End Time*               </label>
               <input
                 type="time"
                 required
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
-                  background: 'var(--bg-primary, #0f172a)',
-                  border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                  color: 'var(--text-primary)',
-                  fontSize: '0.88rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
+                className="reschedule-modal-input"
               />
             </div>
           </div>
 
-          <div style={{ marginBottom: '18px' }}>
-            <label
-              style={{
-                display: 'block',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                color: 'var(--text-secondary)',
-                marginBottom: '6px',
-              }}
-            >
+          <div className="reschedule-modal-field--notes">
+            <label className="reschedule-modal-label">
               Reschedule Notes (Optional)
             </label>
             <input
@@ -221,52 +109,21 @@ export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, req
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Enter reschedule notes"
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                background: 'var(--bg-primary, #0f172a)',
-                border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                color: 'var(--text-primary)',
-                fontSize: '0.88rem',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
+              className="reschedule-modal-input"
             />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+          <div className="reschedule-modal-actions">
             <button
               type="button"
               onClick={onClose}
-              style={{
-                padding: '9px 18px',
-                borderRadius: '9px',
-                border: '1px solid var(--border-color, rgba(255,255,255,0.15))',
-                background: 'transparent',
-                color: 'var(--text-secondary)',
-                fontSize: '0.86rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              className="reschedule-modal-cancel-btn"
             >
               Cancel
             </button>
             <button
               type="submit"
-              style={{
-                padding: '9px 20px',
-                borderRadius: '9px',
-                border: 'none',
-                background: '#3B82F6',
-                color: '#FFFFFF',
-                fontSize: '0.86rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
+              className="reschedule-modal-submit-btn"
             >
               Reschedule <ArrowRight size={16} />
             </button>

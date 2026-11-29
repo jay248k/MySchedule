@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { ExcelReportTable } from './ExcelReportTable';
+import '../../styles/components/habits-report-tab.css';
 
 export function HabitsReportTab() {
   const navigate = useNavigate();
@@ -86,17 +87,12 @@ export function HabitsReportTab() {
       label: 'Habit Name',
       sortable: true,
       render: (val, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="habits-rep-name-cell">
           <div
-            style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              backgroundColor: row.color || '#10B981',
-              flexShrink: 0,
-            }}
+            className="habits-rep-dot"
+            style={{ '--habit-color': row.color || '#10B981' }}
           />
-          <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{val}</span>
+          <span className="habits-rep-name-text">{val}</span>
         </div>
       ),
     },
@@ -106,13 +102,10 @@ export function HabitsReportTab() {
       sortable: true,
       render: (val, row) => (
         <span
+          className="habits-rep-category-badge"
           style={{
-            padding: '3px 8px',
-            borderRadius: '6px',
-            fontSize: '0.74rem',
-            fontWeight: 700,
-            backgroundColor: `${row.color || '#10B981'}1A`,
-            color: row.color || '#10B981',
+            '--habit-bg': `${row.color || '#10B981'}1A`,
+            '--habit-color': row.color || '#10B981',
           }}
         >
           {val || 'Discipline'}
@@ -125,11 +118,11 @@ export function HabitsReportTab() {
       sortable: true,
       render: (val) => (
         val ? (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+          <span className="habits-rep-time">
             <Clock size={12} /> {val}
           </span>
         ) : (
-          <span style={{ color: 'var(--text-muted)' }}>Anytime</span>
+          <span className="habits-rep-anytime">Anytime</span>
         )
       ),
     },
@@ -138,7 +131,7 @@ export function HabitsReportTab() {
       label: 'Current Streak',
       sortable: true,
       render: (val) => (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 800, color: '#10B981' }}>
+        <span className="habits-rep-streak-current">
           <Flame size={14} /> {val} {val === 1 ? 'day' : 'days'}
         </span>
       ),
@@ -148,7 +141,7 @@ export function HabitsReportTab() {
       label: 'Best Streak',
       sortable: true,
       render: (val) => (
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 800, color: '#F59E0B' }}>
+        <span className="habits-rep-streak-best">
           <Trophy size={14} /> {val} {val === 1 ? 'day' : 'days'}
         </span>
       ),
@@ -158,7 +151,7 @@ export function HabitsReportTab() {
       label: 'Month Check-Ins',
       sortable: true,
       render: (val) => (
-        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+        <span className="habits-rep-checkins">
           {val} days
         </span>
       ),
@@ -168,26 +161,17 @@ export function HabitsReportTab() {
       label: 'Monthly Compliance %',
       sortable: true,
       render: (val, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '120px' }}>
-          <div
-            style={{
-              flex: 1,
-              height: '6px',
-              borderRadius: '999px',
-              backgroundColor: 'var(--border-color)',
-              overflow: 'hidden',
-            }}
-          >
+        <div className="habits-rep-compliance-wrap">
+          <div className="habits-rep-progress-track">
             <div
+              className="habits-rep-progress-fill"
               style={{
                 width: `${Math.min(100, val || 0)}%`,
-                height: '100%',
                 backgroundColor: row.color || '#10B981',
-                borderRadius: '999px',
               }}
             />
           </div>
-          <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-primary)', minWidth: '34px' }}>
+          <span className="habits-rep-compliance-val">
             {val || 0}%
           </span>
         </div>
@@ -199,35 +183,11 @@ export function HabitsReportTab() {
       sortable: true,
       render: (val) => (
         val ? (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '3px 8px',
-              borderRadius: '6px',
-              fontSize: '0.72rem',
-              fontWeight: 800,
-              backgroundColor: 'rgba(16, 185, 129, 0.15)',
-              color: '#10B981',
-            }}
-          >
+          <span className="habits-rep-status-badge habits-rep-status-badge--done">
             ✓ Done Today
           </span>
         ) : (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '3px 8px',
-              borderRadius: '6px',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              backgroundColor: 'rgba(245, 158, 11, 0.15)',
-              color: '#F59E0B',
-            }}
-          >
+          <span className="habits-rep-status-badge habits-rep-status-badge--pending">
             Pending
           </span>
         )
@@ -237,7 +197,7 @@ export function HabitsReportTab() {
 
   if (loading) {
     return (
-      <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+      <div className="habits-rep-loading">
         <Sparkles size={28} color="#10B981" className="mx-auto mb-2 animate-spin" />
         <div>Computing habits performance metrics and compliance history...</div>
       </div>
@@ -245,41 +205,28 @@ export function HabitsReportTab() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="habits-rep-container">
       {/* Category Performance Cards */}
       {categoriesList.length > 0 && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '12px',
-          }}
-        >
+        <div className="habits-rep-categories-grid">
           {categoriesList.map((cat) => (
             <div
               key={cat.category}
-              className="card"
-              style={{
-                padding: '14px 16px',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
+              className="card habits-rep-cat-card"
             >
               <div>
-                <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                <span className="habits-rep-cat-label">
                   Category
                 </span>
-                <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px' }}>
+                <div className="habits-rep-cat-name">
                   {cat.category}
                 </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--primary-color)' }}>
+              <div className="habits-rep-cat-right">
+                <div className="habits-rep-cat-count">
                   {cat.totalCheckins}
                 </div>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                <span className="habits-rep-cat-sub">
                   {cat.totalHabits} {cat.totalHabits === 1 ? 'habit' : 'habits'}
                 </span>
               </div>
@@ -301,27 +248,14 @@ export function HabitsReportTab() {
       />
 
       {/* Action banner to view individual calendars */}
-      <div
-        className="card"
-        style={{
-          padding: '16px 20px',
-          borderRadius: '12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.08) 100%)',
-          borderColor: 'rgba(16, 185, 129, 0.3)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="card habits-rep-banner">
+        <div className="habits-rep-banner-left">
           <Flame size={20} color="#10B981" />
           <div>
-            <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
+            <div className="habits-rep-banner-title">
               Looking for individual habit calendars and check-in grids?
             </div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+            <div className="habits-rep-banner-sub">
               View and toggle individual month calendars for each habit directly on the Habits Dashboard.
             </div>
           </div>
@@ -330,8 +264,7 @@ export function HabitsReportTab() {
         <button
           type="button"
           onClick={() => navigate('/habits')}
-          className="btn btn-primary btn-sm"
-          style={{ backgroundColor: '#10B981', borderColor: '#10B981' }}
+          className="btn btn-primary btn-sm habits-rep-banner-btn"
         >
           Open Habits Dashboard <ArrowRight size={14} />
         </button>

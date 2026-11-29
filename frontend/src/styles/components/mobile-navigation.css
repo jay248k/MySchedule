@@ -1,0 +1,10 @@
+/* ==========================================================================
+   MobileNavigation Component Styles
+   ========================================================================== */
+
+.mobile-nav-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

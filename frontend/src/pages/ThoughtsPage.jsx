@@ -624,11 +624,8 @@ export function ThoughtsPage() {
               <div
                 key={item.id}
                 id={`thought-card-${item.id}`}
-                className={`thought-card card ${item.isPinned ? 'is-pinned' : ''} ${viewMode === 'full' ? 'is-full-width' : ''}`}
-                style={{
-                  borderLeftColor: catMeta.color,
-                  borderLeftWidth: '4px',
-                }}
+                className={`thought-card thought-card--colored card ${item.isPinned ? 'is-pinned' : ''} ${viewMode === 'full' ? 'is-full-width' : ''}`}
+                style={{ borderLeftColor: catMeta.color }}
               >
                 {/* Card Header */}
                 <div className="thought-card-header">
@@ -642,13 +639,8 @@ export function ThoughtsPage() {
                       }}
                     >
                       <span
-                        style={{
-                          width: '6px',
-                          height: '6px',
-                          borderRadius: '50%',
-                          background: catMeta.color,
-                          display: 'inline-block',
-                        }}
+                        className="thought-category-dot"
+                        style={{ background: catMeta.color }}
                       />
                       {catName}
                     </span>

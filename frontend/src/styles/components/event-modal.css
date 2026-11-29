@@ -1,0 +1,19 @@
+/* EventModal styles */
+.event-modal-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.event-modal-location-wrap {
+  position: relative;
+}
+
+.event-modal-label-icon {
+  display: inline;
+  margin-right: 6px;
+}

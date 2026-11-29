@@ -1101,9 +1101,8 @@ export function KnowledgePage() {
                   <button
                     type="button"
                     onClick={() => setTableSearchQuery('')}
-                    className="btn-icon"
+                    className="btn-icon kb-clear-filter-btn"
                     title="Clear filter"
-                    style={{ width: '20px', height: '20px' }}
                   >
                     <X size={12} />
                   </button>
@@ -1129,7 +1128,7 @@ export function KnowledgePage() {
                   <tr>
                     <td
                       colSpan={headers.length + 1}
-                      style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}
+                      className="kb-table-empty-cell"
                     >
                       {query ? `No rows match "${query}"` : 'This table has no rows.'}
                     </td>
@@ -1164,7 +1163,7 @@ export function KnowledgePage() {
         </div>
       );
     } catch {
-      return <pre style={{ whiteSpace: 'pre-wrap', color: 'var(--text-primary)' }}>{String(tData)}</pre>;
+      return <pre className="kb-table-fallback-pre">{String(tData)}</pre>;
     }
   };
 
@@ -1234,10 +1233,9 @@ export function KnowledgePage() {
         <div className="knowledge-breadcrumb-path">
           <button
             onClick={() => handleNavigateBreadcrumb(-1)}
-            className="knowledge-breadcrumb-root-btn"
-            style={{
-              color: breadcrumbs.length === 0 ? 'var(--primary-color)' : 'var(--text-secondary)',
-            }}
+            className={`knowledge-breadcrumb-root-btn ${
+              breadcrumbs.length === 0 ? 'kb-breadcrumb-btn-active' : 'kb-breadcrumb-btn-inactive'
+            }`}
           >
             <Layers size={14} /> Root Base
           </button>
@@ -1246,10 +1244,9 @@ export function KnowledgePage() {
               <ChevronRight size={14} color="var(--text-muted)" />
               <button
                 onClick={() => handleNavigateBreadcrumb(idx)}
-                className="knowledge-breadcrumb-btn"
-                style={{
-                  color: idx === breadcrumbs.length - 1 ? 'var(--primary-color)' : 'var(--text-secondary)',
-                }}
+                className={`knowledge-breadcrumb-btn ${
+                  idx === breadcrumbs.length - 1 ? 'kb-breadcrumb-btn-active' : 'kb-breadcrumb-btn-inactive'
+                }`}
               >
                 {b.title}
               </button>
@@ -1290,15 +1287,7 @@ export function KnowledgePage() {
                 setChainAppendFromId(null);
                 setModalMode('lesson');
               }}
-              className="btn btn-sm btn-primary shrink-0"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '5px 12px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-              }}
+              className="btn btn-sm btn-primary shrink-0 kb-new-chain-btn"
               title="Create a new sequential lesson chain"
             >
               <Plus size={13} /> New Lesson Chain
@@ -1432,8 +1421,7 @@ export function KnowledgePage() {
               <button
                 type="button"
                 onClick={() => handleTogglePin(activeItem)}
-                className="btn btn-ghost btn-sm"
-                style={{ color: activeItem.isPinned ? '#F59E0B' : 'var(--text-secondary)' }}
+                className={`btn btn-ghost btn-sm kb-pin-btn ${activeItem.isPinned ? 'is-pinned' : ''}`}
                 title={activeItem.isPinned ? 'Unpin' : 'Pin to top'}
               >
                 <Pin size={14} fill={activeItem.isPinned ? '#F59E0B' : 'none'} />
@@ -1846,34 +1834,14 @@ export function KnowledgePage() {
             /* ========================================================================= */
             <div className="curriculum-flow-container">
               {chainSequence.length === 0 ? (
-                <div
-                  className="card"
-                  style={{
-                    textAlign: 'center',
-                    padding: '50px 24px',
-                    borderRadius: '16px',
-                    background: 'var(--card-bg)',
-                    border: '1.5px dashed var(--border-color)',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '64px',
-                      height: '64px',
-                      borderRadius: '50%',
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      margin: '0 auto 16px',
-                    }}
-                  >
+                <div className="card kb-chain-empty-card">
+                  <div className="kb-chain-empty-icon">
                     <GitBranch size={32} color="#10B981" />
                   </div>
-                  <h4 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+                  <h4 className="kb-chain-empty-title">
                     No Sequential Learning Pathways Yet
                   </h4>
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '8px', maxWidth: '460px', margin: '8px auto 0' }}>
+                  <p className="kb-chain-empty-desc">
                     Create your first lesson, then link sequential milestones to build structured curriculums and learning pathways.
                   </p>
                   <button
@@ -1882,8 +1850,7 @@ export function KnowledgePage() {
                       setChainAppendFromId(null);
                       setModalMode('lesson');
                     }}
-                    className="btn-new-curriculum"
-                    style={{ margin: '20px auto 0' }}
+                    className="btn-new-curriculum kb-chain-empty-cta"
                   >
                     <Plus size={15} /> Create First Curriculum Lesson
                   </button>
@@ -1893,27 +1860,26 @@ export function KnowledgePage() {
                   <div key={chainIdx} className="kb-v2-pathway-card">
                     {/* Clean Single-Line Pathway Header */}
                     <div className="kb-v2-pathway-head">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                      <div className="kb-pathway-head-left">
                         <span className="curriculum-flow-badge">
                           <Layers size={13} /> Pathway #{chainIdx + 1}
                         </span>
                         <span className="curriculum-steps-badge">
                           {chain.length} {chain.length === 1 ? 'Step' : 'Steps'}
                         </span>
-                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <span className="kb-pathway-range-label">
                           {chain[0]?.title} {chain.length > 1 ? `→ ${chain[chain.length - 1]?.title}` : ''}
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                      <div className="kb-pathway-head-actions">
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm"
+                          className="btn btn-ghost btn-sm kb-pathway-add-step-btn"
                           onClick={() => {
                             const lastLesson = chain[chain.length - 1];
                             handleOpenCreateModal('lesson', lastLesson ? lastLesson.id : null);
                           }}
-                          style={{ fontSize: '0.75rem', padding: '5px 10px' }}
                         >
                           <Plus size={13} /> Add Step
                         </button>
@@ -1989,14 +1955,11 @@ export function KnowledgePage() {
                               setDraggedChainNode(null);
                               setDragOverChainNode(null);
                             }}
-                            className={`kb-v2-step-row ${isSelected ? 'is-selected' : ''}`}
-                            style={{
-                              position: 'relative',
-                              opacity:
-                                draggedChainNode?.chainIdx === chainIdx && draggedChainNode?.fromIdx === idx
-                                  ? 0.45
-                                  : 1,
-                            }}
+                            className={`kb-v2-step-row kb-v2-step-row-pos ${isSelected ? 'is-selected' : ''} ${
+                              draggedChainNode?.chainIdx === chainIdx && draggedChainNode?.fromIdx === idx
+                                ? 'is-dragging'
+                                : ''
+                            }`}
                             onClick={() => {
                               if (lesson.type === 'folder') {
                                 handleOpenFolder(lesson);
@@ -2006,43 +1969,17 @@ export function KnowledgePage() {
                             }}
                           >
                             {showLineBefore && (
-                              <div
-                                style={{
-                                  position: 'absolute',
-                                  left: 0,
-                                  right: 0,
-                                  top: '-6px',
-                                  height: '3px',
-                                  borderRadius: '999px',
-                                  background: '#3B82F6',
-                                  boxShadow: '0 0 8px rgba(59, 130, 246, 0.8)',
-                                  pointerEvents: 'none',
-                                  zIndex: 10,
-                                }}
-                              />
+                              <div className="kb-drag-drop-line kb-drag-drop-line--before" />
                             )}
                             {showLineAfter && (
-                              <div
-                                style={{
-                                  position: 'absolute',
-                                  left: 0,
-                                  right: 0,
-                                  bottom: '-6px',
-                                  height: '3px',
-                                  borderRadius: '999px',
-                                  background: '#3B82F6',
-                                  boxShadow: '0 0 8px rgba(59, 130, 246, 0.8)',
-                                  pointerEvents: 'none',
-                                  zIndex: 10,
-                                }}
-                              />
+                              <div className="kb-drag-drop-line kb-drag-drop-line--after" />
                             )}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                              <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem', userSelect: 'none' }}>⋮⋮</span>
+                            <div className="kb-step-row-main">
+                              <span className="kb-step-drag-handle">⋮⋮</span>
                               <div className="kb-v2-step-num">{idx + 1}</div>
-                              <div style={{ minWidth: 0, flex: 1 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                                  <span style={{ fontWeight: 750, fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                              <div className="kb-step-title-wrap">
+                                <div className="kb-step-title-row">
+                                  <span className="kb-step-title-text">
                                     {lesson.title}
                                   </span>
                                   {lesson.type === 'folder' && (
@@ -2090,12 +2027,7 @@ export function KnowledgePage() {
             /* ========================================================================= */
             /* VIEW 3: DETAILED CARDS VIEW                                               */
             /* ========================================================================= */
-            <div
-              className="knowledge-cards-list"
-              style={{
-                gridTemplateColumns: activeItem ? '1fr' : 'repeat(auto-fill, minmax(280px, 1fr))',
-              }}
-            >
+            <div className={`knowledge-cards-list kb-cards-list-grid ${activeItem ? 'has-preview' : ''}`}>
               {currentItems.map((item) => {
                 const isFolder = item.type === 'folder';
                 const isTable = item.type === 'table';
@@ -2116,14 +2048,13 @@ export function KnowledgePage() {
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className="knowledge-card-avatar"
-                        style={{
-                          background: isFolder
-                            ? 'rgba(245, 158, 11, 0.15)'
+                        className={`knowledge-card-avatar ${
+                          isFolder
+                            ? 'kb-card-avatar--folder'
                             : isTable
-                            ? 'rgba(16, 185, 129, 0.15)'
-                            : 'rgba(59, 130, 246, 0.15)',
-                        }}
+                            ? 'kb-card-avatar--table'
+                            : 'kb-card-avatar--lesson'
+                        }`}
                       >
                         {isFolder ? <Folder size={18} color="#F59E0B" /> : isTable ? <TableIcon size={18} color="#10B981" /> : <FileText size={18} color="#3B82F6" />}
                       </div>
@@ -2258,8 +2189,7 @@ export function KnowledgePage() {
                 )}
                 <button
                   onClick={() => handleTogglePin(activeItem)}
-                  className="btn btn-ghost btn-sm"
-                  style={{ color: activeItem.isPinned ? '#F59E0B' : 'var(--text-secondary)' }}
+                  className={`btn btn-ghost btn-sm kb-pin-btn ${activeItem.isPinned ? 'is-pinned' : ''}`}
                   title={activeItem.isPinned ? 'Unpin' : 'Pin to top'}
                 >
                   <Pin size={14} fill={activeItem.isPinned ? '#F59E0B' : 'none'} />
@@ -2324,37 +2254,24 @@ export function KnowledgePage() {
       {/* Creation Modal */}
       {modalMode && (
         <div
-          className="modal-backdrop"
-          style={{ zIndex: 9999 }}
+          className="modal-backdrop kb-modal-backdrop"
           onClick={() => setModalMode(null)}
         >
           <div
-            className="modal-card"
-            style={{
-              maxWidth: modalMode === 'table' ? '820px' : '560px',
-              width: '100%',
-            }}
+            className={`modal-card kb-modal-card ${modalMode === 'table' ? 'kb-modal-card--table' : ''}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="modal-header">
               <div className="flex items-center gap-2.5">
                 <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background:
-                      modalMode === 'folder'
-                        ? 'rgba(245, 158, 11, 0.16)'
-                        : modalMode === 'table'
-                        ? 'rgba(16, 185, 129, 0.16)'
-                        : 'rgba(59, 130, 246, 0.16)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
+                  className={`kb-modal-type-icon ${
+                    modalMode === 'folder'
+                      ? 'kb-modal-type-icon--folder'
+                      : modalMode === 'table'
+                      ? 'kb-modal-type-icon--table'
+                      : 'kb-modal-type-icon--lesson'
+                  }`}
                 >
                   {modalMode === 'folder' ? (
                     <Folder size={20} color="#F59E0B" />
@@ -2444,15 +2361,7 @@ export function KnowledgePage() {
 
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <label
-                          className="btn btn-secondary btn-sm"
-                          style={{
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            fontSize: '0.76rem',
-                            padding: '4px 10px',
-                          }}
+                          className="btn btn-secondary btn-sm kb-table-import-label"
                           title="Import from Excel (.xlsx, .xls) or CSV / TSV"
                         >
                           <Upload size={13} /> Import Excel / CSV
@@ -2460,14 +2369,13 @@ export function KnowledgePage() {
                             type="file"
                             accept=".xlsx,.xls,.csv,.tsv,.txt"
                             onChange={handleFileUpload}
-                            style={{ display: 'none' }}
+                            className="kb-hidden-input"
                           />
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowPasteBox((prev) => !prev)}
-                          className={`btn btn-sm ${showPasteBox ? 'btn-primary' : 'btn-secondary'}`}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 10px' }}
+                          className={`btn btn-sm kb-table-tool-btn ${showPasteBox ? 'btn-primary' : 'btn-secondary'}`}
                           title="Paste CSV or copied spreadsheet rows"
                         >
                           <Clipboard size={13} /> {showPasteBox ? 'Hide Paste' : 'Paste Data'}
@@ -2475,8 +2383,7 @@ export function KnowledgePage() {
                         <button
                           type="button"
                           onClick={handleAddColumn}
-                          className="btn btn-ghost btn-sm"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 8px' }}
+                          className="btn btn-ghost btn-sm kb-table-tool-btn--compact"
                           title="Add column"
                         >
                           <Plus size={12} /> Col
@@ -2484,8 +2391,7 @@ export function KnowledgePage() {
                         <button
                           type="button"
                           onClick={handleAddRow}
-                          className="btn btn-ghost btn-sm"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 8px' }}
+                          className="btn btn-ghost btn-sm kb-table-tool-btn--compact"
                           title="Add row"
                         >
                           <Plus size={12} /> Row
@@ -2493,8 +2399,7 @@ export function KnowledgePage() {
                         <button
                           type="button"
                           onClick={handleResetTable}
-                          className="btn btn-ghost btn-sm text-secondary"
-                          style={{ fontSize: '0.76rem', padding: '4px 8px' }}
+                          className="btn btn-ghost btn-sm text-secondary kb-table-reset-btn"
                           title="Reset table structure"
                         >
                           Reset
@@ -2518,8 +2423,7 @@ export function KnowledgePage() {
                           value={pasteText}
                           onChange={(e) => setPasteText(e.target.value)}
                           placeholder="Paste rows from Excel, Google Sheets, or CSV"
-                          className="form-input text-xs font-mono"
-                          style={{ width: '100%', resize: 'vertical' }}
+                          className="form-input text-xs font-mono kb-paste-textarea"
                         />
                         <div className="flex items-center justify-end gap-2">
                           <button
@@ -2545,12 +2449,12 @@ export function KnowledgePage() {
                       <table className="knowledge-table-element">
                         <thead className="knowledge-table-head">
                           <tr>
-                            <th style={{ width: '38px', textAlign: 'center', padding: '8px 6px', color: 'var(--text-muted)' }}>
+                            <th className="kb-editor-th-idx">
                               #
                             </th>
                             {tableData.headers.map((h, cIdx) => (
-                              <th key={cIdx} style={{ padding: '6px 8px', minWidth: '130px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <th key={cIdx} className="kb-editor-th">
+                                <div className="kb-editor-th-inner">
                                   <input
                                     type="text"
                                     value={h}
@@ -2562,9 +2466,8 @@ export function KnowledgePage() {
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteColumn(cIdx)}
-                                      className="btn-icon"
+                                      className="btn-icon kb-editor-del-col-btn"
                                       title="Delete column"
-                                      style={{ width: '18px', height: '18px', opacity: 0.5, color: '#EF4444' }}
                                     >
                                       <Trash2 size={11} />
                                     </button>
@@ -2572,17 +2475,17 @@ export function KnowledgePage() {
                                 </div>
                               </th>
                             ))}
-                            <th style={{ width: '32px', padding: '6px' }}></th>
+                            <th className="kb-editor-th-actions"></th>
                           </tr>
                         </thead>
                         <tbody>
                           {tableData.rows.map((row, rIdx) => (
-                            <tr key={rIdx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                              <td style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700, padding: '6px 4px' }}>
+                            <tr key={rIdx} className="kb-editor-row">
+                              <td className="kb-editor-td-idx">
                                 {rIdx + 1}
                               </td>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx} style={{ padding: '4px 6px' }}>
+                                <td key={cIdx} className="kb-editor-td">
                                   <input
                                     type="text"
                                     value={cell}
@@ -2592,14 +2495,13 @@ export function KnowledgePage() {
                                   />
                                 </td>
                               ))}
-                              <td style={{ padding: '4px', textAlign: 'center' }}>
+                              <td className="kb-editor-td-actions">
                                 {tableData.rows.length > 1 && (
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteRow(rIdx)}
-                                    className="btn-icon"
+                                    className="btn-icon kb-editor-del-row-btn"
                                     title="Delete row"
-                                    style={{ width: '20px', height: '20px', opacity: 0.45, color: '#EF4444' }}
                                   >
                                     <Trash2 size={12} />
                                   </button>
@@ -2614,19 +2516,7 @@ export function KnowledgePage() {
                     <button
                       type="button"
                       onClick={handleAddRow}
-                      className="btn btn-ghost btn-sm"
-                      style={{
-                        border: '1px dashed var(--border-color)',
-                        width: '100%',
-                        borderRadius: '8px',
-                        padding: '6px',
-                        fontSize: '0.78rem',
-                        color: 'var(--primary-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                      }}
+                      className="btn btn-ghost btn-sm kb-editor-add-row-btn"
                     >
                       <Plus size={13} /> Add Row
                     </button>
@@ -2676,37 +2566,24 @@ export function KnowledgePage() {
       {/* Edit Modal (Folder, Lesson, or Table) */}
       {editModalItem && (
         <div
-          className="modal-backdrop"
-          style={{ zIndex: 9999 }}
+          className="modal-backdrop kb-modal-backdrop"
           onClick={() => setEditModalItem(null)}
         >
           <div
-            className="modal-card"
-            style={{
-              maxWidth: editModalItem.type === 'table' ? '820px' : '560px',
-              width: '100%',
-            }}
+            className={`modal-card kb-modal-card ${editModalItem.type === 'table' ? 'kb-modal-card--table' : ''}`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="modal-header">
               <div className="flex items-center gap-2.5">
                 <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background:
-                      editModalItem.type === 'folder'
-                        ? 'rgba(245, 158, 11, 0.16)'
-                        : editModalItem.type === 'table'
-                        ? 'rgba(16, 185, 129, 0.16)'
-                        : 'rgba(59, 130, 246, 0.16)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
+                  className={`kb-modal-type-icon ${
+                    editModalItem.type === 'folder'
+                      ? 'kb-modal-type-icon--folder'
+                      : editModalItem.type === 'table'
+                      ? 'kb-modal-type-icon--table'
+                      : 'kb-modal-type-icon--lesson'
+                  }`}
                 >
                   {editModalItem.type === 'folder' ? (
                     <Folder size={20} color="#F59E0B" />
@@ -2812,15 +2689,7 @@ export function KnowledgePage() {
 
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <label
-                          className="btn btn-secondary btn-sm"
-                          style={{
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                            fontSize: '0.76rem',
-                            padding: '4px 10px',
-                          }}
+                          className="btn btn-secondary btn-sm kb-table-import-label"
                           title="Import from Excel (.xlsx, .xls) or CSV / TSV"
                         >
                           <Upload size={13} /> Import Excel / CSV
@@ -2828,14 +2697,13 @@ export function KnowledgePage() {
                             type="file"
                             accept=".xlsx,.xls,.csv,.tsv,.txt"
                             onChange={handleEditFileUpload}
-                            style={{ display: 'none' }}
+                            className="kb-hidden-input"
                           />
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowEditPasteBox((prev) => !prev)}
-                          className={`btn btn-sm ${showEditPasteBox ? 'btn-primary' : 'btn-secondary'}`}
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 10px' }}
+                          className={`btn btn-sm kb-table-tool-btn ${showEditPasteBox ? 'btn-primary' : 'btn-secondary'}`}
                           title="Paste CSV or copied spreadsheet rows"
                         >
                           <Clipboard size={13} /> {showEditPasteBox ? 'Hide Paste' : 'Paste Data'}
@@ -2843,8 +2711,7 @@ export function KnowledgePage() {
                         <button
                           type="button"
                           onClick={handleEditAddColumn}
-                          className="btn btn-ghost btn-sm"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 8px' }}
+                          className="btn btn-ghost btn-sm kb-table-tool-btn--compact"
                           title="Add column"
                         >
                           <Plus size={12} /> Col
@@ -2852,8 +2719,7 @@ export function KnowledgePage() {
                         <button
                           type="button"
                           onClick={handleEditAddRow}
-                          className="btn btn-ghost btn-sm"
-                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.76rem', padding: '4px 8px' }}
+                          className="btn btn-ghost btn-sm kb-table-tool-btn--compact"
                           title="Add row"
                         >
                           <Plus size={12} /> Row
@@ -2877,8 +2743,7 @@ export function KnowledgePage() {
                           value={editPasteText}
                           onChange={(e) => setEditPasteText(e.target.value)}
                           placeholder="Paste rows from Excel, Google Sheets, or CSV"
-                          className="form-input text-xs font-mono"
-                          style={{ width: '100%', resize: 'vertical' }}
+                          className="form-input text-xs font-mono kb-paste-textarea"
                         />
                         <div className="flex items-center justify-end gap-2">
                           <button
@@ -2904,12 +2769,12 @@ export function KnowledgePage() {
                       <table className="knowledge-table-element">
                         <thead className="knowledge-table-head">
                           <tr>
-                            <th style={{ width: '38px', textAlign: 'center', padding: '8px 6px', color: 'var(--text-muted)' }}>
+                            <th className="kb-editor-th-idx">
                               #
                             </th>
                             {editTableData.headers.map((h, cIdx) => (
-                              <th key={cIdx} style={{ padding: '6px 8px', minWidth: '130px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <th key={cIdx} className="kb-editor-th">
+                                <div className="kb-editor-th-inner">
                                   <input
                                     type="text"
                                     value={h}
@@ -2921,9 +2786,8 @@ export function KnowledgePage() {
                                     <button
                                       type="button"
                                       onClick={() => handleEditDeleteColumn(cIdx)}
-                                      className="btn-icon"
+                                      className="btn-icon kb-editor-del-col-btn"
                                       title="Delete column"
-                                      style={{ width: '18px', height: '18px', opacity: 0.5, color: '#EF4444' }}
                                     >
                                       <Trash2 size={11} />
                                     </button>
@@ -2931,17 +2795,17 @@ export function KnowledgePage() {
                                 </div>
                               </th>
                             ))}
-                            <th style={{ width: '32px', padding: '6px' }}></th>
+                            <th className="kb-editor-th-actions"></th>
                           </tr>
                         </thead>
                         <tbody>
                           {editTableData.rows.map((row, rIdx) => (
-                            <tr key={rIdx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                              <td style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700, padding: '6px 4px' }}>
+                            <tr key={rIdx} className="kb-editor-row">
+                              <td className="kb-editor-td-idx">
                                 {rIdx + 1}
                               </td>
                               {row.map((cell, cIdx) => (
-                                <td key={cIdx} style={{ padding: '4px 6px' }}>
+                                <td key={cIdx} className="kb-editor-td">
                                   <input
                                     type="text"
                                     value={cell}
@@ -2951,14 +2815,13 @@ export function KnowledgePage() {
                                   />
                                 </td>
                               ))}
-                              <td style={{ padding: '4px', textAlign: 'center' }}>
+                              <td className="kb-editor-td-actions">
                                 {editTableData.rows.length > 1 && (
                                   <button
                                     type="button"
                                     onClick={() => handleEditDeleteRow(rIdx)}
-                                    className="btn-icon"
+                                    className="btn-icon kb-editor-del-row-btn"
                                     title="Delete row"
-                                    style={{ width: '20px', height: '20px', opacity: 0.45, color: '#EF4444' }}
                                   >
                                     <Trash2 size={12} />
                                   </button>
@@ -2973,19 +2836,7 @@ export function KnowledgePage() {
                     <button
                       type="button"
                       onClick={handleEditAddRow}
-                      className="btn btn-ghost btn-sm"
-                      style={{
-                        border: '1px dashed var(--border-color)',
-                        width: '100%',
-                        borderRadius: '8px',
-                        padding: '6px',
-                        fontSize: '0.78rem',
-                        color: 'var(--primary-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '6px',
-                      }}
+                      className="btn btn-ghost btn-sm kb-editor-add-row-btn"
                     >
                       <Plus size={13} /> Add Row
                     </button>

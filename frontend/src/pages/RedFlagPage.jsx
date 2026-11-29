@@ -228,7 +228,7 @@ export function RedFlagPage() {
       <div className="redflag-kpi-grid">
         <div className="card redflag-kpi-card kpi-slots">
           <div className="redflag-kpi-label">Repeatedly Missed Slots</div>
-          <div className="redflag-kpi-val" style={{ color: slotFlags.length > 0 ? '#EF4444' : '#10B981' }}>
+          <div className={`redflag-kpi-val ${slotFlags.length > 0 ? 'redflag-kpi-val--danger' : 'redflag-kpi-val--success'}`}>
             {slotFlags.length}
           </div>
           <div className="redflag-kpi-sub">
@@ -238,7 +238,7 @@ export function RedFlagPage() {
 
         <div className="card redflag-kpi-card kpi-domains">
           <div className="redflag-kpi-label">Avoided Categories & Goals</div>
-          <div className="redflag-kpi-val" style={{ color: categoryFlags.length + goalFlags.length > 0 ? '#F59E0B' : '#10B981' }}>
+          <div className={`redflag-kpi-val ${categoryFlags.length + goalFlags.length > 0 ? 'redflag-kpi-val--warning' : 'redflag-kpi-val--success'}`}>
             {categoryFlags.length + goalFlags.length}
           </div>
           <div className="redflag-kpi-sub">
@@ -249,10 +249,13 @@ export function RedFlagPage() {
         <div className="card redflag-kpi-card kpi-recovery">
           <div className="redflag-kpi-label">Automated Recovery Score</div>
           <div
-            className="redflag-kpi-val"
-            style={{
-              color: avgRecovery >= 80 ? '#10B981' : avgRecovery >= 50 ? '#38BDF8' : '#EF4444',
-            }}
+            className={`redflag-kpi-val ${
+              avgRecovery >= 80
+                ? 'redflag-kpi-val--success'
+                : avgRecovery >= 50
+                ? 'redflag-kpi-val--info'
+                : 'redflag-kpi-val--danger'
+            }`}
           >
             {avgRecovery}%
           </div>
@@ -343,13 +346,8 @@ export function RedFlagPage() {
                       />
                     </div>
                     <span
-                      style={{
-                        color: barColor,
-                        fontSize: '0.72rem',
-                        fontWeight: 800,
-                        width: '32px',
-                        textAlign: 'right',
-                      }}
+                      className="redflag-dense-pct"
+                      style={{ color: barColor }}
                     >
                       {flag.recoveryProgress}%
                     </span>
@@ -452,16 +450,14 @@ export function RedFlagPage() {
                 <div className="redflag-row-recovery">
                   <div className="redflag-slim-track">
                     <div
-                      className="redflag-slim-fill"
-                      style={{
-                        width: `${flag.recoveryProgress}%`,
-                        background:
-                          flag.recoveryProgress >= 100
-                            ? 'linear-gradient(90deg, #10B981 0%, #059669 100%)'
-                            : flag.recoveryProgress >= 40
-                            ? 'linear-gradient(90deg, #38BDF8 0%, #0284C7 100%)'
-                            : 'linear-gradient(90deg, #EF4444 0%, #DC2626 100%)',
-                      }}
+                      className={`redflag-slim-fill ${
+                        flag.recoveryProgress >= 100
+                          ? 'redflag-slim-fill--high'
+                          : flag.recoveryProgress >= 40
+                          ? 'redflag-slim-fill--mid'
+                          : 'redflag-slim-fill--low'
+                      }`}
+                      style={{ width: `${flag.recoveryProgress}%` }}
                     />
                   </div>
 

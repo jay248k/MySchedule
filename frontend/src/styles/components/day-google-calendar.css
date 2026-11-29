@@ -1,0 +1,215 @@
+/* DayGoogleCalendar component styles */
+.gcal-timezone-cell--styled {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px;
+}
+
+.gcal-tz-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.gcal-fit-btn {
+  font-size: 0.60rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gcal-fit-btn--active {
+  background: rgba(var(--primary-rgb, 23, 105, 255), 0.15);
+  color: var(--primary-color);
+}
+
+.gcal-date-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gcal-date-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--card-hover);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.gcal-date-badge--today {
+  background: var(--primary-color);
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px var(--primary-glow);
+}
+
+.gcal-date-badge-weekday {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.gcal-date-badge-day {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.gcal-date-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.gcal-date-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.gcal-allday-row {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  background: #F8FAFC;
+  padding: 8px 12px 8px 56px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gcal-allday-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  align-self: center;
+}
+
+.gcal-allday-chip {
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: #10B981;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gcal-allday-chip--event {
+  background: #8B5CF6;
+}
+
+.gcal-task-block--styled {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 4px solid rgba(0, 0, 0, 0.28);
+  color: #FFFFFF;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.gcal-task-block--styled.is-short-block {
+  padding: 0 8px;
+  justify-content: center;
+}
+
+.gcal-task-block--styled.gcal-task-block--completed {
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3);
+}
+
+.gcal-block-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+
+.gcal-task-block--styled.is-short-block .gcal-block-header {
+  height: 100%;
+}
+
+.gcal-card-check--sized {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.gcal-block-title {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #FFFFFF;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  opacity: 1;
+}
+
+.gcal-task-block--styled.is-short-block .gcal-block-title {
+  font-size: 0.78rem;
+}
+
+.gcal-block-title--completed {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.gcal-block-time {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 2px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gcal-block-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+.gcal-block-cat-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.24);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.gcal-block-priority-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}

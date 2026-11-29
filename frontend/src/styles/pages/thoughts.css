@@ -854,3 +854,15 @@ body.light-theme .thought-mark-yellow {
   padding-top: 14px;
   border-top: 1px solid var(--border-color);
 }
+
+/* Added for ThoughtsPage inline-style extraction */
+.thought-card--colored {
+  border-left-width: 4px;
+}
+
+.thought-category-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}

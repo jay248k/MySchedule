@@ -15,6 +15,7 @@ import { useApp } from '../../context/AppContext';
 import { formatDate, formatTime } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
 import { DailyScheduleTimeline } from '../tasks/DailyScheduleTimeline';
+import '../../styles/components/day-detail-modal.css';
 
 export function DayDetailModal({ date, onClose }) {
   const {
@@ -50,90 +51,28 @@ export function DayDetailModal({ date, onClose }) {
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop ddm-backdrop"
       onClick={onClose}
-      style={{
-        zIndex: 1050,
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
     >
       <div
-        className="modal-card"
+        className="modal-card ddm-card"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: '640px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: '0 20px 40px -8px rgba(0, 0, 0, 0.25)',
-          overflow: 'hidden',
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border-color)',
-        }}
       >
         {/* Modal Header */}
-        <div
-          style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid var(--border-color)',
-            background: 'var(--card-bg)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '14px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0, flex: 1 }}>
-            <div
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '12px',
-                background: '#EFF6FF',
-                border: '1.5px solid #BFDBFE',
-                color: '#1D4ED8',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
+        <div className="ddm-header">
+          <div className="ddm-header-left">
+            <div className="ddm-header-icon">
               <CalendarIcon size={22} strokeWidth={2.3} />
             </div>
-            <div style={{ minWidth: 0 }}>
-              <h2
-                style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                  margin: 0,
-                  lineHeight: 1.25,
-                }}
-              >
+            <div className="ddm-header-text">
+              <h2 className="ddm-title">
                 {formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })} Schedule
               </h2>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
-                <span
-                  style={{
-                    background: 'var(--card-hover)',
-                    color: 'var(--text-secondary)',
-                    border: '1px solid var(--border-color)',
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                  }}
-                >
+              <div className="ddm-meta-row">
+                <span className="ddm-entries-badge">
                   {totalEntries} {totalEntries === 1 ? 'entry' : 'entries'} planned
                 </span>
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                <span className="ddm-weekday-label">
                   • {formatDate(date, { weekday: 'long' })}
                 </span>
               </div>
@@ -143,23 +82,9 @@ export function DayDetailModal({ date, onClose }) {
           {/* Close button (X) */}
           <button
             type="button"
-            className="btn-icon"
+            className="btn-icon ddm-close-btn"
             onClick={onClose}
             aria-label="Close modal"
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              background: 'var(--card-hover)',
-              border: '1px solid var(--border-color)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              color: 'var(--text-primary)',
-              transition: 'all 0.15s ease',
-              flexShrink: 0,
-            }}
             title="Close"
           >
             <X size={20} strokeWidth={2.5} />
@@ -167,45 +92,13 @@ export function DayDetailModal({ date, onClose }) {
         </div>
 
         {/* Action Toolbar strip */}
-        <div
-          style={{
-            padding: '10px 24px',
-            background: '#F8FAFC',
-            borderBottom: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px',
-          }}
-        >
+        <div className="ddm-toolbar">
           {/* Segmented Switcher */}
-          <div
-            style={{
-              display: 'inline-flex',
-              background: '#E2E8F0',
-              borderRadius: '6px',
-              padding: '2px',
-              gap: '2px',
-            }}
-          >
+          <div className="ddm-tabs">
             <button
               type="button"
               onClick={() => setActiveTab('timeline')}
-              style={{
-                padding: '5px 14px',
-                fontSize: '0.78rem',
-                fontWeight: activeTab === 'timeline' ? 700 : 600,
-                borderRadius: '4px',
-                border: 'none',
-                cursor: 'pointer',
-                background: activeTab === 'timeline' ? '#1769FF' : 'transparent',
-                color: activeTab === 'timeline' ? '#FFFFFF' : '#475569',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                transition: 'all 0.15s ease',
-              }}
+              className={`ddm-tab-btn ${activeTab === 'timeline' ? 'is-active' : ''}`}
             >
               <Clock size={13} />
               Timeline
@@ -213,20 +106,7 @@ export function DayDetailModal({ date, onClose }) {
             <button
               type="button"
               onClick={() => setActiveTab('list')}
-              style={{
-                padding: '5px 14px',
-                fontSize: '0.78rem',
-                fontWeight: activeTab === 'list' ? 700 : 600,
-                borderRadius: '4px',
-                border: 'none',
-                cursor: 'pointer',
-                background: activeTab === 'list' ? '#1769FF' : 'transparent',
-                color: activeTab === 'list' ? '#FFFFFF' : '#475569',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                transition: 'all 0.15s ease',
-              }}
+              className={`ddm-tab-btn ${activeTab === 'list' ? 'is-active' : ''}`}
             >
               <ListIcon size={13} />
               List
@@ -234,20 +114,7 @@ export function DayDetailModal({ date, onClose }) {
             <button
               type="button"
               onClick={() => setActiveTab('chain')}
-              style={{
-                padding: '5px 14px',
-                fontSize: '0.78rem',
-                fontWeight: activeTab === 'chain' ? 700 : 600,
-                borderRadius: '4px',
-                border: 'none',
-                cursor: 'pointer',
-                background: activeTab === 'chain' ? '#10B981' : 'transparent',
-                color: activeTab === 'chain' ? '#FFFFFF' : '#475569',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                transition: 'all 0.15s ease',
-              }}
+              className={`ddm-tab-btn ddm-tab-btn--chain ${activeTab === 'chain' ? 'is-active' : ''}`}
             >
               <span>🔗</span>
               Work Chain ({dateChain.chain?.length || 0})
@@ -255,17 +122,10 @@ export function DayDetailModal({ date, onClose }) {
           </div>
 
           {/* Quick Add Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="ddm-quick-actions">
             <button
               type="button"
-              className="btn btn-primary btn-sm"
-              style={{
-                padding: '6px 12px',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                borderRadius: '6px',
-                gap: '5px',
-              }}
+              className="btn btn-primary btn-sm ddm-add-task-btn"
               onClick={() => {
                 onClose();
                 openModal('task', { date });
@@ -275,17 +135,7 @@ export function DayDetailModal({ date, onClose }) {
             </button>
             <button
               type="button"
-              className="btn btn-sm"
-              style={{
-                padding: '6px 12px',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                borderRadius: '6px',
-                background: '#F5F3FF',
-                color: '#6D28D9',
-                border: '1px solid #DDD6FE',
-                gap: '5px',
-              }}
+              className="btn btn-sm ddm-add-event-btn"
               onClick={() => {
                 onClose();
                 openModal('event', { date });
@@ -297,14 +147,7 @@ export function DayDetailModal({ date, onClose }) {
         </div>
 
         {/* Modal Scrollable Body */}
-        <div
-          style={{
-            padding: '20px 24px',
-            overflowY: 'auto',
-            maxHeight: '520px',
-            flex: 1,
-          }}
-        >
+        <div className="ddm-body">
           {activeTab === 'timeline' ? (
             <DailyScheduleTimeline
               date={date}
@@ -323,8 +166,8 @@ export function DayDetailModal({ date, onClose }) {
             />
           ) : activeTab === 'chain' ? (
             (dateChain.chain && dateChain.chain.length > 0) ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+              <div className="ddm-stack">
+                <div className="ddm-chain-intro">
                   Continuous productivity chain with auto-computed break gaps & remarks:
                 </div>
                 {dateChain.chain.map((node, i) => {
@@ -336,43 +179,24 @@ export function DayDetailModal({ date, onClose }) {
                   return (
                     <div
                       key={node.id || i}
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '10px',
-                        background: isWork ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
-                        border: isWork ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(245, 158, 11, 0.35)',
-                        borderLeft: isWork ? '4px solid #10B981' : '4px solid #F59E0B',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                      }}
+                      className={`ddm-chain-node ${isWork ? 'ddm-chain-node--work' : 'ddm-chain-node--break'}`}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontSize: '1.2rem' }}>{isWork ? '💼' : '☕'}</span>
+                      <div className="ddm-chain-node-left">
+                        <span className="ddm-chain-emoji">{isWork ? '💼' : '☕'}</span>
                         <div>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          <div className="ddm-chain-node-title">
                             {isWork ? (node.taskTitle || 'Focus Work Session') : `Break / Interruption: ${node.reason}`}
                           </div>
-                          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                          <div className="ddm-chain-node-time">
                             {node.startTime} – {node.endTime}
                             {!isWork && node.remarks && node.remarks !== node.reason && (
-                              <span style={{ fontStyle: 'italic', color: '#F59E0B' }}> · "{node.remarks}"</span>
+                              <span className="ddm-chain-remarks"> · "{node.remarks}"</span>
                             )}
                           </div>
                         </div>
                       </div>
                       <span
-                        style={{
-                          fontSize: '0.8rem',
-                          fontWeight: 800,
-                          color: isWork ? '#10B981' : '#F59E0B',
-                          background: 'var(--card-bg)',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--border-color)',
-                          flexShrink: 0,
-                        }}
+                        className={`ddm-chain-dur ${isWork ? 'ddm-chain-dur--work' : 'ddm-chain-dur--break'}`}
                       >
                         {isWork ? durLabel : `⚡ Gap: ${node.durationLabel || durLabel}`}
                       </span>
@@ -381,30 +205,16 @@ export function DayDetailModal({ date, onClose }) {
                 })}
               </div>
             ) : (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '48px 16px',
-                  color: 'var(--text-muted)',
-                  fontSize: '0.92rem',
-                }}
-              >
+              <div className="ddm-empty-state">
                 No work session chain recorded for {formatDate(date, { month: 'short', day: 'numeric' })}.
               </div>
             )
           ) : allItems.length === 0 ? (
-            <div
-              style={{
-                textAlign: 'center',
-                padding: '48px 16px',
-                color: 'var(--text-muted)',
-                fontSize: '0.92rem',
-              }}
-            >
+            <div className="ddm-empty-state">
               No scheduled items for this date.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="ddm-stack">
               {allItems.map((item) => {
                 const isEvent = !!item.isEvent;
                 const cat = categories.find((c) => c.id === item.categoryId) || {
@@ -421,23 +231,15 @@ export function DayDetailModal({ date, onClose }) {
                 return (
                   <div
                     key={item.id}
+                    className="ddm-list-item"
                     style={{
-                      padding: '14px 16px',
-                      borderRadius: 'var(--radius-md)',
-                      background: 'var(--page-bg)',
-                      border: '1px solid var(--border-color)',
-                      borderLeft: `4px solid ${isEvent ? '#8B5CF6' : cat.color || '#1769FF'}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
+                      borderLeftColor: isEvent ? '#8B5CF6' : cat.color || '#1769FF',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', minWidth: 0, flex: 1 }}>
+                    <div className="ddm-list-item-left">
                       {!isEvent && (
                         <div
-                          className={`custom-checkbox ${isCompleted ? 'checked' : ''}`}
-                          style={{ width: '18px', height: '18px', marginTop: '2px', flexShrink: 0 }}
+                          className={`custom-checkbox ddm-list-checkbox ${isCompleted ? 'checked' : ''}`}
                           onClick={() => toggleTaskComplete(item.id)}
                           title={isCompleted ? 'Mark incomplete' : 'Mark complete'}
                         >
@@ -445,34 +247,23 @@ export function DayDetailModal({ date, onClose }) {
                         </div>
                       )}
 
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <div className="ddm-list-item-content">
+                        <div className="ddm-list-item-header">
                           <span
-                            className={`badge ${isEvent ? 'badge-primary' : 'badge-neutral'}`}
-                            style={{ fontSize: '0.72rem', padding: '1px 6px' }}
+                            className={`badge ddm-list-type-badge ${isEvent ? 'badge-primary' : 'badge-neutral'}`}
                           >
                             {isEvent ? 'Event' : 'Task'}
                           </span>
                           <strong
-                            style={{
-                              fontSize: '0.95rem',
-                              color: 'var(--text-primary)',
-                              textDecoration: isCompleted ? 'line-through' : 'none',
-                              opacity: isCompleted ? 0.7 : 1,
-                            }}
+                            className={`ddm-list-item-title ${isCompleted ? 'is-completed' : ''}`}
                           >
                             {item.title}
                           </strong>
                           {item.priority && (
                             <span
-                              style={{
-                                padding: '1px 6px',
-                                borderRadius: '4px',
-                                fontSize: '0.7rem',
-                                fontWeight: 700,
-                                background: item.priority === 'High' ? '#FEE2E2' : '#FEF3C7',
-                                color: item.priority === 'High' ? '#991B1B' : '#92400E',
-                              }}
+                              className={`ddm-priority-badge ${
+                                item.priority === 'High' ? 'ddm-priority-badge--high' : ''
+                              }`}
                             >
                               {item.priority}
                             </span>
@@ -480,36 +271,26 @@ export function DayDetailModal({ date, onClose }) {
                         </div>
 
                         {item.description && (
-                          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '4px 0 0 0' }}>
+                          <p className="ddm-list-item-desc">
                             {item.description}
                           </p>
                         )}
 
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            fontSize: '0.76rem',
-                            color: 'var(--text-muted)',
-                            marginTop: '6px',
-                            flexWrap: 'wrap',
-                          }}
-                        >
+                        <div className="ddm-list-item-meta">
                           <span>
-                            <Clock size={12} style={{ display: 'inline', marginRight: '4px' }} />
+                            <Clock size={12} className="ddm-meta-icon" />
                             {item.startTime
                               ? `${formatTime(item.startTime, is12Hour)} - ${formatTime(item.endTime, is12Hour)}`
                               : 'All day'}
                           </span>
                           {item.location && (
                             <span>
-                              <MapPin size={12} style={{ display: 'inline', marginRight: '4px' }} />
+                              <MapPin size={12} className="ddm-meta-icon" />
                               {item.location}
                             </span>
                           )}
                           {linkedGoal && (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <span className="ddm-goal-link">
                               <Target size={11} color="var(--primary-color)" />
                               {linkedGoal.title}
                             </span>
@@ -519,11 +300,10 @@ export function DayDetailModal({ date, onClose }) {
                     </div>
 
                     {/* Actions: Edit & Delete */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                    <div className="ddm-list-item-actions">
                       <button
                         type="button"
-                        className="btn-icon"
-                        style={{ width: '32px', height: '32px' }}
+                        className="btn-icon ddm-action-btn"
                         onClick={() => {
                           onClose();
                           if (isEvent) openModal('event', item);
@@ -535,8 +315,7 @@ export function DayDetailModal({ date, onClose }) {
                       </button>
                       <button
                         type="button"
-                        className="btn-icon"
-                        style={{ width: '32px', height: '32px', color: 'var(--danger)' }}
+                        className="btn-icon ddm-action-btn ddm-action-btn--danger"
                         onClick={() => {
                           if (isEvent) deleteEvent(item.id);
                           else deleteTask(item.id);
@@ -554,21 +333,11 @@ export function DayDetailModal({ date, onClose }) {
         </div>
 
         {/* Modal Footer */}
-        <div
-          style={{
-            padding: '12px 24px',
-            borderTop: '1px solid var(--border-color)',
-            background: 'var(--page-bg)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '10px',
-          }}
-        >
+        <div className="ddm-footer">
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-secondary ddm-footer-close-btn"
             onClick={onClose}
-            style={{ padding: '8px 20px', fontWeight: 700 }}
           >
             Close
           </button>

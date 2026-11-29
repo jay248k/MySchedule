@@ -34,6 +34,7 @@ import { TaskItem } from '../components/tasks/TaskItem';
 import { EmptyState } from '../components/common/EmptyState';
 import { DayGoogleCalendar } from '../components/tasks/DayGoogleCalendar';
 import { CustomSelect } from '../components/common/CustomSelect';
+import '../styles/pages/todays-tasks.css';
 
 export function TodaysTasks() {
   const { tasks, categories, events, openModal, selectedDate, setSelectedDate } = useApp();
@@ -83,52 +84,32 @@ export function TodaysTasks() {
   const isToday = selectedDate === getTodayDateString();
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="todays-tasks-page">
       {/* 1. Header with Day Controls, Google Calendar View Toggle & Add Button */}
-      <div
-        className="card"
-        style={{
-          padding: '12px 18px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-        }}
-      >
+      <div className="card todays-tasks-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <div className="todays-tasks-title-row">
+            <h1 className="todays-tasks-title">
               {isToday ? "Today's Schedule & Tasks" : "Day's Schedule & Tasks"}
             </h1>
             {isToday && (
-              <span className="badge badge-primary" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+              <span className="badge badge-primary todays-tasks-today-badge">
                 Today
               </span>
             )}
           </div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+          <span className="todays-tasks-date-label">
             {formatDate(selectedDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
           </span>
         </div>
 
         {/* Date Switcher & View Mode Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="todays-tasks-controls">
           {/* Day Navigation Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              background: 'var(--page-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '2px',
-            }}
-          >
+          <div className="todays-tasks-day-nav">
             <button
               type="button"
-              className="btn-icon"
-              style={{ width: '26px', height: '26px' }}
+              className="btn-icon todays-tasks-nav-icon-btn"
               onClick={() => changeDay(-1)}
               title="Previous Day"
             >
@@ -136,16 +117,14 @@ export function TodaysTasks() {
             </button>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm todays-tasks-today-btn"
               onClick={jumpToToday}
-              style={{ padding: '2px 8px', fontSize: '0.74rem', fontWeight: 700, height: '26px' }}
             >
               Today
             </button>
             <button
               type="button"
-              className="btn-icon"
-              style={{ width: '26px', height: '26px' }}
+              className="btn-icon todays-tasks-nav-icon-btn"
               onClick={() => changeDay(1)}
               title="Next Day"
             >
@@ -156,35 +135,16 @@ export function TodaysTasks() {
           {/* Date Picker */}
           <input
             type="date"
-            className="form-input"
-            style={{ width: 'auto', padding: '4px 8px', fontSize: '0.78rem', height: '30px' }}
+            className="form-input todays-tasks-date-input"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
           />
 
           {/* Google Calendar vs List View Toggle */}
-          <div
-            style={{
-              display: 'inline-flex',
-              background: 'var(--card-hover)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '2px',
-              gap: '2px',
-            }}
-          >
+          <div className="todays-tasks-view-toggle">
             <button
               type="button"
-              className={`btn btn-sm ${viewMode === 'calendar' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{
-                padding: '3px 9px',
-                fontSize: '0.74rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                height: '26px',
-                fontWeight: viewMode === 'calendar' ? 700 : 600,
-              }}
+              className={`btn btn-sm todays-tasks-view-btn ${viewMode === 'calendar' ? 'btn-primary todays-tasks-view-btn--active' : 'btn-ghost'}`}
               onClick={() => setViewMode('calendar')}
               title="Google Calendar Day Grid View"
             >
@@ -193,16 +153,7 @@ export function TodaysTasks() {
             </button>
             <button
               type="button"
-              className={`btn btn-sm ${viewMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{
-                padding: '3px 9px',
-                fontSize: '0.74rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                height: '26px',
-                fontWeight: viewMode === 'list' ? 700 : 600,
-              }}
+              className={`btn btn-sm todays-tasks-view-btn ${viewMode === 'list' ? 'btn-primary todays-tasks-view-btn--active' : 'btn-ghost'}`}
               onClick={() => setViewMode('list')}
               title="Grouped List View"
             >
@@ -211,57 +162,21 @@ export function TodaysTasks() {
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          <div className="todays-tasks-action-group">
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setIsRescheduleOpen(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                height: '30px',
-                padding: '0 10px',
-                fontSize: '0.78rem',
-                color: overdueCount > 0 ? '#F59E0B' : 'var(--text-primary)',
-                borderColor: overdueCount > 0 ? 'rgba(245, 158, 11, 0.4)' : 'var(--border-color)',
-                background: overdueCount > 0 ? 'rgba(245, 158, 11, 0.08)' : 'var(--card-bg)',
-              }}
-              title="Auto-balance overdue tasks from previous days into open time slots"
-            >
-              <Wand2 size={14} color={overdueCount > 0 ? '#F59E0B' : 'var(--primary-color)'} />
-              <span>Smart Reschedule</span>
-              {overdueCount > 0 && (
-                <span
-                  style={{
-                    padding: '1px 5px',
-                    borderRadius: '999px',
-                    background: '#F59E0B',
-                    color: '#FFFFFF',
-                    fontSize: '0.65rem',
-                    fontWeight: 800,
-                  }}
-                >
-                  {overdueCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-sm todays-tasks-bulk-btn"
               onClick={() => openModal('bulk-import', { type: 'tasks' })}
               id="btn-bulk-import-tasks"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '30px', padding: '0 10px', fontSize: '0.78rem' }}
             >
               <UploadCloud size={14} />
               <span>Bulk Import</span>
             </button>
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm todays-tasks-add-btn"
               onClick={() => openModal('task', { date: selectedDate })}
               id="btn-add-today-task"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '30px', padding: '0 12px', fontSize: '0.78rem' }}
             >
               <Plus size={14} />
               <span>Add Task</span>
@@ -271,121 +186,52 @@ export function TodaysTasks() {
       </div>
 
       {/* 2. Summary Metric Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '10px',
-        }}
-      >
-        <div className="card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              background: 'rgba(37, 99, 235, 0.12)',
-              color: '#3B82F6',
-              border: '1px solid rgba(59, 130, 246, 0.28)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+      <div className="todays-tasks-stats-grid">
+        <div className="card todays-tasks-stat-card">
+          <div className="todays-tasks-stat-icon todays-tasks-stat-icon--total">
             <CalendarCheck2 size={18} strokeWidth={2.2} />
           </div>
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Tasks</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, lineHeight: 1.2 }}>{dayStats.total}</div>
+            <div className="todays-tasks-stat-label">Total Tasks</div>
+            <div className="todays-tasks-stat-value">{dayStats.total}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              background: 'rgba(16, 185, 129, 0.12)',
-              color: '#10B981',
-              border: '1px solid rgba(16, 185, 129, 0.28)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card todays-tasks-stat-card">
+          <div className="todays-tasks-stat-icon todays-tasks-stat-icon--completed">
             <CircleCheckBig size={18} strokeWidth={2.3} />
           </div>
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Completed</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--success)', lineHeight: 1.2 }}>{dayStats.completed}</div>
+            <div className="todays-tasks-stat-label">Completed</div>
+            <div className="todays-tasks-stat-value todays-tasks-stat-value--completed">{dayStats.completed}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              background: 'rgba(245, 158, 11, 0.12)',
-              color: '#F59E0B',
-              border: '1px solid rgba(245, 158, 11, 0.28)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card todays-tasks-stat-card">
+          <div className="todays-tasks-stat-icon todays-tasks-stat-icon--pending">
             <Timer size={18} strokeWidth={2.2} />
           </div>
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Pending</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--warning)', lineHeight: 1.2 }}>{dayStats.pending}</div>
+            <div className="todays-tasks-stat-label">Pending</div>
+            <div className="todays-tasks-stat-value todays-tasks-stat-value--pending">{dayStats.pending}</div>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              background: 'rgba(239, 68, 68, 0.12)',
-              color: '#EF4444',
-              border: '1px solid rgba(239, 68, 68, 0.28)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card todays-tasks-stat-card">
+          <div className="todays-tasks-stat-icon todays-tasks-stat-icon--overdue">
             <CircleAlert size={18} strokeWidth={2.2} />
           </div>
           <div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Overdue</div>
-            <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--danger)', lineHeight: 1.2 }}>{dayStats.overdue}</div>
+            <div className="todays-tasks-stat-label">Overdue</div>
+            <div className="todays-tasks-stat-value todays-tasks-stat-value--overdue">{dayStats.overdue}</div>
           </div>
         </div>
       </div>
 
       {/* 3. Filters & Search Bar */}
-      <div
-        className="card"
-        style={{
-          padding: '10px 16px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          overflow: 'visible',
-          position: 'relative',
-          zIndex: 20,
-        }}
-      >
+      <div className="card todays-tasks-filters-card">
         {/* Status Filter Tabs with Counts */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="todays-tasks-status-tabs">
           {[
             { id: 'all', label: 'All Tasks', count: dayStats.total },
             { id: 'pending', label: 'Pending', count: dayStats.pending },
@@ -401,15 +247,7 @@ export function TodaysTasks() {
                 onClick={() => setStatusFilter(tab.id)}
               >
                 <span>{tab.label}</span>
-                <span
-                  style={{
-                    padding: '2px 6px',
-                    borderRadius: '9999px',
-                    background: active ? 'rgba(255,255,255,0.25)' : 'var(--border-subtle)',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                  }}
-                >
+                <span className={`todays-tasks-tab-count ${active ? 'todays-tasks-tab-count--active' : ''}`}>
                   {tab.count}
                 </span>
               </button>
@@ -418,30 +256,13 @@ export function TodaysTasks() {
         </div>
 
         {/* Filter controls row: Search, Category, Priority, Sort */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: '12px',
-          }}
-        >
+        <div className="todays-tasks-filter-row">
           {/* Search Input */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Search
-              size={15}
-              style={{
-                position: 'absolute',
-                left: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-                pointerEvents: 'none',
-              }}
-            />
+          <div className="todays-tasks-search-wrap">
+            <Search size={15} className="todays-tasks-search-icon" />
             <input
               type="text"
-              className="form-input"
-              style={{ paddingLeft: '38px', borderRadius: '999px', fontSize: '0.85rem' }}
+              className="form-input todays-tasks-search-input"
               placeholder="Search tasks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -510,15 +331,15 @@ export function TodaysTasks() {
           onAction={() => openModal('task', { date: selectedDate })}
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div className="todays-tasks-periods">
           {/* Morning Section */}
           {groupedTasks.morning.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--warning)', fontWeight: 700, fontSize: '1rem' }}>
+            <div className="todays-tasks-period-group">
+              <div className="todays-tasks-period-header todays-tasks-period-header--morning">
                 <Sun size={18} />
                 <span>Morning ({groupedTasks.morning.length})</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="todays-tasks-period-list">
                 {groupedTasks.morning.map((task) => (
                   <TaskItem key={task.id} task={task} />
                 ))}
@@ -528,12 +349,12 @@ export function TodaysTasks() {
 
           {/* Afternoon Section */}
           {groupedTasks.afternoon.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary-color)', fontWeight: 700, fontSize: '1rem' }}>
+            <div className="todays-tasks-period-group">
+              <div className="todays-tasks-period-header todays-tasks-period-header--afternoon">
                 <Sunset size={18} />
                 <span>Afternoon ({groupedTasks.afternoon.length})</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="todays-tasks-period-list">
                 {groupedTasks.afternoon.map((task) => (
                   <TaskItem key={task.id} task={task} />
                 ))}
@@ -543,12 +364,12 @@ export function TodaysTasks() {
 
           {/* Evening Section */}
           {groupedTasks.evening.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#8B5CF6', fontWeight: 700, fontSize: '1rem' }}>
+            <div className="todays-tasks-period-group">
+              <div className="todays-tasks-period-header todays-tasks-period-header--evening">
                 <Moon size={18} />
                 <span>Evening ({groupedTasks.evening.length})</span>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="todays-tasks-period-list">
                 {groupedTasks.evening.map((task) => (
                   <TaskItem key={task.id} task={task} />
                 ))}

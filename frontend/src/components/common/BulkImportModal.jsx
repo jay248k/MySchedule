@@ -28,6 +28,7 @@ import {
   validateAndPrepareImport,
   TEMPLATES,
 } from '../../utils/csvImporter';
+import '../../styles/components/bulk-import-modal.css';
 
 const COLUMN_GUIDE = {
   tasks: [
@@ -321,83 +322,39 @@ export function BulkImportModal() {
   };
 
   return (
-    <div className="modal-backdrop" onClick={closeModal} style={{ zIndex: 1100 }}>
+    <div className="modal-backdrop bulk-import-backdrop" onClick={closeModal}>
       <div
-        className="modal-card"
-        style={{
-          maxWidth: '840px',
-          width: '95%',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: 0,
-          overflow: 'hidden',
-          borderRadius: '16px',
-          position: 'relative',
-        }}
+        className="modal-card bulk-import-modal"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Progress Line across the entire modal width */}
         {importProgress.active && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: '4px',
-              background: 'rgba(23, 105, 255, 0.2)',
-              zIndex: 99,
-              overflow: 'hidden',
-            }}
-          >
+          <div className="bulk-import-top-progress">
             <div
-              style={{
-                height: '100%',
-                width: `${importProgress.percent}%`,
-                background: 'linear-gradient(90deg, #1769FF 0%, #06B6D4 50%, #10B981 100%)',
-                transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: '0 0 10px rgba(6, 182, 212, 0.8)',
-              }}
+              className="bulk-import-top-progress-fill"
+              style={{ width: `${importProgress.percent}%` }}
             />
           </div>
         )}
         {/* Modal Header */}
-        <div
-          style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--card-bg)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="bulk-import-header">
+          <div className="bulk-import-header-left">
             <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '10px',
-                background: importResult
+              className={`bulk-import-header-icon ${
+                importResult
                   ? importResult.failedCount > 0
-                    ? 'linear-gradient(135deg, #10B981 0%, #F59E0B 100%)'
-                    : 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #1769FF 0%, #6366F1 100%)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(23, 105, 255, 0.25)',
-              }}
+                    ? 'bulk-import-header-icon--partial'
+                    : 'bulk-import-header-icon--success'
+                  : ''
+              }`}
             >
               {importResult ? <CheckCircle2 size={24} /> : <UploadCloud size={22} />}
             </div>
             <div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+              <h3 className="bulk-import-title">
                 {importResult ? 'Import Results & Audit Report' : 'Bulk Data Import'}
               </h3>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '2px 0 0 0' }}>
+              <p className="bulk-import-subtitle">
                 {importResult
                   ? `Detailed breakdown of successfully inserted records and failure reasons for ${importResult.type}.`
                   : 'Quickly upload or paste multiple Categories, Goals, or Tasks in CSV or JSON format.'}
@@ -406,126 +363,75 @@ export function BulkImportModal() {
           </div>
           <button
             type="button"
-            className="btn-icon"
+            className="btn-icon bulk-import-close-btn"
             onClick={closeModal}
             aria-label="Close modal"
-            style={{ width: '34px', height: '34px' }}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Modal Scrollable Body */}
-        <div style={{ padding: '20px 24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div className="bulk-import-body">
           {/* ===================== POST-IMPORT RESULTS VIEW ===================== */}
           {importResult ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="bulk-import-results">
               {/* Summary Metric KPI Cards */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                  gap: '14px',
-                }}
-              >
+              <div className="bulk-import-kpi-grid">
                 {/* Total Processed */}
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '12px',
-                    background: 'var(--page-bg)',
-                    border: '1px solid var(--border-color)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '8px',
-                      background: 'rgba(99, 102, 241, 0.12)',
-                      color: '#6366F1',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
+                <div className="bulk-import-kpi-card">
+                  <div className="bulk-import-kpi-icon bulk-import-kpi-icon--total">
                     <Layers size={20} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Processed</div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>{importResult.total}</div>
+                    <div className="bulk-import-kpi-label">Total Processed</div>
+                    <div className="bulk-import-kpi-value">{importResult.total}</div>
                   </div>
                 </div>
 
                 {/* Successful Records */}
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '12px',
-                    background: 'rgba(16, 185, 129, 0.08)',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '8px',
-                      background: 'rgba(16, 185, 129, 0.15)',
-                      color: '#10B981',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
+                <div className="bulk-import-kpi-card bulk-import-kpi-card--success">
+                  <div className="bulk-import-kpi-icon bulk-import-kpi-icon--success">
                     <CheckCircle2 size={20} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 700 }}>Inserted Successfully</div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10B981' }}>{importResult.successCount}</div>
+                    <div className="bulk-import-kpi-label bulk-import-kpi-label--success">Inserted Successfully</div>
+                    <div className="bulk-import-kpi-value bulk-import-kpi-value--success">{importResult.successCount}</div>
                   </div>
                 </div>
 
                 {/* Failed / Skipped Records */}
                 <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '12px',
-                    background: importResult.failedCount > 0 ? 'rgba(239, 68, 68, 0.08)' : 'var(--page-bg)',
-                    border: `1px solid ${importResult.failedCount > 0 ? 'rgba(239, 68, 68, 0.25)' : 'var(--border-color)'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                  }}
+                  className={`bulk-import-kpi-card ${
+                    importResult.failedCount > 0 ? 'bulk-import-kpi-card--danger' : ''
+                  }`}
                 >
                   <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '8px',
-                      background: importResult.failedCount > 0 ? 'rgba(239, 68, 68, 0.15)' : 'var(--page-bg)',
-                      color: importResult.failedCount > 0 ? '#EF4444' : 'var(--text-secondary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
+                    className={`bulk-import-kpi-icon ${
+                      importResult.failedCount > 0
+                        ? 'bulk-import-kpi-icon--danger'
+                        : 'bulk-import-kpi-icon--muted'
+                    }`}
                   >
                     {importResult.failedCount > 0 ? <XCircle size={20} /> : <CheckCircle2 size={20} />}
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: importResult.failedCount > 0 ? '#DC2626' : 'var(--text-secondary)', fontWeight: 700 }}>
+                    <div
+                      className={`bulk-import-kpi-label ${
+                        importResult.failedCount > 0
+                          ? 'bulk-import-kpi-label--danger'
+                          : 'bulk-import-kpi-label--muted'
+                      }`}
+                    >
                       Failed / Skipped
                     </div>
-                    <div style={{ fontSize: '1.4rem', fontWeight: 800, color: importResult.failedCount > 0 ? '#EF4444' : 'var(--text-secondary)' }}>
+                    <div
+                      className={`bulk-import-kpi-value ${
+                        importResult.failedCount > 0
+                          ? 'bulk-import-kpi-value--danger'
+                          : 'bulk-import-kpi-value--muted'
+                      }`}
+                    >
                       {importResult.failedCount}
                     </div>
                   </div>
@@ -534,62 +440,34 @@ export function BulkImportModal() {
 
               {/* SECTION: FAILED RECORDS & WHY THEY FAILED */}
               {importResult.failedCount > 0 && (
-                <div
-                  style={{
-                    background: 'rgba(239, 68, 68, 0.04)',
-                    border: '1px solid rgba(239, 68, 68, 0.25)',
-                    borderRadius: '12px',
-                    padding: '16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="bulk-import-failed-box">
+                  <div className="bulk-import-failed-header">
                     <AlertTriangle size={18} color="#EF4444" />
-                    <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 700, color: '#B91C1C' }}>
+                    <h4 className="bulk-import-failed-title">
                       Why {importResult.failedCount} record(s) failed or were skipped:
                     </h4>
                   </div>
 
-                  <div
-                    style={{
-                      maxHeight: '200px',
-                      overflowY: 'auto',
-                      border: '1px solid rgba(239, 68, 68, 0.2)',
-                      borderRadius: '8px',
-                      background: 'var(--card-bg)',
-                    }}
-                  >
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <div className="bulk-import-failed-table-wrap">
+                    <table className="bulk-import-table bulk-import-table--compact">
                       <thead>
-                        <tr style={{ background: 'rgba(239, 68, 68, 0.08)', borderBottom: '1px solid rgba(239, 68, 68, 0.15)', color: '#991B1B' }}>
-                          <th style={{ padding: '8px 12px', width: '70px', fontWeight: 700 }}>Line / Row</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 700 }}>Item Content / Identifier</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 700 }}>Exact Failure Reason</th>
+                        <tr className="bulk-import-failed-thead-row">
+                          <th className="bulk-import-failed-th bulk-import-failed-th--row">Line / Row</th>
+                          <th className="bulk-import-failed-th">Item Content / Identifier</th>
+                          <th className="bulk-import-failed-th">Exact Failure Reason</th>
                         </tr>
                       </thead>
                       <tbody>
                         {importResult.failedItems.map((fail, idx) => (
-                          <tr key={`fail-${idx}`} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                            <td style={{ padding: '8px 12px', fontWeight: 700, color: '#EF4444' }}>
+                          <tr key={`fail-${idx}`} className="bulk-import-row">
+                            <td className="bulk-import-td bulk-import-td--row-num">
                               Row {fail.rowNum}
                             </td>
-                            <td style={{ padding: '8px 12px', color: 'var(--text-primary)', fontFamily: 'monospace' }}>
+                            <td className="bulk-import-td bulk-import-td--mono">
                               {fail.name || JSON.stringify(fail.raw) || 'Empty entry'}
                             </td>
-                            <td style={{ padding: '8px 12px' }}>
-                              <span
-                                style={{
-                                  background: 'rgba(239, 68, 68, 0.12)',
-                                  color: '#DC2626',
-                                  padding: '3px 8px',
-                                  borderRadius: '6px',
-                                  fontWeight: 600,
-                                  fontSize: '0.74rem',
-                                  display: 'inline-block',
-                                }}
-                              >
+                            <td className="bulk-import-td">
+                              <span className="bulk-import-reason-pill">
                                 {fail.reason}
                               </span>
                             </td>
@@ -603,90 +481,82 @@ export function BulkImportModal() {
 
               {/* SECTION: SUCCESSFULLY INSERTED RECORDS */}
               {importResult.successCount > 0 && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="bulk-import-inserted-section">
+                  <div className="bulk-import-inserted-header">
+                    <div className="bulk-import-inserted-title-group">
                       <CheckCircle2 size={16} color="#10B981" />
-                      <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      <h4 className="bulk-import-inserted-title">
                         Successfully Inserted {importResult.type.charAt(0).toUpperCase() + importResult.type.slice(1)} ({importResult.successCount}):
                       </h4>
                     </div>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                    <span className="bulk-import-inserted-hint">
                       Available immediately in your app
                     </span>
                   </div>
 
-                  <div
-                    style={{
-                      maxHeight: '200px',
-                      overflowY: 'auto',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '8px',
-                      background: 'var(--card-bg)',
-                    }}
-                  >
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <div className="bulk-import-inserted-table-wrap">
+                    <table className="bulk-import-table bulk-import-table--compact">
                       <thead>
-                        <tr style={{ background: 'var(--page-bg)', borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
-                          <th style={{ padding: '8px 12px', width: '40px', fontWeight: 600 }}>#</th>
-                          <th style={{ padding: '8px 12px', fontWeight: 600 }}>Name / Title</th>
+                        <tr className="bulk-import-inserted-thead-row">
+                          <th className="bulk-import-inserted-th bulk-import-inserted-th--num">#</th>
+                          <th className="bulk-import-inserted-th">Name / Title</th>
                           {importResult.type === 'categories' && (
                             <>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Color</th>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Description</th>
+                              <th className="bulk-import-inserted-th">Color</th>
+                              <th className="bulk-import-inserted-th">Description</th>
                             </>
                           )}
                           {importResult.type === 'goals' && (
                             <>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Target Date</th>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Progress</th>
+                              <th className="bulk-import-inserted-th">Target Date</th>
+                              <th className="bulk-import-inserted-th">Progress</th>
                             </>
                           )}
                           {importResult.type === 'tasks' && (
                             <>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Date</th>
-                              <th style={{ padding: '8px 12px', fontWeight: 600 }}>Priority</th>
+                              <th className="bulk-import-inserted-th">Date</th>
+                              <th className="bulk-import-inserted-th">Priority</th>
                             </>
                           )}
-                          <th style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600 }}>Status</th>
+                          <th className="bulk-import-inserted-th bulk-import-th--right">Status</th>
                         </tr>
                       </thead>
                       <tbody>
                         {importResult.insertedItems.map((item, idx) => (
-                          <tr key={`ins-${idx}`} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                            <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{idx + 1}</td>
-                            <td style={{ padding: '8px 12px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                          <tr key={`ins-${idx}`} className="bulk-import-row">
+                            <td className="bulk-import-td bulk-import-td--muted">{idx + 1}</td>
+                            <td className="bulk-import-td bulk-import-td--strong">
                               {item.title || item.name}
                             </td>
                             {importResult.type === 'categories' && (
                               <>
-                                <td style={{ padding: '8px 12px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: item.color }} />
+                                <td className="bulk-import-td">
+                                  <div className="bulk-import-color-cell">
+                                    <div className="bulk-import-color-swatch" style={{ background: item.color }} />
                                     <span>{item.color}</span>
                                   </div>
                                 </td>
-                                <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{item.description || '—'}</td>
+                                <td className="bulk-import-td bulk-import-td--muted">{item.description || '—'}</td>
                               </>
                             )}
                             {importResult.type === 'goals' && (
                               <>
-                                <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{item.targetDate}</td>
-                                <td style={{ padding: '8px 12px', color: 'var(--text-primary)' }}>{item.progress}%</td>
+                                <td className="bulk-import-td bulk-import-td--muted">{item.targetDate}</td>
+                                <td className="bulk-import-td bulk-import-td--primary">{item.progress}%</td>
                               </>
                             )}
                             {importResult.type === 'tasks' && (
                               <>
-                                <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{item.date}</td>
-                                <td style={{ padding: '8px 12px' }}>
-                                  <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
+                                <td className="bulk-import-td bulk-import-td--muted">{item.date}</td>
+                                <td className="bulk-import-td">
+                                  <span className="badge badge-primary bulk-import-badge-xs">
                                     {item.priority}
                                   </span>
                                 </td>
                               </>
                             )}
-                            <td style={{ padding: '8px 12px', textAlign: 'right' }}>
-                              <span className="badge badge-success" style={{ fontSize: '0.72rem' }}>
+                            <td className="bulk-import-td bulk-import-td--right">
+                              <span className="badge badge-success bulk-import-badge-sm">
                                 Inserted
                               </span>
                             </td>
@@ -702,12 +572,11 @@ export function BulkImportModal() {
             /* ===================== STANDARD IMPORT INPUT FORM ===================== */
             <>
               {/* 1. Target Entity Type Selection */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                <div style={{ display: 'flex', background: 'var(--page-bg)', padding: '4px', borderRadius: '10px', border: '1px solid var(--border-color)', gap: '4px' }}>
+              <div className="bulk-import-toolbar">
+                <div className="bulk-import-type-tabs">
                   <button
                     type="button"
-                    className={`btn btn-sm ${importType === 'tasks' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ fontSize: '0.82rem', padding: '6px 14px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    className={`btn btn-sm bulk-import-type-btn ${importType === 'tasks' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setImportType('tasks')}
                   >
                     <ListTodo size={15} />
@@ -715,8 +584,7 @@ export function BulkImportModal() {
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${importType === 'goals' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ fontSize: '0.82rem', padding: '6px 14px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    className={`btn btn-sm bulk-import-type-btn ${importType === 'goals' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setImportType('goals')}
                   >
                     <Target size={15} />
@@ -724,8 +592,7 @@ export function BulkImportModal() {
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${importType === 'categories' ? 'btn-primary' : 'btn-ghost'}`}
-                    style={{ fontSize: '0.82rem', padding: '6px 14px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    className={`btn btn-sm bulk-import-type-btn ${importType === 'categories' ? 'btn-primary' : 'btn-ghost'}`}
                     onClick={() => setImportType('categories')}
                   >
                     <Layers size={15} />
@@ -734,11 +601,10 @@ export function BulkImportModal() {
                 </div>
 
                 {/* Template Download Shortcuts */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="bulk-import-templates">
                   <button
                     type="button"
-                    className="btn btn-sm btn-secondary"
-                    style={{ fontSize: '0.78rem', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    className="btn btn-sm btn-secondary bulk-import-template-btn"
                     onClick={() => downloadTemplate(importType, 'csv')}
                     title="Download CSV format template"
                   >
@@ -747,8 +613,7 @@ export function BulkImportModal() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sm btn-secondary"
-                    style={{ fontSize: '0.78rem', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    className="btn btn-sm btn-secondary bulk-import-template-btn"
                     onClick={() => downloadTemplate(importType, 'json')}
                     title="Download JSON format template"
                   >
@@ -760,49 +625,27 @@ export function BulkImportModal() {
 
               {/* Column Names Reference Banner */}
               {inputMode !== 'history' && (
-                <div
-                  style={{
-                    background: 'rgba(23, 105, 255, 0.04)',
-                    border: '1px solid rgba(23, 105, 255, 0.15)',
-                    borderRadius: '10px',
-                    padding: '12px 14px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--primary-color)' }}>
+                <div className="bulk-import-columns-banner">
+                  <div className="bulk-import-columns-header">
+                    <div className="bulk-import-columns-title">
                       <Info size={15} />
                       <span>Supported Column Headers for {importType.toUpperCase()}:</span>
                     </div>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                    <span className="bulk-import-columns-legend">
                       * = Required Column
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  <div className="bulk-import-columns-list">
                     {COLUMN_GUIDE[importType].map((col) => (
                       <div
                         key={col.name}
                         title={`${col.desc} (e.g. ${col.example})`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 8px',
-                          background: col.required ? 'var(--primary-color)' : 'var(--card-bg)',
-                          color: col.required ? '#ffffff' : 'var(--text-primary)',
-                          border: `1px solid ${col.required ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                          borderRadius: '6px',
-                          fontSize: '0.74rem',
-                          fontFamily: 'monospace',
-                          fontWeight: 600,
-                        }}
+                        className={`bulk-import-col-chip ${col.required ? 'bulk-import-col-chip--required' : ''}`}
                       >
                         <span>{col.name}</span>
                         {col.required && <span className="required-star">*</span>}
-                        <span style={{ fontSize: '0.68rem', opacity: col.required ? 0.9 : 0.65, fontWeight: 400, fontFamily: 'inherit' }}>
+                        <span className={`bulk-import-col-tag ${col.required ? 'bulk-import-col-tag--required' : ''}`}>
                           ({col.required ? 'required' : 'optional'})
                         </span>
                       </div>
@@ -812,68 +655,33 @@ export function BulkImportModal() {
               )}
 
               {/* 2. Input Mode Toggle: File Upload vs Direct Paste vs Upload History */}
-              <div style={{ display: 'flex', borderBottom: '1px solid var(--border-color)', gap: '16px' }}>
+              <div className="bulk-import-mode-tabs">
                 <button
                   type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: inputMode === 'file' ? '2px solid var(--primary-color)' : '2px solid transparent',
-                    padding: '8px 4px',
-                    fontSize: '0.88rem',
-                    fontWeight: inputMode === 'file' ? 700 : 500,
-                    color: inputMode === 'file' ? 'var(--primary-color)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                  }}
+                  className={`bulk-import-mode-tab ${inputMode === 'file' ? 'bulk-import-mode-tab--active' : ''}`}
                   onClick={() => setInputMode('file')}
                 >
                   Upload File (.csv, .json)
                 </button>
                 <button
                   type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: inputMode === 'paste' ? '2px solid var(--primary-color)' : '2px solid transparent',
-                    padding: '8px 4px',
-                    fontSize: '0.88rem',
-                    fontWeight: inputMode === 'paste' ? 700 : 500,
-                    color: inputMode === 'paste' ? 'var(--primary-color)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                  }}
+                  className={`bulk-import-mode-tab ${inputMode === 'paste' ? 'bulk-import-mode-tab--active' : ''}`}
                   onClick={() => setInputMode('paste')}
                 >
                   Paste Raw Data
                 </button>
                 <button
                   type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: inputMode === 'history' ? '2px solid var(--primary-color)' : '2px solid transparent',
-                    padding: '8px 4px',
-                    fontSize: '0.88rem',
-                    fontWeight: inputMode === 'history' ? 700 : 500,
-                    color: inputMode === 'history' ? 'var(--primary-color)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
+                  className={`bulk-import-mode-tab bulk-import-mode-tab--with-icon ${inputMode === 'history' ? 'bulk-import-mode-tab--active' : ''}`}
                   onClick={() => setInputMode('history')}
                 >
                   <History size={14} />
                   <span>Upload History</span>
                   {importHistory.length > 0 && (
                     <span
-                      style={{
-                        fontSize: '0.72rem',
-                        padding: '1px 6px',
-                        borderRadius: '999px',
-                        background: inputMode === 'history' ? 'var(--primary-color)' : 'var(--card-bg)',
-                        color: inputMode === 'history' ? '#FFFFFF' : 'var(--text-muted)',
-                        border: '1px solid var(--border-color)',
-                      }}
+                      className={`bulk-import-history-count ${
+                        inputMode === 'history' ? 'bulk-import-history-count--active' : ''
+                      }`}
                     >
                       {importHistory.length}
                     </span>
@@ -883,82 +691,43 @@ export function BulkImportModal() {
 
               {/* 3. Input Areas or Upload History */}
               {inputMode === 'history' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '6px 0' }}>
+                <div className="bulk-import-history">
                   {importHistory.length === 0 ? (
-                    <div
-                      style={{
-                        padding: '48px 24px',
-                        textAlign: 'center',
-                        borderRadius: '12px',
-                        border: '1.5px dashed var(--border-color)',
-                        background: 'var(--page-bg)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      <History size={36} style={{ margin: '0 auto 12px', opacity: 0.6 }} />
-                      <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '4px' }}>
+                    <div className="bulk-import-history-empty">
+                      <History size={36} className="bulk-import-history-empty-icon" />
+                      <div className="bulk-import-history-empty-title">
                         No Uploaded Files in History
                       </div>
-                      <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', maxWidth: '400px', margin: '0 auto' }}>
+                      <p className="bulk-import-history-empty-desc">
                         Whenever you import CSV or JSON files for Tasks, Goals, or Categories, they will appear here with a single-click button to delete all imported data.
                       </p>
                     </div>
                   ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                    <div className="bulk-import-history-list">
+                      <div className="bulk-import-history-hint">
                         Manage previously imported files. Click <strong>Delete File Data</strong> to immediately remove all records uploaded from that file:
                       </div>
                       {importHistory.map((batch) => (
                         <div
                           key={batch.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '14px 18px',
-                            borderRadius: '12px',
-                            border: '1px solid var(--border-color)',
-                            background: 'var(--card-bg)',
-                            gap: '14px',
-                            flexWrap: 'wrap',
-                          }}
+                          className="bulk-import-history-item"
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div
-                              style={{
-                                width: '38px',
-                                height: '38px',
-                                borderRadius: '10px',
-                                background: 'rgba(23, 105, 255, 0.12)',
-                                color: 'var(--primary-color)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                              }}
-                            >
+                          <div className="bulk-import-history-item-left">
+                            <div className="bulk-import-history-icon">
                               <FileText size={20} />
                             </div>
                             <div>
-                              <div style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                              <div className="bulk-import-history-filename">
                                 {batch.fileName}
                               </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                                <span
-                                  style={{
-                                    background: 'rgba(255, 255, 255, 0.06)',
-                                    padding: '2px 8px',
-                                    borderRadius: '4px',
-                                    fontWeight: 700,
-                                    textTransform: 'uppercase',
-                                    color: 'var(--primary-color)',
-                                  }}
-                                >
+                              <div className="bulk-import-history-meta">
+                                <span className="bulk-import-history-type">
                                   {batch.fileType}
                                 </span>
                                 <span>•</span>
                                 <span>{batch.count} records imported</span>
                                 <span>•</span>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span className="bulk-import-history-date">
                                   <Clock size={12} />
                                   {new Date(batch.importedAt).toLocaleString(undefined, {
                                     month: 'short',
@@ -973,20 +742,7 @@ export function BulkImportModal() {
 
                           <button
                             type="button"
-                            className="btn btn-danger btn-sm"
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              fontSize: '0.8rem',
-                              padding: '7px 14px',
-                              fontWeight: 700,
-                              background: '#EF4444',
-                              borderColor: '#DC2626',
-                              color: '#FFFFFF',
-                              borderRadius: '8px',
-                              cursor: 'pointer',
-                            }}
+                            className="btn btn-danger btn-sm bulk-import-delete-btn"
                             onClick={() => {
                               if (
                                 window.confirm(
@@ -1011,7 +767,7 @@ export function BulkImportModal() {
                     type="file"
                     ref={fileInputRef}
                     accept=".csv, application/json, text/csv, text/plain"
-                    style={{ display: 'none' }}
+                    className="bulk-import-file-input"
                     onChange={handleFileChange}
                   />
                   <div
@@ -1019,47 +775,23 @@ export function BulkImportModal() {
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
-                    style={{
-                      border: `2px dashed ${isDragging ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                      background: isDragging ? 'rgba(23, 105, 255, 0.05)' : 'var(--page-bg)',
-                      borderRadius: '12px',
-                      padding: '30px 20px',
-                      textAlign: 'center',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '10px',
-                    }}
+                    className={`bulk-import-dropzone ${isDragging ? 'bulk-import-dropzone--dragging' : ''}`}
                   >
-                    <div
-                      style={{
-                        width: '48px',
-                        height: '48px',
-                        borderRadius: '50%',
-                        background: 'var(--primary-light)',
-                        color: 'var(--primary-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
+                    <div className="bulk-import-dropzone-icon">
                       <UploadCloud size={24} />
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
+                      <div className="bulk-import-dropzone-title">
                         {fileName ? fileName : 'Choose a CSV or JSON file, or drag & drop here'}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
+                      <div className="bulk-import-dropzone-sub">
                         {fileSize ? `File size: ${fileSize}` : 'Supports standard .csv and .json exports'}
                       </div>
                     </div>
                     {fileName && (
                       <button
                         type="button"
-                        className="btn btn-sm btn-ghost"
-                        style={{ fontSize: '0.75rem', marginTop: '4px' }}
+                        className="btn btn-sm btn-ghost bulk-import-remove-file-btn"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleReset();
@@ -1071,17 +803,9 @@ export function BulkImportModal() {
                   </div>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div className="bulk-import-paste-wrap">
                   <textarea
-                    className="form-input"
-                    style={{
-                      minHeight: '140px',
-                      fontFamily: 'monospace',
-                      fontSize: '0.82rem',
-                      padding: '12px',
-                      lineHeight: 1.4,
-                      resize: 'vertical',
-                    }}
+                    className="form-input bulk-import-textarea"
                     placeholder="Paste your CSV lines or JSON array here..."
                     value={rawText}
                     onChange={(e) => {
@@ -1089,15 +813,14 @@ export function BulkImportModal() {
                       handleParseContent(e.target.value);
                     }}
                   />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                  <div className="bulk-import-paste-footer">
+                    <span className="bulk-import-paste-tip">
                       Tip: Copy directly from Microsoft Excel or Google Sheets.
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="bulk-import-paste-actions">
                       <button
                         type="button"
-                        className="btn btn-sm btn-secondary"
-                        style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '5px' }}
+                        className="btn btn-sm btn-secondary bulk-import-sample-btn"
                         onClick={() => {
                           const sample = TEMPLATES[importType]?.csv || '';
                           setRawText(sample);
@@ -1110,8 +833,7 @@ export function BulkImportModal() {
                       {rawText && (
                         <button
                           type="button"
-                          className="btn btn-sm btn-ghost"
-                          style={{ fontSize: '0.75rem' }}
+                          className="btn btn-sm btn-ghost bulk-import-clear-btn"
                           onClick={handleReset}
                         >
                           Clear Text
@@ -1124,96 +846,36 @@ export function BulkImportModal() {
 
               {/* 4. Parse Error Alert */}
               {parseError && (
-                <div
-                  style={{
-                    padding: '12px 16px',
-                    borderRadius: '8px',
-                    background: 'rgba(239, 68, 68, 0.1)',
-                    border: '1px solid rgba(239, 68, 68, 0.25)',
-                    color: '#EF4444',
-                    fontSize: '0.85rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                  }}
-                >
-                  <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+                <div className="bulk-import-error-alert">
+                  <AlertTriangle size={18} className="bulk-import-error-icon" />
                   <div>{parseError}</div>
                 </div>
               )}
 
               {/* 5. Live Preview, In-Grid Editing & Validation Results */}
               {parsedData && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div className="bulk-import-preview">
                   {/* Validation Summary & Action Bar */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '12px 16px',
-                      background: 'var(--page-bg)',
-                      borderRadius: '10px',
-                      border: '1.5px solid var(--border-color)',
-                      flexWrap: 'wrap',
-                      gap: '12px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  <div className="bulk-import-validation-bar">
+                    <div className="bulk-import-validation-stats">
+                      <span className="bulk-import-records-count">
                         Records: {parsedData.total}
                       </span>
-                      <span
-                        style={{
-                          fontSize: '0.74rem',
-                          fontWeight: 700,
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          background: 'rgba(16, 185, 129, 0.15)',
-                          color: '#10B981',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
+                      <span className="bulk-import-stat-pill bulk-import-stat-pill--valid">
                         <CheckCircle2 size={12} /> {parsedData.validCount} Valid
                       </span>
                       {parsedData.invalidCount > 0 && (
-                        <span
-                          style={{
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            color: '#EF4444',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                          }}
-                        >
+                        <span className="bulk-import-stat-pill bulk-import-stat-pill--invalid">
                           <AlertTriangle size={12} /> {parsedData.invalidCount} Invalid
                         </span>
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="bulk-import-validation-actions">
                       <button
                         type="button"
                         onClick={() => handleParseContent(rawText, importType)}
-                        className="btn btn-sm"
-                        style={{
-                          background: 'var(--primary-color)',
-                          color: '#FFFFFF',
-                          fontWeight: 800,
-                          fontSize: '0.82rem',
-                          padding: '6px 14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
+                        className="btn btn-sm bulk-import-validate-btn"
                       >
                         <RefreshCw size={13} /> Validate All Rows
                       </button>
@@ -1221,39 +883,32 @@ export function BulkImportModal() {
                   </div>
 
                   {/* Interactive Table Preview with Soft Green / Red Row Highlighting */}
-                  <div
-                    style={{
-                      maxHeight: '340px',
-                      overflowY: 'auto',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '10px',
-                    }}
-                  >
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
+                  <div className="bulk-import-preview-table-wrap">
+                    <table className="bulk-import-table bulk-import-table--preview">
                       <thead>
-                        <tr style={{ background: 'var(--page-bg)', borderBottom: '2px solid var(--border-color)', color: 'var(--text-secondary)' }}>
-                          <th style={{ padding: '9px 12px', fontWeight: 800, width: '40px' }}>#</th>
-                          <th style={{ padding: '9px 12px', fontWeight: 800 }}>Title / Name</th>
+                        <tr className="bulk-import-preview-thead-row">
+                          <th className="bulk-import-preview-th bulk-import-preview-th--num">#</th>
+                          <th className="bulk-import-preview-th">Title / Name</th>
                           {importType === 'tasks' && (
                             <>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Date</th>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Time</th>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Priority</th>
+                              <th className="bulk-import-preview-th">Date</th>
+                              <th className="bulk-import-preview-th">Time</th>
+                              <th className="bulk-import-preview-th">Priority</th>
                             </>
                           )}
                           {importType === 'goals' && (
                             <>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Target Date</th>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Progress</th>
+                              <th className="bulk-import-preview-th">Target Date</th>
+                              <th className="bulk-import-preview-th">Progress</th>
                             </>
                           )}
                           {importType === 'categories' && (
                             <>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Color</th>
-                              <th style={{ padding: '9px 12px', fontWeight: 800 }}>Description</th>
+                              <th className="bulk-import-preview-th">Color</th>
+                              <th className="bulk-import-preview-th">Description</th>
                             </>
                           )}
-                          <th style={{ padding: '9px 12px', fontWeight: 800, textAlign: 'right' }}>Validation</th>
+                          <th className="bulk-import-preview-th bulk-import-th--right">Validation</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1261,23 +916,20 @@ export function BulkImportModal() {
                         {parsedData.validItems.map((item, idx) => (
                           <tr
                             key={`val-${idx}`}
-                            style={{
-                              borderBottom: '1px solid rgba(16, 185, 129, 0.25)',
-                              background: 'rgba(16, 185, 129, 0.08)',
-                            }}
+                            className="bulk-import-preview-row--valid"
                           >
-                            <td style={{ padding: '9px 12px', color: '#10B981', fontWeight: 800 }}>{idx + 1}</td>
-                            <td style={{ padding: '9px 12px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                            <td className="bulk-import-preview-td bulk-import-preview-td--valid-num">{idx + 1}</td>
+                            <td className="bulk-import-preview-td bulk-import-td--strong">
                               {item.title || item.name}
                             </td>
                             {importType === 'tasks' && (
                               <>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{item.date}</td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{item.date}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">
                                   {item.startTime ? `${item.startTime} - ${item.endTime || ''}` : 'Anytime'}
                                 </td>
-                                <td style={{ padding: '9px 12px' }}>
-                                  <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
+                                <td className="bulk-import-preview-td">
+                                  <span className="badge badge-primary bulk-import-badge-sm">
                                     {item.priority}
                                   </span>
                                 </td>
@@ -1285,32 +937,23 @@ export function BulkImportModal() {
                             )}
                             {importType === 'goals' && (
                               <>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{item.targetDate}</td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-primary)' }}>{item.progress}%</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{item.targetDate}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--primary">{item.progress}%</td>
                               </>
                             )}
                             {importType === 'categories' && (
                               <>
-                                <td style={{ padding: '9px 12px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: item.color }} />
+                                <td className="bulk-import-preview-td">
+                                  <div className="bulk-import-color-cell">
+                                    <div className="bulk-import-color-swatch" style={{ background: item.color }} />
                                     <span>{item.color}</span>
                                   </div>
                                 </td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{item.description || '—'}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{item.description || '—'}</td>
                               </>
                             )}
-                            <td style={{ padding: '9px 12px', textAlign: 'right' }}>
-                              <span
-                                style={{
-                                  background: 'rgba(16, 185, 129, 0.2)',
-                                  color: '#10B981',
-                                  padding: '2px 8px',
-                                  borderRadius: '6px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 800,
-                                }}
-                              >
+                            <td className="bulk-import-preview-td bulk-import-td--right">
+                              <span className="bulk-import-status-badge bulk-import-status-badge--valid">
                                 ✓ VALID
                               </span>
                             </td>
@@ -1321,52 +964,40 @@ export function BulkImportModal() {
                         {parsedData.invalidItems.map((inv, idx) => (
                           <tr
                             key={`inv-${idx}`}
-                            style={{
-                              borderBottom: '1px solid rgba(239, 68, 68, 0.3)',
-                              background: 'rgba(239, 68, 68, 0.12)',
-                            }}
+                            className="bulk-import-preview-row--invalid"
                           >
-                            <td style={{ padding: '9px 12px', color: '#EF4444', fontWeight: 800 }}>{inv.rowNum}</td>
-                            <td style={{ padding: '9px 12px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                            <td className="bulk-import-preview-td bulk-import-preview-td--invalid-num">{inv.rowNum}</td>
+                            <td className="bulk-import-preview-td bulk-import-td--strong">
                               <div>{inv.raw?.title || inv.raw?.name || 'Untitled / Empty'}</div>
-                              <div style={{ color: '#EF4444', fontSize: '0.74rem', marginTop: '3px', fontWeight: 700 }}>
+                              <div className="bulk-import-row-error-text">
                                 ⚠️ Error: {inv.errors.join('; ')}
                               </div>
                             </td>
                             {importType === 'tasks' && (
                               <>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{inv.raw?.date || '—'}</td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{inv.raw?.date || '—'}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">
                                   {inv.raw?.startTime || '—'}
                                 </td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">
                                   {inv.raw?.priority || '—'}
                                 </td>
                               </>
                             )}
                             {importType === 'goals' && (
                               <>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{inv.raw?.targetDate || '—'}</td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{inv.raw?.progress || '0'}%</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{inv.raw?.targetDate || '—'}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{inv.raw?.progress || '0'}%</td>
                               </>
                             )}
                             {importType === 'categories' && (
                               <>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{inv.raw?.color || '—'}</td>
-                                <td style={{ padding: '9px 12px', color: 'var(--text-secondary)' }}>{inv.raw?.description || '—'}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{inv.raw?.color || '—'}</td>
+                                <td className="bulk-import-preview-td bulk-import-td--muted">{inv.raw?.description || '—'}</td>
                               </>
                             )}
-                            <td style={{ padding: '9px 12px', textAlign: 'right' }}>
-                              <span
-                                style={{
-                                  background: 'rgba(239, 68, 68, 0.25)',
-                                  color: '#EF4444',
-                                  padding: '2px 8px',
-                                  borderRadius: '6px',
-                                  fontSize: '0.72rem',
-                                  fontWeight: 800,
-                                }}
-                              >
+                            <td className="bulk-import-preview-td bulk-import-td--right">
+                              <span className="bulk-import-status-badge bulk-import-status-badge--invalid">
                                 ✕ INVALID
                               </span>
                             </td>
@@ -1383,73 +1014,37 @@ export function BulkImportModal() {
 
         {/* Real-Time Bulk Import Progress Line Banner */}
         {importProgress.active && (
-          <div
-            style={{
-              padding: '16px 24px',
-              background: 'linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 100%)',
-              borderTop: '1px solid #BAE6FD',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              animation: 'fadeIn 0.2s ease',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div
-                  style={{
-                    width: '28px',
-                    height: '28px',
-                    borderRadius: '50%',
-                    background: '#DBEAFE',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+          <div className="bulk-import-progress-banner">
+            <div className="bulk-import-progress-top">
+              <div className="bulk-import-progress-info">
+                <div className="bulk-import-progress-spinner-wrap">
                   <RefreshCw size={15} className="spin" color="#0284C7" />
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0369A1' }}>
+                  <span className="bulk-import-progress-status">
                     {importProgress.statusText}
                   </span>
-                  <p style={{ fontSize: '0.74rem', color: '#0284C7', margin: 0, marginTop: '2px' }}>
+                  <p className="bulk-import-progress-sub">
                     Safely inserting in optimized cloud database batches...
                   </p>
                 </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0284C7' }}>
+              <div className="bulk-import-progress-pct-wrap">
+                <span className="bulk-import-progress-pct">
                   {importProgress.percent}%
                 </span>
               </div>
             </div>
 
             {/* Glowing Animated Progress Line */}
-            <div
-              style={{
-                width: '100%',
-                height: '10px',
-                background: '#E0F2FE',
-                borderRadius: '999px',
-                overflow: 'hidden',
-                border: '1px solid #BAE6FD',
-                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.06)',
-              }}
-            >
+            <div className="bulk-import-progress-track">
               <div
-                style={{
-                  width: `${importProgress.percent}%`,
-                  height: '100%',
-                  background: 'linear-gradient(90deg, #2563EB 0%, #06B6D4 60%, #10B981 100%)',
-                  borderRadius: '999px',
-                  transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: '0 0 12px rgba(6, 182, 212, 0.6)',
-                }}
+                className="bulk-import-progress-fill"
+                style={{ width: `${importProgress.percent}%` }}
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#0369A1' }}>
+            <div className="bulk-import-progress-meta">
               <span>
                 Inserted: <strong>{importProgress.current}</strong> of <strong>{importProgress.total}</strong> records
               </span>
@@ -1461,47 +1056,35 @@ export function BulkImportModal() {
         )}
 
         {/* Modal Footer */}
-        <div
-          style={{
-            padding: '16px 24px',
-            borderTop: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--card-bg)',
-          }}
-        >
+        <div className="bulk-import-footer">
           {importResult ? (
             <>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="btn btn-secondary bulk-import-footer-btn"
                 onClick={handleReset}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
               >
                 <RotateCcw size={15} />
                 <span>Import Another Batch</span>
               </button>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="bulk-import-footer-group">
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary bulk-import-footer-btn"
                   onClick={closeModal}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <CheckCircle2 size={16} />
                   <span>Done & Close</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary bulk-import-footer-btn"
                   onClick={() => {
                     closeModal();
                     if (importResult.type === 'categories') navigate('/categories');
                     else if (importResult.type === 'goals') navigate('/goals');
                     else if (importResult.type === 'tasks') navigate('/today');
                   }}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <ArrowRight size={16} />
                   <span>
@@ -1515,20 +1098,19 @@ export function BulkImportModal() {
             </>
           ) : (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="bulk-import-footer-group">
                 {parsedData && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-ghost bulk-import-reset-btn"
                     onClick={handleReset}
                     disabled={isSubmitting}
-                    style={{ fontSize: '0.84rem' }}
                   >
                     Reset
                   </button>
                 )}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="bulk-import-footer-group bulk-import-footer-group--lg">
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1540,10 +1122,9 @@ export function BulkImportModal() {
                 {inputMode !== 'history' && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary bulk-import-footer-btn"
                     disabled={!parsedData || parsedData.validCount === 0 || isSubmitting}
                     onClick={handleExecuteImport}
-                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                   >
                     {isSubmitting ? (
                       <>

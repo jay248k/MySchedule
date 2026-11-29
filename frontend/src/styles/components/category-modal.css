@@ -1,0 +1,37 @@
+.category-modal__card {
+  max-width: 480px;
+}
+
+.category-modal__error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.category-modal__color-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.category-modal__color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  transform: scale(1);
+}
+
+.category-modal__color-swatch--active {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--primary-color);
+  transform: scale(1.15);
+}

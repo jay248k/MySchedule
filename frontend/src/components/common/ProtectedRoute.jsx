@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import '../../styles/components/protected-route.css';
 
 /**
  * Route-level navigation guard component (checks authentication)
@@ -10,17 +11,9 @@ export function ProtectedRoute({ children }) {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '60vh',
-          color: 'var(--text-secondary)',
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div className="animate-spin" style={{ fontSize: '2rem', marginBottom: '12px' }}>
+      <div className="protected-route-loading">
+        <div className="protected-route-loading-inner">
+          <div className="animate-spin protected-route-spinner">
             ⚡
           </div>
           <p>Loading...</p>

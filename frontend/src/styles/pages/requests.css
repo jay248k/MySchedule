@@ -307,3 +307,51 @@ input[type="text"].requests-search-input:focus {
   gap: 4px;
 }
 
+
+/* Added for RequestsPage inline-style extraction */
+.requests-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.requests-grid--empty {
+  grid-template-columns: 1fr;
+}
+
+.requests-grid--populated {
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+
+.requests-status-badge--pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
+}
+
+.requests-status-badge--completed {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+}
+
+.requests-status-badge--cancelled {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+}
+
+.requests-status-badge--rescheduled {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3B82F6;
+}
+
+.requests-card-audit--cancelled {
+  color: #EF4444;
+}
+
+.requests-card-audit--completed {
+  color: #10B981;
+}
+
+.requests-card-audit--default {
+  color: #3B82F6;
+}

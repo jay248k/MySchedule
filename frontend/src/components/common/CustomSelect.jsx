@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ChevronDown, Search, X, Check } from 'lucide-react';
+import '../../styles/components/custom-select.css';
 
 /**
  * CustomSelect - Reusable theme-based searchable dropdown component
@@ -123,13 +124,7 @@ export function CustomSelect({
     <div
       ref={containerRef}
       className={`custom-select-container ${className}`}
-      style={{
-        position: 'relative',
-        width: '100%',
-        minWidth: '120px',
-        userSelect: 'none',
-        ...style,
-      }}
+      style={style}
     >
       {/* Trigger Button */}
       <button
@@ -139,87 +134,41 @@ export function CustomSelect({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-          padding: '9px 12px',
-          background: 'var(--card-bg, #0F172A)',
-          border: isOpen
-            ? '1.5px solid var(--primary-color, #1769FF)'
-            : '1px solid var(--border-color, rgba(255, 255, 255, 0.12))',
-          borderRadius: 'var(--radius-md, 10px)',
-          color: selectedOption ? 'var(--text-primary, #FFFFFF)' : 'var(--text-muted, #94A3B8)',
-          fontSize: '0.86rem',
-          fontWeight: selectedOption ? 600 : 500,
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          outline: 'none',
-          boxShadow: isOpen
-            ? '0 0 0 3px rgba(23, 105, 255, 0.2)'
-            : 'var(--shadow-sm, 0 1px 2px rgba(0,0,0,0.1))',
-          transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-          textAlign: 'left',
-          minHeight: '38px',
-        }}
+        className={`custom-select-trigger ${isOpen ? 'custom-select-trigger--open' : ''} ${selectedOption ? 'custom-select-trigger--has-value' : ''} ${disabled ? 'custom-select-trigger--disabled' : ''}`}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+        <div className="custom-select-trigger-left">
           {icon && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--primary-color)', flexShrink: 0 }}>
+            <span className="custom-select-trigger-icon">
               {icon}
             </span>
           )}
 
           {selectedOption?.color && (
             <span
-              style={{
-                width: '10px',
-                height: '10px',
-                borderRadius: '50%',
-                background: selectedOption.color,
-                flexShrink: 0,
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-              }}
+              className="custom-select-color-dot"
+              style={{ background: selectedOption.color }}
             />
           )}
 
           {selectedOption?.icon && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+            <span className="custom-select-option-icon">
               {selectedOption.icon}
             </span>
           )}
 
-          <span
-            style={{
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              flex: 1,
-            }}
-          >
+          <span className="custom-select-trigger-label">
             {selectedOption ? selectedOption.label : placeholder}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+        <div className="custom-select-trigger-right">
           {isClearable && selectedOption && (
             <span
               role="button"
               tabIndex={0}
               onClick={handleClear}
               title="Clear selection"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '18px',
-                height: '18px',
-                borderRadius: '50%',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                background: 'rgba(255, 255, 255, 0.08)',
-              }}
+              className="custom-select-clear-btn"
             >
               <X size={12} />
             </span>
@@ -227,11 +176,7 @@ export function CustomSelect({
 
           <ChevronDown
             size={16}
-            style={{
-              color: 'var(--text-muted, #94A3B8)',
-              transition: 'transform 0.2s ease',
-              transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            }}
+            className={`custom-select-chevron ${isOpen ? 'custom-select-chevron--open' : ''}`}
           />
         </div>
       </button>
@@ -240,45 +185,15 @@ export function CustomSelect({
       {isOpen && (
         <div
           role="listbox"
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            left: 0,
-            right: 0,
-            zIndex: 99999,
-            background: 'var(--card-bg, #0F172A)',
-            border: '1px solid var(--border-color, rgba(255, 255, 255, 0.15))',
-            borderRadius: 'var(--radius-md, 12px)',
-            boxShadow: '0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08)',
-            padding: '6px',
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-            animation: 'fadeIn 0.15s ease-out',
-            ...menuStyle,
-          }}
+          className="custom-select-menu"
+          style={menuStyle}
         >
           {/* Search Bar inside Dropdown */}
           {showSearch && (
-            <div
-              style={{
-                position: 'relative',
-                padding: '4px 6px',
-                borderBottom: '1px solid var(--border-subtle, rgba(255, 255, 255, 0.08))',
-                marginBottom: '4px',
-              }}
-            >
+            <div className="custom-select-search-wrap">
               <Search
                 size={14}
-                style={{
-                  position: 'absolute',
-                  left: '12px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-muted, #94A3B8)',
-                  pointerEvents: 'none',
-                }}
+                className="custom-select-search-icon"
               />
               <input
                 ref={searchInputRef}
@@ -286,17 +201,7 @@ export function CustomSelect({
                 placeholder={searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '7px 28px 7px 36px',
-                  background: 'var(--page-bg, #090D16)',
-                  border: '1px solid var(--border-color, rgba(255, 255, 255, 0.12))',
-                  borderRadius: 'var(--radius-sm, 6px)',
-                  color: 'var(--text-primary, #FFFFFF)',
-                  fontSize: '0.82rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
+                className="custom-select-search-input"
                 onClick={(e) => e.stopPropagation()}
               />
               {searchQuery && (
@@ -307,19 +212,7 @@ export function CustomSelect({
                     setSearchQuery('');
                     searchInputRef.current?.focus();
                   }}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--text-muted)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    padding: 0,
-                  }}
+                  className="custom-select-search-clear"
                 >
                   <X size={14} />
                 </button>
@@ -330,24 +223,10 @@ export function CustomSelect({
           {/* Options Scroll List */}
           <div
             ref={listRef}
-            style={{
-              maxHeight: '220px',
-              overflowY: 'auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '2px',
-              paddingRight: '2px',
-            }}
+            className="custom-select-list"
           >
             {filteredOptions.length === 0 ? (
-              <div
-                style={{
-                  padding: '16px',
-                  textAlign: 'center',
-                  color: 'var(--text-muted, #94A3B8)',
-                  fontSize: '0.8rem',
-                }}
-              >
+              <div className="custom-select-empty">
                 No matching options found
               </div>
             ) : (
@@ -360,94 +239,37 @@ export function CustomSelect({
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => handleSelect(opt)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 10px',
-                      borderRadius: 'var(--radius-sm, 6px)',
-                      background: isSelected
-                        ? 'rgba(var(--primary-rgb, 23, 105, 255), 0.18)'
-                        : 'transparent',
-                      color: isSelected
-                        ? 'var(--primary-color, #38BDF8)'
-                        : 'var(--text-primary, #FFFFFF)',
-                      fontWeight: isSelected ? 700 : 500,
-                      fontSize: '0.84rem',
-                      cursor: 'pointer',
-                      transition: 'background 0.12s ease',
-                      gap: '8px',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isSelected) {
-                        e.currentTarget.style.background = 'var(--card-hover, rgba(255, 255, 255, 0.06))';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isSelected) {
-                        e.currentTarget.style.background = 'transparent';
-                      }
-                    }}
+                    className={`custom-select-option ${isSelected ? 'custom-select-option--selected' : ''}`}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                    <div className="custom-select-option-left">
                       {opt.color && (
                         <span
-                          style={{
-                            width: '9px',
-                            height: '9px',
-                            borderRadius: '50%',
-                            background: opt.color,
-                            flexShrink: 0,
-                            border: '1px solid rgba(255, 255, 255, 0.2)',
-                          }}
+                          className="custom-select-option-dot"
+                          style={{ background: opt.color }}
                         />
                       )}
 
                       {opt.icon && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                        <span className="custom-select-option-icon">
                           {opt.icon}
                         </span>
                       )}
 
-                      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                        <span
-                          style={{
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
+                      <div className="custom-select-option-text">
+                        <span className="custom-select-option-label">
                           {opt.label}
                         </span>
                         {opt.description && (
-                          <span
-                            style={{
-                              fontSize: '0.72rem',
-                              color: 'var(--text-muted, #94A3B8)',
-                              fontWeight: 400,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
+                          <span className="custom-select-option-desc">
                             {opt.description}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                    <div className="custom-select-option-right">
                       {opt.badge && (
-                        <span
-                          style={{
-                            fontSize: '0.7rem',
-                            fontWeight: 700,
-                            padding: '2px 6px',
-                            borderRadius: '999px',
-                            background: 'rgba(255, 255, 255, 0.08)',
-                            color: 'var(--text-secondary, #94A3B8)',
-                          }}
-                        >
+                        <span className="custom-select-option-badge">
                           {opt.badge}
                         </span>
                       )}

@@ -1,0 +1,151 @@
+/* CancelRemarksModal styles */
+.cancel-remarks-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cancel-remarks-modal {
+  background: var(--bg-secondary, #1a2234);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: none;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.cancel-remarks-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.cancel-remarks-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cancel-remarks-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #EF4444;
+}
+
+.cancel-remarks-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.cancel-remarks-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.cancel-remarks-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cancel-remarks-form {
+  padding: 20px 22px;
+}
+
+.cancel-remarks-field {
+  margin-bottom: 16px;
+}
+
+.cancel-remarks-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.cancel-remarks-mandatory {
+  color: #EF4444;
+  font-size: 0.78rem;
+}
+
+.cancel-remarks-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-primary, #0f172a);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.cancel-remarks-textarea--error {
+  border: 1px solid #EF4444;
+}
+
+.cancel-remarks-error {
+  margin: 6px 0 0 0;
+  font-size: 0.78rem;
+  color: #EF4444;
+  font-weight: 600;
+}
+
+.cancel-remarks-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cancel-remarks-keep-btn {
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-remarks-confirm-btn {
+  padding: 9px 20px;
+  border-radius: 9px;
+  border: none;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

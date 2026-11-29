@@ -795,7 +795,7 @@ export function Reports() {
       width: '260px',
       render: (val, row) => (
         <div className="table-task-cell">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="reports-cell-title-row">
             <RefreshCw size={15} color="#3B82F6" />
             <span className="table-task-title">{val}</span>
           </div>
@@ -809,11 +809,11 @@ export function Reports() {
       sortable: true,
       width: '160px',
       render: (val, row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+        <div className="reports-cell-col">
+          <span className="reports-cell-orig-date">
             📅 {val}
           </span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          <span className="reports-cell-orig-time">
             ⏰ {row.originalTime}
           </span>
         </div>
@@ -825,11 +825,11 @@ export function Reports() {
       sortable: true,
       width: '170px',
       render: (val, row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#3B82F6' }}>
+        <div className="reports-cell-col">
+          <span className="reports-cell-new-date">
             ➔ {val}
           </span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+          <span className="reports-cell-new-time">
             ⏰ {row.newTime}
           </span>
         </div>
@@ -842,16 +842,7 @@ export function Reports() {
       width: '85px',
       render: (val, row) => (
         <span
-          style={{
-            fontSize: '0.74rem',
-            fontWeight: 800,
-            padding: '3px 8px',
-            borderRadius: '6px',
-            background: row.rawShift > 3 ? 'rgba(239, 68, 68, 0.12)' : 'rgba(59, 130, 246, 0.12)',
-            color: row.rawShift > 3 ? '#EF4444' : '#60A5FA',
-            border: `1px solid ${row.rawShift > 3 ? 'rgba(239, 68, 68, 0.25)' : 'rgba(59, 130, 246, 0.25)'}`,
-            display: 'inline-block',
-          }}
+          className={`reports-shift-badge ${row.rawShift > 3 ? 'reports-shift-badge--high' : 'reports-shift-badge--normal'}`}
         >
           {val}
         </span>
@@ -864,12 +855,8 @@ export function Reports() {
       width: '130px',
       render: (val, row) => (
         <span
-          className="table-category-badge"
-          style={{
-            background: 'rgba(59, 130, 246, 0.12)',
-            border: '1px solid rgba(59, 130, 246, 0.35)',
-            color: row.categoryColor || '#3B82F6',
-          }}
+          className="table-category-badge reports-cat-badge--blue"
+          style={{ color: row.categoryColor || '#3B82F6' }}
         >
           {val}
         </span>
@@ -892,12 +879,12 @@ export function Reports() {
       sortable: true,
       width: '230px',
       render: (val, row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', maxWidth: '220px' }}>
-          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }} title={val}>
+        <div className="reports-cell-col reports-cell-col--narrow">
+          <span className="reports-cell-reason" title={val}>
             {val}
           </span>
           {row.remarks && row.remarks !== val && (
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }} title={row.remarks}>
+            <span className="reports-cell-remarks" title={row.remarks}>
               {row.remarks}
             </span>
           )}
@@ -921,7 +908,7 @@ export function Reports() {
       sortable: true,
       width: '120px',
       render: (val) => (
-        <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+        <span className="reports-cell-logged-at">
           {val}
         </span>
       ),
@@ -989,12 +976,8 @@ export function Reports() {
         const color = row.categoryColor || '#38BDF8';
         return (
           <span
-            className="table-category-badge"
-            style={{
-              background: 'rgba(56, 189, 248, 0.12)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
-              color: color,
-            }}
+            className="table-category-badge reports-cat-badge--cyan"
+            style={{ color }}
           >
             <span className="table-category-dot" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
             <span>{val}</span>
@@ -1048,7 +1031,7 @@ export function Reports() {
       width: '190px',
       render: (val) => {
         if (!val || val === 'None' || val === '-') {
-          return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+          return <span className="reports-cell-muted">—</span>;
         }
         return (
           <span className="table-chip-goal" title={val}>
@@ -1128,7 +1111,7 @@ export function Reports() {
       width: '280px',
       render: (val, row) => (
         <div className="table-task-cell">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="reports-cell-title-row">
             <CheckCircle2 size={16} color="#10B981" />
             <span className="table-task-title">{val}</span>
           </div>
@@ -1145,12 +1128,8 @@ export function Reports() {
         const color = row.categoryColor || '#10B981';
         return (
           <span
-            className="table-category-badge"
-            style={{
-              background: 'rgba(16, 185, 129, 0.12)',
-              border: '1px solid rgba(16, 185, 129, 0.35)',
-              color: color,
-            }}
+            className="table-category-badge reports-cat-badge--emerald"
+            style={{ color }}
           >
             <span className="table-category-dot" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
             <span>{val}</span>
@@ -1204,7 +1183,7 @@ export function Reports() {
       width: '190px',
       render: (val) => {
         if (!val || val === 'None' || val === '-') {
-          return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+          return <span className="reports-cell-muted">—</span>;
         }
         return (
           <span className="table-chip-goal" title={val}>
@@ -1291,7 +1270,7 @@ export function Reports() {
       width: '280px',
       render: (val, row) => (
         <div className="table-task-cell">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="reports-cell-title-row">
             <AlertTriangle size={16} color="#EF4444" />
             <span className="table-task-title">{val}</span>
           </div>
@@ -1308,12 +1287,8 @@ export function Reports() {
         const color = row.categoryColor || '#EF4444';
         return (
           <span
-            className="table-category-badge"
-            style={{
-              background: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
-              color: color,
-            }}
+            className="table-category-badge reports-cat-badge--red"
+            style={{ color }}
           >
             <span className="table-category-dot" style={{ background: color, boxShadow: `0 0 6px ${color}` }} />
             <span>{val}</span>
@@ -1351,7 +1326,7 @@ export function Reports() {
       sortable: true,
       width: '120px',
       render: (val) => (
-        <span style={{ color: '#EF4444', fontWeight: 800, background: 'rgba(239, 68, 68, 0.1)', padding: '2px 8px', borderRadius: '4px', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
+        <span className="reports-days-delayed-badge">
           +{val} day{val > 1 ? 's' : ''}
         </span>
       ),
@@ -1438,9 +1413,9 @@ export function Reports() {
       sortable: true,
       width: '270px',
       render: (val) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="reports-cell-title-row">
           <Target size={16} color="#A855F7" />
-          <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{val}</span>
+          <span className="reports-cell-title-bold">{val}</span>
         </div>
       ),
     },
@@ -1484,20 +1459,15 @@ export function Reports() {
       sortable: true,
       width: '190px',
       render: (val) => (
-        <div style={{ width: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, marginBottom: '3px' }}>
+        <div className="reports-progress-wrap">
+          <div className="reports-progress-header">
             <span>Progress</span>
-            <span style={{ color: val >= 100 ? '#10B981' : '#38BDF8' }}>{val}%</span>
+            <span className={val >= 100 ? 'reports-progress-pct--complete' : 'reports-progress-pct--active'}>{val}%</span>
           </div>
-          <div style={{ width: '100%', height: '7px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
+          <div className="reports-progress-track">
             <div
-              style={{
-                width: `${val}%`,
-                height: '100%',
-                background: val >= 100 ? 'linear-gradient(90deg, #10B981 0%, #34D399 100%)' : 'linear-gradient(90deg, #38BDF8 0%, #818CF8 100%)',
-                borderRadius: '4px',
-                transition: 'width 0.4s ease',
-              }}
+              className={`reports-progress-fill ${val >= 100 ? 'reports-progress-fill--complete' : 'reports-progress-fill--active'}`}
+              style={{ width: `${val}%` }}
             />
           </div>
         </div>
@@ -1509,14 +1479,14 @@ export function Reports() {
       label: 'Done',
       sortable: true,
       width: '80px',
-      render: (val) => <span style={{ color: '#10B981', fontWeight: 700 }}>{val}</span>,
+      render: (val) => <span className="reports-cell-done-count">{val}</span>,
     },
     {
       key: 'pendingTasks',
       label: 'Pending',
       sortable: true,
       width: '80px',
-      render: (val) => <span style={{ color: '#F59E0B', fontWeight: 700 }}>{val}</span>,
+      render: (val) => <span className="reports-cell-pending-count">{val}</span>,
     },
     {
       key: 'status',
@@ -1576,13 +1546,13 @@ export function Reports() {
       sortable: true,
       width: '260px',
       render: (val, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="reports-cell-title-row">
           <Flag
             size={16}
             color={row.status.includes('Recovered') ? '#10B981' : '#EF4444'}
             fill={row.status.includes('Recovered') ? '#10B981' : '#EF4444'}
           />
-          <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{val}</span>
+          <span className="reports-cell-title-bold">{val}</span>
         </div>
       ),
     },
@@ -1592,14 +1562,7 @@ export function Reports() {
       sortable: true,
       width: '140px',
       render: (val) => (
-        <span
-          className="table-category-badge"
-          style={{
-            '--cat-color': '#F59E0B',
-            '--cat-bg': 'rgba(245, 158, 11, 0.12)',
-            '--cat-border': 'rgba(245, 158, 11, 0.3)',
-          }}
-        >
+        <span className="table-category-badge reports-cat-badge--amber">
           <span className="table-category-dot" />
           <span>{val}</span>
         </span>
@@ -1622,7 +1585,7 @@ export function Reports() {
       label: 'Lag Diagnostic Reason',
       sortable: true,
       width: '280px',
-      render: (val) => <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{val}</span>,
+      render: (val) => <span className="reports-cell-subtext">{val}</span>,
     },
     {
       key: 'severity',
@@ -1645,20 +1608,15 @@ export function Reports() {
       sortable: true,
       width: '180px',
       render: (val) => (
-        <div style={{ width: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, marginBottom: '3px' }}>
+        <div className="reports-progress-wrap">
+          <div className="reports-progress-header">
             <span>Catch-up</span>
-            <span style={{ color: val >= 100 ? '#10B981' : '#38BDF8' }}>{val}%</span>
+            <span className={val >= 100 ? 'reports-progress-pct--complete' : 'reports-progress-pct--active'}>{val}%</span>
           </div>
-          <div style={{ width: '100%', height: '7px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '4px', overflow: 'hidden' }}>
+          <div className="reports-progress-track">
             <div
-              style={{
-                width: `${val}%`,
-                height: '100%',
-                background: val >= 100 ? 'linear-gradient(90deg, #10B981 0%, #34D399 100%)' : 'linear-gradient(90deg, #38BDF8 0%, #818CF8 100%)',
-                borderRadius: '4px',
-                transition: 'width 0.4s ease',
-              }}
+              className={`reports-progress-fill ${val >= 100 ? 'reports-progress-fill--complete' : 'reports-progress-fill--active'}`}
+              style={{ width: `${val}%` }}
             />
           </div>
         </div>
@@ -1777,13 +1735,13 @@ export function Reports() {
       sortable: true,
       width: '260px',
       render: (val, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="reports-cell-title-row">
           {row.type === 'Work Session' ? (
             <Timer size={16} color="#10B981" />
           ) : (
             <Coffee size={16} color="#F59E0B" />
           )}
-          <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{val}</span>
+          <span className="reports-cell-title-bold">{val}</span>
         </div>
       ),
     },
@@ -1829,7 +1787,7 @@ export function Reports() {
       sortable: true,
       width: '115px',
       render: (val, row) => (
-        <span className="table-hours-chip" style={{ color: row.type === 'Work Session' ? '#34D399' : '#FBBF24' }}>
+        <span className={`table-hours-chip ${row.type === 'Work Session' ? 'reports-hours-chip--work' : 'reports-hours-chip--gap'}`}>
           <Timer size={12} color={row.type === 'Work Session' ? '#10B981' : '#F59E0B'} />
           <span>{val}</span>
         </span>
@@ -1841,7 +1799,7 @@ export function Reports() {
       sortable: true,
       width: '200px',
       render: (val) => (
-        <span className="table-category-badge" style={{ '--cat-color': '#94A3B8', '--cat-bg': 'rgba(255,255,255,0.04)', '--cat-border': 'rgba(255,255,255,0.08)' }}>
+        <span className="table-category-badge reports-cat-badge--slate">
           <span>{val}</span>
         </span>
       ),
@@ -1851,7 +1809,7 @@ export function Reports() {
       label: 'Remarks / Notes',
       sortable: true,
       width: '240px',
-      render: (val) => <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{val}</span>,
+      render: (val) => <span className="reports-cell-subtext">{val}</span>,
     },
     {
       key: 'status',
@@ -1860,8 +1818,7 @@ export function Reports() {
       width: '130px',
       render: (val, row) => (
         <span
-          className={`badge ${row.type === 'Work Session' ? 'badge-primary' : 'badge-secondary'}`}
-          style={{ fontSize: '0.74rem' }}
+          className={`badge ${row.type === 'Work Session' ? 'badge-primary' : 'badge-secondary'} reports-status-badge-sm`}
         >
           {val}
         </span>
@@ -1870,7 +1827,7 @@ export function Reports() {
   ], []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+    <div className="reports-page-root">
       {/* ========================================================================= */}
       {/* VIEW: HABITS & STREAKS COMPREHENSIVE REPORT                                */}
       {/* ========================================================================= */}
@@ -1968,40 +1925,17 @@ export function Reports() {
       {/* VIEW: RED FLAG LAG & RECOVERY EXCEL REPORT                                */}
       {/* ========================================================================= */}
       {activeTab === 'red-flags' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: 'var(--radius-lg)',
-              background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(245, 158, 11, 0.05) 100%)',
-              border: '1.5px solid rgba(239, 68, 68, 0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--danger)',
-                }}
-              >
+        <div className="reports-redflag-view">
+          <div className="reports-redflag-banner">
+            <div className="reports-redflag-banner-left">
+              <div className="reports-redflag-icon-box">
                 <Flag size={20} />
               </div>
               <div>
-                <h4 style={{ margin: 0, fontWeight: 700, color: 'var(--text-primary)' }}>
+                <h4 className="reports-redflag-title">
                   Intelligent Red Flag & Lag Assessment
                 </h4>
-                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                <p className="reports-redflag-subtitle">
                   Identifies missed time slots, inactive categories, and lagging goals with real-time recovery tracking.
                 </p>
               </div>
@@ -2044,67 +1978,30 @@ export function Reports() {
       {activeTab === 'today-report' && (
         <>
           {/* Day Selector & Action Ribbon */}
-          <div
-            className="daily-report-header"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              gap: '14px',
-              padding: '16px 20px',
-            }}
-          >
+          <div className="daily-report-header reports-daily-header">
             {/* Row 1: Selected Day Title + Primary Action Buttons */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <strong style={{ fontSize: '1.12rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div className="reports-daily-header-row1">
+              <div className="reports-daily-title-group">
+                <strong className="reports-daily-title">
                   {formattedSelectedDay}
                 </strong>
                 {isSelectedToday && (
-                  <span className="badge badge-success" style={{ fontSize: '0.72rem', padding: '3px 9px' }}>
+                  <span className="badge badge-success reports-today-badge">
                     Today
                   </span>
                 )}
                 {savedReportForSelectedDate ? (
-                  <span
-                    style={{
-                      fontSize: '0.74rem',
-                      color: 'var(--success)',
-                      fontWeight: 700,
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                      padding: '2px 10px',
-                      borderRadius: '999px',
-                    }}
-                  >
+                  <span className="reports-saved-pill">
                     ✓ Submitted &amp; Saved
                   </span>
                 ) : (
-                  <span
-                    style={{
-                      fontSize: '0.74rem',
-                      color: 'var(--warning)',
-                      fontWeight: 700,
-                      background: 'rgba(245, 158, 11, 0.12)',
-                      border: '1px solid rgba(245, 158, 11, 0.3)',
-                      padding: '2px 10px',
-                      borderRadius: '999px',
-                    }}
-                  >
+                  <span className="reports-draft-pill">
                     Draft (Unsaved)
                   </span>
                 )}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="reports-daily-actions">
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm btn-no-print"
@@ -2143,18 +2040,8 @@ export function Reports() {
             </div>
 
             {/* Row 2: Day Stepper (Left) + Compact Date Range Filter (Right) */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-                paddingTop: '12px',
-                borderTop: '1px solid var(--border-color)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="reports-daily-header-row2">
+              <div className="reports-day-stepper">
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
@@ -2182,11 +2069,11 @@ export function Reports() {
                 </button>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600 }}>From:</span>
+              <div className="reports-date-range-group">
+                <span className="reports-date-range-label">From:</span>
                 <input
                   type="date"
-                  className="date-input-picker"
+                  className="date-input-picker reports-date-input"
                   value={reportFromDate}
                   onChange={(e) => {
                     if (e.target.value) {
@@ -2194,17 +2081,15 @@ export function Reports() {
                       setSelectedReportDate(e.target.value);
                     }
                   }}
-                  style={{ width: '148px', minWidth: '140px' }}
                 />
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600 }}>To:</span>
+                <span className="reports-date-range-label">To:</span>
                 <input
                   type="date"
-                  className="date-input-picker"
+                  className="date-input-picker reports-date-input"
                   value={reportToDate}
                   onChange={(e) => {
                     if (e.target.value) setReportToDate(e.target.value);
                   }}
-                  style={{ width: '148px', minWidth: '140px' }}
                 />
                 <button
                   type="button"
@@ -2232,88 +2117,66 @@ export function Reports() {
 
           {/* Quick Real-Time Metrics for Selected Day (Ultra-Compact & Collapsible) */}
           {showDailyMetrics && (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                gap: '8px',
-              }}
-            >
-              <div className="card" style={{ padding: '6px 10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '0.66rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+            <div className="reports-daily-metrics-grid">
+              <div className="card reports-daily-metric-card">
+                <div className="reports-daily-metric-label">
                   Scheduled Tasks
                 </div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 900, marginTop: '1px', lineHeight: 1.1 }}>
+                <div className="reports-daily-metric-value">
                   {selectedDayStats.total}
                 </div>
-                <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                <div className="reports-daily-metric-sub">
                   Planned for this date
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '6px 10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '0.66rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+              <div className="card reports-daily-metric-card">
+                <div className="reports-daily-metric-label">
                   Tasks Completed
                 </div>
-                <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--success)', marginTop: '1px', lineHeight: 1.1 }}>
+                <div className="reports-daily-metric-value reports-daily-metric-value--success">
                   {selectedDayStats.completed}
                 </div>
-                <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                <div className="reports-daily-metric-sub">
                   {selectedDayStats.pending} pending · {selectedDayStats.overdue} overdue
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '6px 10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '0.66rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+              <div className="card reports-daily-metric-card">
+                <div className="reports-daily-metric-label">
                   Day Completion Rate
                 </div>
-                <div
-                  style={{
-                    fontSize: '1.15rem',
-                    fontWeight: 900,
-                    color: 'var(--primary-color)',
-                    marginTop: '1px',
-                    lineHeight: 1.1,
-                  }}
-                >
+                <div className="reports-daily-metric-value reports-daily-metric-value--primary">
                   {selectedDayStats.percentage}%
                 </div>
-                <div style={{ marginTop: '3px' }}>
+                <div className="reports-daily-metric-bar">
                   <ProgressBar progress={selectedDayStats.percentage} color="var(--primary-color)" />
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '6px 10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '0.66rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+              <div className="card reports-daily-metric-card">
+                <div className="reports-daily-metric-label">
                   Work Hours Logged
                 </div>
-                <div
-                  style={{
-                    fontSize: '1.15rem',
-                    fontWeight: 900,
-                    color: 'var(--text-primary)',
-                    marginTop: '1px',
-                    lineHeight: 1.1,
-                  }}
-                >
+                <div className="reports-daily-metric-value reports-daily-metric-value--text">
                   {hoursLogged} hrs
                 </div>
-                <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                <div className="reports-daily-metric-sub">
                   {completedHours}h done of {plannedHours}h
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '6px 10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '0.66rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.02em' }}>
+              <div className="card reports-daily-metric-card">
+                <div className="reports-daily-metric-label">
                   Productivity Velocity
                 </div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 900, marginTop: '2px', lineHeight: 1.15 }}>
-                  {mood === 'fire' && <span style={{ color: '#F97316' }}>🔥 High Velocity</span>}
-                  {mood === 'rocket' && <span style={{ color: '#1769FF' }}>🚀 On Track</span>}
-                  {mood === 'coffee' && <span style={{ color: '#F59E0B' }}>☕ Steady Pace</span>}
-                  {mood === 'blocked' && <span style={{ color: '#EF4444' }}>⚠️ Blocked</span>}
+                <div className="reports-daily-velocity">
+                  {mood === 'fire' && <span className="reports-velocity--fire">🔥 High Velocity</span>}
+                  {mood === 'rocket' && <span className="reports-velocity--rocket">🚀 On Track</span>}
+                  {mood === 'coffee' && <span className="reports-velocity--coffee">☕ Steady Pace</span>}
+                  {mood === 'blocked' && <span className="reports-velocity--blocked">⚠️ Blocked</span>}
                 </div>
-                <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                <div className="reports-daily-metric-sub">
                   Self-assessed momentum
                 </div>
               </div>
@@ -2321,25 +2184,16 @@ export function Reports() {
           )}
 
           {/* 2-Column Main Workspace */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '10px' }}>
+          <div className="reports-workspace-grid">
             {/* Left Column: Day Tasks & Real-Time Schedule Checklist (5 Cols) */}
-            <div style={{ gridColumn: 'span 5' }} className="report-chart-col">
-              <div
-                className="card"
-                style={{
-                  padding: '10px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  height: '100%',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="report-chart-col reports-col-5">
+              <div className="card reports-tasks-card">
+                <div className="reports-tasks-card-header">
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h3 className="reports-tasks-card-title">
                       Tasks for this Day
                     </h3>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    <span className="reports-tasks-card-sub">
                       Click checkbox to mark work as done
                     </span>
                   </div>
@@ -2353,16 +2207,7 @@ export function Reports() {
                 </div>
 
                 {/* Filter Tabs */}
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '4px',
-                    padding: '3px',
-                    background: 'var(--page-bg)',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-color)',
-                  }}
-                >
+                <div className="reports-filter-tabs">
                   {[
                     { id: 'all', label: `All (${selectedDayTasks.length})` },
                     { id: 'completed', label: `Done (${selectedDayStats.completed})` },
@@ -2371,8 +2216,7 @@ export function Reports() {
                     <button
                       key={f.id}
                       type="button"
-                      className={`btn btn-sm ${taskFilter === f.id ? 'btn-primary' : 'btn-ghost'}`}
-                      style={{ flex: 1, fontSize: '0.76rem', padding: '4px 6px' }}
+                      className={`btn btn-sm ${taskFilter === f.id ? 'btn-primary' : 'btn-ghost'} reports-filter-tab-btn`}
                       onClick={() => setTaskFilter(f.id)}
                     >
                       {f.label}
@@ -2381,31 +2225,11 @@ export function Reports() {
                 </div>
 
                 {/* Task Checklist Items */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                    flex: 1,
-                    minHeight: 0,
-                    overflowY: 'auto',
-                    paddingRight: '4px',
-                  }}
-                >
+                <div className="reports-checklist-scroll">
                   {filteredDayTasks.length === 0 ? (
-                    <div
-                      style={{
-                        padding: '32px 16px',
-                        textAlign: 'center',
-                        color: 'var(--text-muted)',
-                        background: 'var(--page-bg)',
-                        borderRadius: 'var(--radius-md)',
-                        border: '1px dashed var(--border-color)',
-                        fontSize: '0.88rem',
-                      }}
-                    >
+                    <div className="reports-checklist-empty">
                       No tasks found for this day under the selected filter.
-                      <div style={{ marginTop: '10px' }}>
+                      <div className="reports-checklist-empty-action">
                         <button
                           type="button"
                           className="btn btn-ghost btn-sm"
@@ -2426,7 +2250,7 @@ export function Reports() {
                           key={task.id}
                           className={`report-task-row ${isCompleted ? 'completed' : ''}`}
                         >
-                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
+                          <div className="reports-task-row-inner">
                             <button
                               type="button"
                               className={`report-task-checkbox ${isCompleted ? 'checked' : ''}`}
@@ -2436,57 +2260,24 @@ export function Reports() {
                               {isCompleted && <Check size={14} />}
                             </button>
 
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div
-                                style={{
-                                  fontSize: '0.9rem',
-                                  fontWeight: 600,
-                                  color: isCompleted ? 'var(--text-muted)' : 'var(--text-primary)',
-                                  textDecoration: isCompleted ? 'line-through' : 'none',
-                                  wordBreak: 'break-word',
-                                }}
-                              >
+                            <div className="reports-task-content">
+                              <div className={`reports-task-title ${isCompleted ? 'reports-task-title--completed' : ''}`}>
                                 {task.title}
                               </div>
 
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '8px',
-                                  flexWrap: 'wrap',
-                                  fontSize: '0.75rem',
-                                  color: 'var(--text-secondary)',
-                                  marginTop: '4px',
-                                }}
-                              >
+                              <div className="reports-task-meta">
                                 {task.startTime && (
-                                  <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                  <span className="reports-task-time">
                                     <Clock size={12} />
                                     {formatTime(task.startTime)} - {formatTime(task.endTime)}
                                   </span>
                                 )}
 
                                 {cat && (
-                                  <span
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '4px',
-                                      padding: '1px 6px',
-                                      borderRadius: '4px',
-                                      backgroundColor: 'var(--card-bg)',
-                                      border: '1px solid var(--border-color)',
-                                      fontSize: '0.7rem',
-                                    }}
-                                  >
+                                  <span className="reports-task-cat-chip">
                                     <span
-                                      style={{
-                                        width: '6px',
-                                        height: '6px',
-                                        borderRadius: '50%',
-                                        backgroundColor: cat.color,
-                                      }}
+                                      className="reports-task-cat-dot"
+                                      style={{ backgroundColor: cat.color }}
                                     />
                                     {cat.name}
                                   </span>
@@ -2494,13 +2285,7 @@ export function Reports() {
 
                                 {linkedGoal && (
                                   <span
-                                    style={{
-                                      display: 'inline-flex',
-                                      alignItems: 'center',
-                                      gap: '3px',
-                                      fontSize: '0.7rem',
-                                      color: 'var(--primary-color)',
-                                    }}
+                                    className="reports-task-goal-chip"
                                     title={`Linked to: ${linkedGoal.title}`}
                                   >
                                     <Target size={11} /> {linkedGoal.title.substring(0, 16)}...
@@ -2516,11 +2301,10 @@ export function Reports() {
                 </div>
 
                 {/* Quick Helper to Push Completed Tasks into Accomplishments */}
-                <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
+                <div className="reports-sync-footer">
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm btn-no-print"
-                    style={{ width: '100%', justifyContent: 'center', color: 'var(--primary-color)' }}
+                    className="btn btn-ghost btn-sm btn-no-print reports-sync-btn"
                     onClick={handleRefreshAccomplishments}
                   >
                     <RefreshCw size={14} /> Sync Completed Tasks into Report
@@ -2530,7 +2314,7 @@ export function Reports() {
             </div>
 
             {/* Right Column: Single-Paragraph Daily Work Report & Reporting Time */}
-            <div style={{ gridColumn: 'span 7', minWidth: 0 }} className="report-chart-col">
+            <div className="report-chart-col reports-col-7">
               <div className="daily-report-studio-card">
                 {/* 1. Header with Status & Top Quick Actions */}
                 <div className="daily-report-studio-header">
@@ -2758,18 +2542,18 @@ export function Reports() {
                 </div>
 
                 {/* 3. The One Single Paragraph Box */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <div className="reports-paragraph-section">
+                  <div className="reports-paragraph-header">
                     <div>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      <div className="reports-paragraph-title">
                         Today's Work Report (Single Paragraph)
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      <div className="reports-paragraph-sub">
                         Write your complete daily work summary for {formattedSelectedDay} below
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div className="reports-paragraph-actions">
                       <button
                         type="button"
                         className="btn-auto-draft btn-no-print"
@@ -2783,58 +2567,33 @@ export function Reports() {
 
                   <textarea
                     rows={14}
-                    className="daily-report-textarea"
+                    className="daily-report-textarea reports-textarea-box"
                     placeholder="Enter your daily work report here..."
                     value={dailyReportText}
                     onChange={(e) => setDailyReportText(e.target.value)}
-                    style={{
-                      minHeight: '280px',
-                      lineHeight: '1.6',
-                      fontSize: '0.86rem',
-                      fontFamily: 'inherit',
-                    }}
                   />
                 </div>
 
                 {/* 4. Bottom Actions & Confirmation Footer */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingTop: '16px',
-                    borderTop: '1px solid var(--border-color)',
-                    flexWrap: 'wrap',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                <div className="reports-studio-footer">
+                  <div className="reports-studio-footer-meta">
                     <span>📅 <strong>{formattedSelectedDay}</strong></span>
                     <span>·</span>
                     <span>🕒 <strong>{reportingTime}</strong></span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div className="reports-studio-footer-btns">
                     <button
                       type="button"
-                      className="btn btn-ghost btn-sm btn-no-print"
+                      className="btn btn-ghost btn-sm btn-no-print reports-copy-btn"
                       onClick={handleCopyStandup}
-                      style={{ padding: '8px 14px', fontSize: '0.84rem', fontWeight: 600 }}
                     >
                       <Copy size={14} /> Copy Standup
                     </button>
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm btn-no-print"
+                      className="btn btn-primary btn-sm btn-no-print reports-save-btn"
                       onClick={handleSaveReport}
-                      style={{
-                        padding: '8px 22px',
-                        fontSize: '0.86rem',
-                        fontWeight: 800,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
                     >
                       <Save size={15} /> Save Daily Report
                     </button>
@@ -2847,42 +2606,22 @@ export function Reports() {
           {/* ========================================================================= */}
           {/* 3. SUBMITTED DAILY REPORTS ARCHIVE CTA & QUICK STRIP                      */}
           {/* ========================================================================= */}
-          <div className="card" style={{ padding: '22px 26px', marginTop: '16px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '14px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div
-                  style={{
-                    width: '42px',
-                    height: '42px',
-                    borderRadius: '10px',
-                    background: 'rgba(var(--primary-rgb, 16, 185, 129), 0.12)',
-                    color: 'var(--primary-color)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
+          <div className="card reports-archive-cta-card">
+            <div className="reports-archive-cta-top">
+              <div className="reports-archive-cta-left">
+                <div className="reports-archive-cta-icon">
                   <Archive size={20} />
                 </div>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+                  <div className="reports-archive-cta-title-row">
+                    <h3 className="reports-archive-cta-title">
                       Submitted Daily Work Reports Archive
                     </h3>
-                    <span className="badge badge-primary" style={{ fontSize: '0.72rem' }}>
+                    <span className="badge badge-primary reports-archive-count-badge">
                       {dailyReports.length} {dailyReports.length === 1 ? 'Report' : 'Reports'}
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <span className="reports-archive-cta-desc">
                     All past daily standup logs, velocity statuses, and accomplishments are organized on a dedicated page with Cards, Table, and Timeline views.
                   </span>
                 </div>
@@ -2893,16 +2632,7 @@ export function Reports() {
 
             {/* Recent Reports Quick Strip */}
             {dailyReports.length > 0 && (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                  gap: '12px',
-                  marginTop: '16px',
-                  paddingTop: '16px',
-                  borderTop: '1px solid var(--border-color)',
-                }}
-              >
+              <div className="reports-archive-quick-strip">
                 {dailyReports.slice(0, 3).map((r) => {
                   const moodMeta = MOOD_METADATA[r.mood] || MOOD_METADATA.productive;
                   const formattedDate = formatDate(r.date, {
@@ -2915,37 +2645,24 @@ export function Reports() {
                     <div
                       key={r.id || r.date}
                       onClick={() => navigate('/archive')}
-                      style={{
-                        padding: '10px 14px',
-                        borderRadius: 'var(--radius-md)',
-                        background: 'var(--page-bg)',
-                        border: '1px solid var(--border-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                      }}
-                      className="history-report-card"
+                      className="history-report-card reports-history-card"
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="reports-history-card-left">
                         <Calendar size={13} color="var(--primary-color)" />
-                        <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        <span className="reports-history-card-date">
                           {formattedDate}
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                      <div className="reports-history-card-right">
+                        <span className="reports-history-card-hours">
                           {r.hoursLogged || '7.0'}h
                         </span>
                         <span
-                          className="badge"
+                          className="badge reports-mood-badge"
                           style={{
                             background: moodMeta.bg,
                             color: moodMeta.color,
-                            fontSize: '0.68rem',
-                            padding: '1px 6px',
                           }}
                         >
                           {moodMeta.emoji} {moodMeta.label}
@@ -2966,36 +2683,17 @@ export function Reports() {
       {activeTab === 'analytics' && (
         <>
           {/* Global Time Range Selector */}
-          <div
-            className="card"
-            style={{
-              padding: '16px 24px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '12px',
-            }}
-          >
+          <div className="card reports-analytics-header">
             <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <h2 className="reports-analytics-title">
                 Comprehensive Metrics & Distribution
               </h2>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+              <span className="reports-analytics-subtitle">
                 Select aggregate time range for macro analysis
               </span>
             </div>
 
-            <div
-              style={{
-                display: 'flex',
-                background: 'var(--page-bg)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-md)',
-                padding: '3px',
-                gap: '2px',
-              }}
-            >
+            <div className="reports-segmented-toggle">
               {[
                 { id: 'today', label: 'Today' },
                 { id: 'week', label: 'This Week' },
@@ -3015,61 +2713,48 @@ export function Reports() {
           </div>
 
           {/* KPI Summary Cards */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-              gap: '16px',
-            }}
-          >
-            <div className="card" style={{ padding: '18px 22px' }}>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+          <div className="reports-kpi-grid">
+            <div className="card reports-kpi-card">
+              <div className="reports-kpi-label">
                 Total Tasks
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, marginTop: '4px' }}>
+              <div className="reports-kpi-value">
                 {analyticsStats.total}
               </div>
             </div>
 
-            <div className="card" style={{ padding: '18px 22px' }}>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <div className="card reports-kpi-card">
+              <div className="reports-kpi-label">
                 Completion Rate
               </div>
-              <div
-                style={{
-                  fontSize: '1.8rem',
-                  fontWeight: 800,
-                  color: 'var(--primary-color)',
-                  marginTop: '4px',
-                }}
-              >
+              <div className="reports-kpi-value reports-kpi-value--primary">
                 {analyticsStats.percentage}%
               </div>
             </div>
 
-            <div className="card" style={{ padding: '18px 22px' }}>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <div className="card reports-kpi-card">
+              <div className="reports-kpi-label">
                 Completed Tasks
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--success)', marginTop: '4px' }}>
+              <div className="reports-kpi-value reports-kpi-value--success">
                 {analyticsStats.completed}
               </div>
             </div>
 
-            <div className="card" style={{ padding: '18px 22px' }}>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <div className="card reports-kpi-card">
+              <div className="reports-kpi-label">
                 Pending Tasks
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--warning)', marginTop: '4px' }}>
+              <div className="reports-kpi-value reports-kpi-value--warning">
                 {analyticsStats.pending}
               </div>
             </div>
 
-            <div className="card" style={{ padding: '18px 22px' }}>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+            <div className="card reports-kpi-card">
+              <div className="reports-kpi-label">
                 Overdue Tasks
               </div>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--danger)', marginTop: '4px' }}>
+              <div className="reports-kpi-value reports-kpi-value--danger">
                 {analyticsStats.overdue}
               </div>
             </div>
@@ -3077,55 +2762,27 @@ export function Reports() {
 
           {/* DEDICATED MODULE: DAYS REPORTING (DAY-BY-DAY BREAKDOWN) */}
           <section
-            className="card"
-            style={{
-              padding: '28px',
-              background: 'var(--card-bg)',
-              border: '1.5px solid var(--border-color)',
-              boxShadow: 'var(--shadow-md)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '24px',
-            }}
+            className="card reports-days-module"
             id="days-reporting-module"
           >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '16px',
-                borderBottom: '1px solid var(--border-color)',
-                paddingBottom: '20px',
-              }}
-            >
+            <div className="reports-days-module-header">
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="badge badge-primary" style={{ padding: '4px 10px' }}>
+                <div className="reports-days-badge-row">
+                  <span className="badge badge-primary reports-days-badge">
                     <Calendar size={13} />
                     Days Reporting Breakdown
                   </span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  <span className="reports-days-badge-sub">
                     Granular Daily Performance
                   </span>
                 </div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '6px' }}>
+                <h2 className="reports-days-module-title">
                   Day-by-Day Detailed Productivity
                 </h2>
               </div>
 
               {/* Days Reporting Range Toggle */}
-              <div
-                style={{
-                  display: 'flex',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '3px',
-                  gap: '2px',
-                }}
-              >
+              <div className="reports-segmented-toggle">
                 {[
                   { id: '7days', label: 'Last 7 Days' },
                   { id: '14days', label: 'Last 14 Days' },
@@ -3144,65 +2801,31 @@ export function Reports() {
             </div>
 
             {/* Days Module Quick Metrics */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                gap: '14px',
-              }}
-            >
-              <div
-                style={{
-                  padding: '14px 18px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Avg. Completed / Day</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--primary-color)', marginTop: '2px' }}>
+            <div className="reports-days-metrics-grid">
+              <div className="reports-days-metric-box">
+                <div className="reports-days-metric-label">Avg. Completed / Day</div>
+                <div className="reports-days-metric-val reports-days-metric-val--primary">
                   {daysReport.avgCompletedPerDay} tasks
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '14px 18px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Most Productive Day</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--success)', marginTop: '2px' }}>
+              <div className="reports-days-metric-box">
+                <div className="reports-days-metric-label">Most Productive Day</div>
+                <div className="reports-days-metric-val reports-days-metric-val--success">
                   {daysReport.bestDay.dayName} ({daysReport.bestDay.count} done)
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '14px 18px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Active Logged Days</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px' }}>
+              <div className="reports-days-metric-box">
+                <div className="reports-days-metric-label">Active Logged Days</div>
+                <div className="reports-days-metric-val reports-days-metric-val--text">
                   {daysReport.daysWithTasksCount} of {daysReport.days.length} days
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '14px 18px',
-                  borderRadius: 'var(--radius-md)',
-                  background: 'var(--page-bg)',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Selected Day Focus</div>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--primary-color)', marginTop: '2px' }}>
+              <div className="reports-days-metric-box">
+                <div className="reports-days-metric-label">Selected Day Focus</div>
+                <div className="reports-days-metric-val reports-days-metric-val--primary">
                   {selectedDayAnalyticsData?.fullDate || 'Select a day'}
                 </div>
               </div>
@@ -3210,10 +2833,10 @@ export function Reports() {
 
             {/* Days Interactive Chart */}
             <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px' }}>
+              <h3 className="reports-section-subtitle">
                 Daily Tasks Breakdown (Click any bar to inspect day details)
               </h3>
-              <div style={{ width: '100%', height: 260 }}>
+              <div className="reports-chart-box-260">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={daysReport.days.slice().reverse()}
@@ -3242,85 +2865,52 @@ export function Reports() {
             </div>
 
             {/* Day-by-Day Table & Day Inspector (2-Column Grid) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '20px' }}>
+            <div className="reports-days-split-grid">
               {/* Left Column: Days List / Table (7 cols) */}
-              <div style={{ gridColumn: 'span 7' }} className="report-chart-col">
-                <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '12px' }}>
+              <div className="report-chart-col reports-col-7">
+                <h3 className="reports-section-subtitle">
                   Days Performance Log ({daysReport.days.length} Days)
                 </h3>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                    maxHeight: '440px',
-                    overflowY: 'auto',
-                    paddingRight: '6px',
-                  }}
-                >
+                <div className="reports-days-list">
                   {daysReport.days.map((day) => {
                     const isSelected = selectedAnalyticsDate === day.dateStr;
                     return (
                       <div
                         key={day.dateStr}
                         onClick={() => setSelectedAnalyticsDate(day.dateStr)}
-                        style={{
-                          padding: '12px 16px',
-                          borderRadius: 'var(--radius-md)',
-                          background: isSelected ? 'var(--primary-light)' : 'var(--page-bg)',
-                          border: `1.5px solid ${isSelected ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '12px',
-                          transition: 'all 0.15s ease',
-                        }}
-                        className="day-report-row"
+                        className={`day-report-row reports-day-row ${isSelected ? 'reports-day-row--selected' : ''}`}
                       >
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div className="reports-cell-title-row">
                             <strong
-                              style={{
-                                fontSize: '0.92rem',
-                                color: isSelected ? 'var(--primary-color)' : 'var(--text-primary)',
-                              }}
+                              className={`reports-day-row-title ${isSelected ? 'reports-day-row-title--selected' : ''}`}
                             >
                               {day.dayName}, {day.fullDate}
                             </strong>
                             {day.isToday && (
-                              <span className="badge badge-success" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
+                              <span className="badge badge-success reports-day-today-badge">
                                 Today
                               </span>
                             )}
                           </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              gap: '10px',
-                              fontSize: '0.78rem',
-                              color: 'var(--text-muted)',
-                              marginTop: '4px',
-                            }}
-                          >
+                          <div className="reports-day-row-stats">
                             <span>Total: {day.total}</span>
-                            <span style={{ color: 'var(--success)' }}>✓ {day.completed}</span>
-                            <span style={{ color: 'var(--primary-color)' }}>⏳ {day.pending}</span>
-                            {day.overdue > 0 && <span style={{ color: 'var(--danger)' }}>⚠️ {day.overdue}</span>}
+                            <span className="reports-day-stat-done">✓ {day.completed}</span>
+                            <span className="reports-day-stat-pending">⏳ {day.pending}</span>
+                            {day.overdue > 0 && <span className="reports-day-stat-overdue">⚠️ {day.overdue}</span>}
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0 }}>
-                          <div style={{ textAlign: 'right', minWidth: '60px' }}>
-                            <div style={{ fontSize: '0.92rem', fontWeight: 800, color: day.gradeColor }}>
+                        <div className="reports-day-row-right">
+                          <div className="reports-day-grade-box">
+                            <div className="reports-day-grade-pct" style={{ color: day.gradeColor }}>
                               {day.percentage}%
                             </div>
-                            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{day.grade}</div>
+                            <div className="reports-day-grade-label">{day.grade}</div>
                           </div>
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+                            className="btn btn-ghost btn-sm reports-inspect-btn"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedAnalyticsDate(day.dateStr);
@@ -3336,32 +2926,14 @@ export function Reports() {
               </div>
 
               {/* Right Column: Day Detail Inspector (5 cols) */}
-              <div style={{ gridColumn: 'span 5' }} className="report-chart-col">
-                <div
-                  style={{
-                    padding: '20px',
-                    borderRadius: 'var(--radius-lg)',
-                    background: 'var(--page-bg)',
-                    border: '1.5px solid var(--border-color)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '14px',
-                    height: '100%',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="report-chart-col reports-col-5">
+                <div className="reports-day-inspector">
+                  <div className="reports-day-inspector-header">
                     <div>
-                      <div
-                        style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          color: 'var(--text-muted)',
-                          textTransform: 'uppercase',
-                        }}
-                      >
+                      <div className="reports-day-inspector-eyebrow">
                         Day Inspector
                       </div>
-                      <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      <h3 className="reports-day-inspector-title">
                         {selectedDayAnalyticsData?.fullDate || 'Selected Day'}
                       </h3>
                     </div>
@@ -3376,8 +2948,8 @@ export function Reports() {
 
                   {/* Day Progress Summary */}
                   {selectedDayAnalyticsData && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
+                    <div className="reports-day-inspector-progress">
+                      <div className="reports-day-inspector-progress-row">
                         <span>Day Completion</span>
                         <strong style={{ color: selectedDayAnalyticsData.gradeColor }}>
                           {selectedDayAnalyticsData.completed} of {selectedDayAnalyticsData.total} (
@@ -3392,25 +2964,9 @@ export function Reports() {
                   )}
 
                   {/* Day Tasks List */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                      maxHeight: '380px',
-                      overflowY: 'auto',
-                      paddingRight: '4px',
-                    }}
-                  >
+                  <div className="reports-day-inspector-tasks">
                     {!selectedDayAnalyticsData || selectedDayAnalyticsData.tasks.length === 0 ? (
-                      <div
-                        style={{
-                          textAlign: 'center',
-                          padding: '36px 16px',
-                          color: 'var(--text-muted)',
-                          fontSize: '0.88rem',
-                        }}
-                      >
+                      <div className="reports-day-inspector-empty">
                         No tasks were scheduled for {selectedDayAnalyticsData?.fullDate || 'this day'}.
                       </div>
                     ) : (
@@ -3425,38 +2981,25 @@ export function Reports() {
           </section>
 
           {/* Charts Section: 7-Day Trend & Priority Breakdown */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '24px' }}>
+          <div className="reports-charts-grid">
             {/* Daily Completion Trend (Line Chart - 8 cols) */}
-            <div style={{ gridColumn: 'span 8' }} className="report-chart-col">
-              <div className="card" style={{ padding: '20px 24px', borderRadius: '16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
-                      background: 'rgba(23, 105, 255, 0.12)',
-                      color: 'var(--primary-color)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1px solid rgba(23, 105, 255, 0.25)',
-                      flexShrink: 0,
-                    }}
-                  >
+            <div className="report-chart-col reports-col-8">
+              <div className="card reports-trend-card">
+                <div className="reports-chart-header">
+                  <div className="reports-trend-icon-box">
                     <TrendingUp size={18} strokeWidth={2.4} />
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                    <h3 className="reports-trend-title">
                       Weekly Trajectory Trend
                     </h3>
-                    <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <p className="reports-trend-sub">
                       Daily completed vs pending tasks
                     </p>
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 260, marginTop: '16px' }}>
+                <div className="reports-chart-box-260--mt">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={weeklyTrendData}>
                       <XAxis dataKey="day" stroke="var(--text-muted)" fontSize={12} />
@@ -3493,8 +3036,8 @@ export function Reports() {
             </div>
 
             {/* Priority-wise Distribution (Bar Chart - 4 cols) */}
-            <div style={{ gridColumn: 'span 4' }} className="report-chart-col">
-              <div className="card" style={{ padding: '24px' }}>
+            <div className="report-chart-col reports-col-4">
+              <div className="card reports-card-p24">
                 <div className="card-header-flex">
                   <div>
                     <h3 className="card-title">
@@ -3505,7 +3048,7 @@ export function Reports() {
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 260, marginTop: '16px' }}>
+                <div className="reports-chart-box-260--mt">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={priorityData}>
                       <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={12} />
@@ -3529,8 +3072,8 @@ export function Reports() {
             </div>
 
             {/* Category-wise Task Distribution (Pie Chart - 12 cols) */}
-            <div style={{ gridColumn: 'span 12' }}>
-              <div className="card" style={{ padding: '24px' }}>
+            <div className="reports-col-12">
+              <div className="card reports-card-p24">
                 <div className="card-header-flex">
                   <div>
                     <h3 className="card-title">
@@ -3541,17 +3084,10 @@ export function Reports() {
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                    gap: '20px',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div style={{ width: '100%', height: 260 }}>
+                <div className="reports-cat-dist-grid">
+                  <div className="reports-chart-box-260">
                     {categoryData.length === 0 ? (
-                      <div style={{ textAlign: 'center', paddingTop: '100px', color: 'var(--text-muted)' }}>
+                      <div className="reports-cat-empty">
                         No tasks with categories in this range.
                       </div>
                     ) : (
@@ -3584,34 +3120,22 @@ export function Reports() {
                   </div>
 
                   {/* Category Legend & Completion stats */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div className="reports-cat-legend-list">
                     {categoryData.map((c) => (
                       <div
                         key={c.name}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '8px 12px',
-                          background: 'var(--page-bg)',
-                          borderRadius: 'var(--radius-sm)',
-                          border: '1px solid var(--border-subtle)',
-                        }}
+                        className="reports-cat-legend-row"
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div className="reports-cell-title-row">
                           <span
-                            style={{
-                              width: '10px',
-                              height: '10px',
-                              borderRadius: '50%',
-                              backgroundColor: c.color,
-                            }}
+                            className="reports-cat-legend-dot"
+                            style={{ backgroundColor: c.color }}
                           />
-                          <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>{c.name}</span>
+                          <span className="reports-cat-legend-name">{c.name}</span>
                         </div>
-                        <div style={{ display: 'flex', gap: '14px', fontSize: '0.82rem' }}>
-                          <span style={{ color: 'var(--text-secondary)' }}>{c.value} tasks</span>
-                          <strong style={{ color: 'var(--success)' }}>{c.rate}% completed</strong>
+                        <div className="reports-cat-legend-stats">
+                          <span className="reports-cat-legend-count">{c.value} tasks</span>
+                          <strong className="reports-cat-legend-rate">{c.rate}% completed</strong>
                         </div>
                       </div>
                     ))}
@@ -3622,30 +3146,18 @@ export function Reports() {
           </div>
 
           {/* Work Timer Chart - New Chart Showing Daily Timer Hours */}
-          <div style={{ gridColumn: 'span 12', marginTop: '24px' }}>
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      borderRadius: '10px',
-                      background: 'rgba(245, 158, 11, 0.14)',
-                      color: '#F59E0B',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '1px solid rgba(245, 158, 11, 0.35)',
-                    }}
-                  >
+          <div className="reports-col-12--mt">
+            <div className="card reports-card-p24">
+              <div className="reports-timer-header">
+                <div className="reports-chart-header">
+                  <div className="reports-timer-icon-box">
                     <Timer size={20} strokeWidth={2.4} />
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    <h3 className="reports-timer-title">
                       Work Timer Daily Trend (Last 30 Days)
                     </h3>
-                    <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <p className="reports-timer-sub">
                       Daily focused work hours tracked via timer sessions — click bar to view session details
                     </p>
                   </div>
@@ -3662,7 +3174,7 @@ export function Reports() {
                 </button>
               </div>
 
-              <div style={{ width: '100%', height: 280 }}>
+              <div className="reports-chart-box-280">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={workTimerChartData}
@@ -3726,33 +3238,22 @@ export function Reports() {
               </div>
 
               {/* Summary Stats */}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  gap: '24px',
-                  marginTop: '16px',
-                  paddingTop: '16px',
-                  borderTop: '1px solid var(--border-color)',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="reports-timer-summary-footer">
+                <div className="reports-timer-summary-item">
                   <Timer size={14} color="#F59E0B" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <span className="reports-timer-summary-text">
                     Total: {workTimerChartData.reduce((acc, d) => acc + d.hours, 0).toFixed(1)} hrs
                   </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="reports-timer-summary-item">
                   <Zap size={14} color="#38BDF8" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <span className="reports-timer-summary-text">
                     Avg/Day: {(workTimerChartData.reduce((acc, d) => acc + d.hours, 0) / 30).toFixed(1)} hrs
                   </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="reports-timer-summary-item">
                   <Calendar size={14} color="#10B981" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <span className="reports-timer-summary-text">
                     Active Days: {workTimerChartData.filter(d => d.hours > 0).length} / 30
                   </span>
                 </div>

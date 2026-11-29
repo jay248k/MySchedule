@@ -1,0 +1,40 @@
+/* ==========================================================================
+   NotFound Page Styles
+   ========================================================================== */
+
+.not-found-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  gap: 16px;
+}
+
+.not-found-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.not-found-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.not-found-description {
+  color: var(--text-secondary);
+  max-width: 420px;
+  font-size: 0.95rem;
+}
+
+.not-found-btn {
+  margin-top: 8px;
+}

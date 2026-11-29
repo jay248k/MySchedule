@@ -539,14 +539,11 @@ export function HabitsPage() {
       {/* 2. Overview Compact Stats Strip */}
       <div className="habits-stats-strip card">
         <div className="habits-stat-strip-item">
-          <div
-            className="habits-stat-mini-icon"
-            style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981' }}
-          >
+          <div className="habits-stat-mini-icon habits-stat-mini-icon--emerald">
             <Flame size={14} />
           </div>
           <div>
-            <div className="habits-stat-val-inline" style={{ color: '#10B981' }}>
+            <div className="habits-stat-val-inline habits-stat-val-inline--emerald">
               {overallStats.maxCurrentStreak} {overallStats.maxCurrentStreak === 1 ? 'Day' : 'Days'}
             </div>
             <div className="habits-stat-lbl-inline">Active Streak</div>
@@ -554,14 +551,11 @@ export function HabitsPage() {
         </div>
 
         <div className="habits-stat-strip-item">
-          <div
-            className="habits-stat-mini-icon"
-            style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' }}
-          >
+          <div className="habits-stat-mini-icon habits-stat-mini-icon--amber">
             <Trophy size={14} />
           </div>
           <div>
-            <div className="habits-stat-val-inline" style={{ color: '#F59E0B' }}>
+            <div className="habits-stat-val-inline habits-stat-val-inline--amber">
               {overallStats.maxBestStreak} {overallStats.maxBestStreak === 1 ? 'Day' : 'Days'}
             </div>
             <div className="habits-stat-lbl-inline">Best Streak</div>
@@ -569,14 +563,11 @@ export function HabitsPage() {
         </div>
 
         <div className="habits-stat-strip-item">
-          <div
-            className="habits-stat-mini-icon"
-            style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3B82F6' }}
-          >
+          <div className="habits-stat-mini-icon habits-stat-mini-icon--blue">
             <Target size={14} />
           </div>
           <div>
-            <div className="habits-stat-val-inline" style={{ color: '#3B82F6' }}>
+            <div className="habits-stat-val-inline habits-stat-val-inline--blue">
               {overallStats.monthlyCompliance}%
             </div>
             <div className="habits-stat-lbl-inline">Month Rate</div>
@@ -584,14 +575,11 @@ export function HabitsPage() {
         </div>
 
         <div className="habits-stat-strip-item">
-          <div
-            className="habits-stat-mini-icon"
-            style={{ background: 'rgba(139, 92, 246, 0.15)', color: '#8B5CF6' }}
-          >
+          <div className="habits-stat-mini-icon habits-stat-mini-icon--purple">
             <CheckCircle2 size={14} />
           </div>
           <div>
-            <div className="habits-stat-val-inline" style={{ color: '#8B5CF6' }}>
+            <div className="habits-stat-val-inline habits-stat-val-inline--purple">
               {overallStats.totalCheckinsThisMonth}
             </div>
             <div className="habits-stat-lbl-inline">Check-Ins</div>
@@ -622,11 +610,8 @@ export function HabitsPage() {
                   title={isDone ? 'Completed today! Click to uncheck' : 'Click to complete for today'}
                 >
                   <div
-                    style={{
-                      color: habit.color || '#10B981',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
+                    className="habits-quick-chip-icon"
+                    style={{ color: habit.color || '#10B981' }}
                   >
                     <IconComp size={14} />
                   </div>
@@ -691,19 +676,18 @@ export function HabitsPage() {
             </button>
           </div>
 
-          <div style={{ position: 'relative', width: '220px', display: 'flex', alignItems: 'center' }}>
+          <div className="habits-search-wrap">
             <Search
               size={14}
               color="var(--text-muted)"
-              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+              className="habits-search-icon"
             />
             <input
               type="text"
               placeholder="Search habits"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="form-input"
-              style={{ paddingLeft: '38px', borderRadius: '999px', fontSize: '0.82rem' }}
+              className="form-input habits-search-input"
             />
           </div>
         </div>
@@ -711,20 +695,17 @@ export function HabitsPage() {
 
       {/* 5. Individual Habit Calendar Cards */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+        <div className="habits-loading-state">
           <Sparkles size={28} color="#10B981" className="mx-auto mb-2 animate-spin" />
           <div>Loading individual habit calendars and streaks...</div>
         </div>
       ) : filteredHabits.length === 0 ? (
-        <div
-          className="card"
-          style={{ textAlign: 'center', padding: '50px 20px', borderRadius: '16px' }}
-        >
-          <Flame size={48} color="#10B981" style={{ opacity: 0.5, margin: '0 auto 12px' }} />
-          <h3 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>
+        <div className="card habits-empty-state">
+          <Flame size={48} color="#10B981" className="habits-empty-icon" />
+          <h3 className="habits-empty-title">
             No habits found
           </h3>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+          <p className="habits-empty-desc">
             Start building your daily streaks. Create a habit like "Wake up at 5:00 AM".
           </p>
           <button onClick={handleOpenAdd} className="habits-btn-add mx-auto mt-4">
@@ -744,11 +725,8 @@ export function HabitsPage() {
             return (
               <div
                 key={habit.id}
-                className="habit-calendar-card card"
-                style={{
-                  borderLeftColor: habit.color || '#10B981',
-                  borderLeftWidth: '5px',
-                }}
+                className="habit-calendar-card habit-calendar-card--colored card"
+                style={{ borderLeftColor: habit.color || '#10B981' }}
               >
                 {/* Header */}
                 <div className="habit-card-header">
@@ -787,7 +765,7 @@ export function HabitsPage() {
                         )}
 
                         {habit.description && (
-                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          <span className="habit-desc-text">
                             • {habit.description}
                           </span>
                         )}
@@ -818,28 +796,28 @@ export function HabitsPage() {
                 {/* Streak & Performance Header (Directly above the calendar) */}
                 <div className="habit-streak-strip">
                   <div className="habit-streak-col">
-                    <div className="habit-streak-val" style={{ color: '#10B981' }}>
+                    <div className="habit-streak-val habit-streak-val--emerald">
                       <Flame size={18} /> {currentStreak} {currentStreak === 1 ? 'Day' : 'Days'}
                     </div>
                     <div className="habit-streak-lbl">Current Streak</div>
                   </div>
 
                   <div className="habit-streak-col">
-                    <div className="habit-streak-val" style={{ color: '#F59E0B' }}>
+                    <div className="habit-streak-val habit-streak-val--amber">
                       <Trophy size={18} /> {bestStreak} {bestStreak === 1 ? 'Day' : 'Days'}
                     </div>
                     <div className="habit-streak-lbl">Best Streak</div>
                   </div>
 
                   <div className="habit-streak-col">
-                    <div className="habit-streak-val" style={{ color: '#3B82F6' }}>
+                    <div className="habit-streak-val habit-streak-val--blue">
                       <Target size={18} /> {thisMonthCount} Days
                     </div>
                     <div className="habit-streak-lbl">This Month Completed</div>
                   </div>
 
                   <div className="habit-streak-col">
-                    <div className="habit-streak-val" style={{ color: 'var(--text-primary)' }}>
+                    <div className="habit-streak-val habit-streak-val--primary">
                       <CheckCircle2 size={18} color="var(--primary-color)" /> {totalCount} Days
                     </div>
                     <div className="habit-streak-lbl">All-Time Check-Ins</div>
@@ -860,18 +838,7 @@ export function HabitsPage() {
           <div className="habit-modal-card card" onClick={(e) => e.stopPropagation()}>
             <div className="habit-modal-header">
               <div className="flex items-center gap-2.5">
-                <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                    color: '#10B981',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+                <div className="habit-modal-icon-box">
                   <Flame size={18} />
                 </div>
                 <div>
@@ -966,12 +933,16 @@ export function HabitsPage() {
                         key={ic.id}
                         type="button"
                         onClick={() => setFormIcon(ic.id)}
-                        className="btn-icon p-2 rounded-lg border transition-all"
-                        style={{
-                          borderColor: isSelected ? formColor : 'var(--border-color)',
-                          backgroundColor: isSelected ? `${formColor}22` : 'var(--page-bg)',
-                          color: isSelected ? formColor : 'var(--text-secondary)',
-                        }}
+                        className="btn-icon p-2 rounded-lg border transition-all habit-icon-picker-btn"
+                        style={
+                          isSelected
+                            ? {
+                                borderColor: formColor,
+                                backgroundColor: `${formColor}22`,
+                                color: formColor,
+                              }
+                            : undefined
+                        }
                         title={ic.label}
                       >
                         <Comp size={18} />
@@ -996,17 +967,7 @@ export function HabitsPage() {
               </div>
 
               {/* Footer */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-end',
-                  gap: '10px',
-                  marginTop: '10px',
-                  paddingTop: '14px',
-                  borderTop: '1px solid var(--border-color)',
-                }}
-              >
+              <div className="habit-modal-footer">
                 <button
                   type="button"
                   className="btn btn-secondary"

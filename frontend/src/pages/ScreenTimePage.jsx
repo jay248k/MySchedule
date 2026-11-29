@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { getTodayDateString } from '../utils/dateUtils';
 import { CustomSelect } from '../components/common/CustomSelect';
 import '../styles/pages/dashboard.css';
+import '../styles/pages/screen-time-page.css';
 
 const APP_COLOR_PALETTE = ['#EC4899', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4', '#6366F1'];
 
@@ -337,65 +338,28 @@ export function ScreenTimePage() {
   }, [dailyEntries, todayStr]);
 
   return (
-    <div style={{ padding: '16px 20px', maxWidth: '1440px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div className="st-page">
       {/* Theme-Matched Header Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '12px 16px',
-          borderRadius: '12px',
-          background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%)',
-          border: '1px solid rgba(236, 72, 153, 0.25)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'rgba(236, 72, 153, 0.18)',
-              border: '1px solid rgba(236, 72, 153, 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#EC4899',
-              flexShrink: 0,
-            }}
-          >
+      <div className="st-header-banner">
+        <div className="st-header-left">
+          <div className="st-header-icon">
             <Smartphone size={18} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h1 className="st-header-title">
               Mobile Screen Time Manager
             </h1>
-            <p style={{ margin: '1px 0 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+            <p className="st-header-subtitle">
               Log daily Total Screen Time and individual app breakdowns.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="st-header-actions">
           <button
             type="button"
             onClick={() => setIsManageAppsModalOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 12px',
-              borderRadius: '8px',
-              background: 'var(--card-bg)',
-              color: 'var(--text-primary)',
-              fontWeight: 700,
-              fontSize: '0.78rem',
-              border: '1px solid var(--border-color)',
-              cursor: 'pointer',
-            }}
+            className="st-btn-manage-apps"
           >
             <Layers size={14} />
             <span>Manage Apps ({dynamicApps.length})</span>
@@ -404,20 +368,7 @@ export function ScreenTimePage() {
           <button
             type="button"
             onClick={openNewTotalModal}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              background: '#EC4899',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.8rem',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '0 2px 10px rgba(236, 72, 153, 0.28)',
-            }}
+            className="st-btn-add-total"
           >
             <Plus size={14} />
             <span>Add Total Screen Time</span>
@@ -426,7 +377,7 @@ export function ScreenTimePage() {
       </div>
 
       {/* KPI Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
+      <div className="st-kpi-grid">
         {[
           { label: "Today's Total Screen Time", value: stats.todayTotal, sub: `${stats.todayApps} apps added today`, color: '#EC4899', icon: <Smartphone size={16} /> },
           { label: 'Average Daily Screen Time', value: stats.avgDaily, sub: `Across ${stats.totalDays} logged days`, color: '#8B5CF6', icon: <Clock size={16} /> },
@@ -434,35 +385,21 @@ export function ScreenTimePage() {
         ].map((kpi) => (
           <div
             key={kpi.label}
-            style={{
-              padding: '11px 14px',
-              borderRadius: '11px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '11px',
-            }}
+            className="st-kpi-card"
           >
             <div
+              className="st-kpi-icon"
               style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '9px',
                 background: `${kpi.color}18`,
                 color: kpi.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
               }}
             >
               {kpi.icon}
             </div>
             <div>
-              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{kpi.label}</div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.2 }}>{kpi.value}</div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{kpi.sub}</div>
+              <div className="st-kpi-label">{kpi.label}</div>
+              <div className="st-kpi-value">{kpi.value}</div>
+              <div className="st-kpi-sub">{kpi.sub}</div>
             </div>
           </div>
         ))}
@@ -470,103 +407,50 @@ export function ScreenTimePage() {
 
       {/* Daily Total Screen Time Cards */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '50px', color: 'var(--text-muted)' }}>
-          <Sparkles size={32} style={{ animation: 'pulse 1.5s infinite', margin: '0 auto 10px' }} />
+        <div className="st-loading">
+          <Sparkles size={32} className="st-loading-icon" />
           <p>Loading screen time records...</p>
         </div>
       ) : dailyEntries.length === 0 ? (
-        <div
-          className="card"
-          style={{
-            padding: '48px 24px',
-            textAlign: 'center',
-            borderRadius: '16px',
-            background: 'var(--card-bg)',
-            border: '1px dashed var(--border-color)',
-          }}
-        >
-          <Smartphone size={40} color="#EC4899" style={{ opacity: 0.6, margin: '0 auto 12px' }} />
-          <h3 style={{ margin: '0 0 6px', fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+        <div className="card st-empty-card">
+          <Smartphone size={40} color="#EC4899" className="st-empty-icon" />
+          <h3 className="st-empty-title">
             No Total Screen Time Logged Yet
           </h3>
-          <p style={{ margin: '0 0 18px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+          <p className="st-empty-desc">
             Start by adding your total mobile screen time for today, then add individual app times underneath it.
           </p>
           <button
             type="button"
             onClick={openNewTotalModal}
-            style={{
-              padding: '10px 20px',
-              borderRadius: '10px',
-              background: '#EC4899',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
+            className="st-empty-btn"
           >
             <Plus size={16} /> Add Total Screen Time
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="st-entries-list">
           {dailyEntries.map((entry) => {
             const pctAllocated = entry.totalMinutes > 0 ? Math.min(100, Math.round((entry.allocatedMinutes / entry.totalMinutes) * 100)) : 0;
             return (
               <div
                 key={entry.id}
-                className="card"
-                style={{
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  background: 'var(--card-bg)',
-                  border: `1px solid ${entry.isOverLimit ? 'rgba(239, 68, 68, 0.35)' : 'var(--border-color)'}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
+                className={`card st-entry-card ${entry.isOverLimit ? 'st-entry-card--over' : ''}`}
               >
                 {/* Card Header: Date, Total Screen Time & Actions */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: '8px',
-                        background: 'rgba(236, 72, 153, 0.12)',
-                        color: '#EC4899',
-                        fontWeight: 800,
-                        fontSize: '0.78rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                      }}
-                    >
+                <div className="st-entry-header">
+                  <div className="st-entry-header-left">
+                    <div className="st-date-badge">
                       <Calendar size={13} />
                       <span>{entry.date}</span>
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '1.08rem', fontWeight: 900, color: 'var(--text-primary)' }}>
+                      <div className="st-total-row">
+                        <span className="st-total-text">
                           Total: {formatDuration(entry.totalMinutes)}
                         </span>
                         {entry.targetLimitMinutes && (
-                          <span
-                            style={{
-                              fontSize: '0.74rem',
-                              fontWeight: 800,
-                              padding: '3px 9px',
-                              borderRadius: '6px',
-                              background: entry.isOverLimit ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.14)',
-                              color: entry.isOverLimit ? '#EF4444' : '#10B981',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
+                          <span className={`st-limit-badge ${entry.isOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
                             {entry.isOverLimit ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
                             {entry.isOverLimit
                               ? `Exceeded ${formatDuration(entry.targetLimitMinutes)} limit by +${entry.exceededMinutes}m`
@@ -575,28 +459,16 @@ export function ScreenTimePage() {
                         )}
                       </div>
                       {entry.notes && (
-                        <p style={{ margin: '3px 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{entry.notes}</p>
+                        <p className="st-entry-notes">{entry.notes}</p>
                       )}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div className="st-entry-actions">
                     <button
                       type="button"
                       onClick={() => openAddAppModal(entry)}
-                      style={{
-                        padding: '7px 14px',
-                        borderRadius: '8px',
-                        background: 'rgba(16, 185, 129, 0.15)',
-                        border: '1px solid rgba(16, 185, 129, 0.35)',
-                        color: '#10B981',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
+                      className="st-btn-add-app"
                     >
                       <Plus size={14} /> Add App Time
                     </button>
@@ -604,14 +476,7 @@ export function ScreenTimePage() {
                       type="button"
                       onClick={() => openEditTotalModal(entry)}
                       title="Edit Total Screen Time"
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: '8px',
-                        background: 'var(--surface-bg)',
-                        border: '1px solid var(--border-color)',
-                        color: 'var(--text-secondary)',
-                        cursor: 'pointer',
-                      }}
+                      className="st-btn-edit-total"
                     >
                       <Edit2 size={14} />
                     </button>
@@ -619,14 +484,7 @@ export function ScreenTimePage() {
                       type="button"
                       onClick={() => handleDeleteTotal(entry.id)}
                       title="Delete Daily Record"
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: '8px',
-                        background: 'rgba(239, 68, 68, 0.1)',
-                        border: '1px solid rgba(239, 68, 68, 0.25)',
-                        color: '#EF4444',
-                        cursor: 'pointer',
-                      }}
+                      className="st-btn-delete-total"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -635,7 +493,7 @@ export function ScreenTimePage() {
 
                 {/* Nested Apps Breakdown Under This Total */}
                 {entry.apps && entry.apps.length > 0 ? (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
+                  <div className="st-apps-grid">
                     {entry.apps.map((app) => {
                       const appKey = (app.appName || '').toLowerCase();
                       const appColor = appColorMap[appKey] || '#EC4899';
@@ -647,63 +505,44 @@ export function ScreenTimePage() {
                       return (
                         <div
                           key={app.id}
-                          style={{
-                            padding: '10px 12px',
-                            borderRadius: '10px',
-                            background: isOverAppLimit ? 'rgba(239, 68, 68, 0.10)' : 'var(--surface-bg)',
-                            border: isOverAppLimit ? '1px solid rgba(239, 68, 68, 0.5)' : '1px solid var(--border-color)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                          }}
+                          className={`st-app-card ${isOverAppLimit ? 'st-app-card--over' : ''}`}
                         >
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: isOverAppLimit ? '#EF4444' : appColor, flexShrink: 0 }} />
-                              <span style={{ fontWeight: 800, fontSize: '0.9rem', color: isOverAppLimit ? '#FCA5A5' : 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div className="st-app-info">
+                            <div className="st-app-title-row">
+                              <span
+                                className={`st-app-dot ${isOverAppLimit ? 'st-app-dot--over' : ''}`}
+                                style={isOverAppLimit ? undefined : { '--app-color': appColor }}
+                              />
+                              <span className={`st-app-name ${isOverAppLimit ? 'st-app-name--over' : ''}`}>
                                 {app.appName}
                               </span>
                               {isOverAppLimit && (
-                                <span
-                                  style={{
-                                    fontSize: '0.68rem',
-                                    fontWeight: 800,
-                                    padding: '2px 6px',
-                                    borderRadius: '5px',
-                                    background: 'rgba(239, 68, 68, 0.2)',
-                                    color: '#EF4444',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '3px',
-                                  }}
-                                >
+                                <span className="st-app-over-badge">
                                   <AlertTriangle size={10} /> +{overByMins}m over ({formatDuration(regLimit)} limit)
                                 </span>
                               )}
                             </div>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
-                              <strong style={{ color: isOverAppLimit ? '#EF4444' : appColor }}>{formatDuration(spent)}</strong> ({sharePct}% of total)
+                            <div className="st-app-meta">
+                              <strong
+                                className={isOverAppLimit ? 'st-app-spent--over' : ''}
+                                style={isOverAppLimit ? undefined : { color: appColor }}
+                              >
+                                {formatDuration(spent)}
+                              </strong> ({sharePct}% of total)
                               {!isOverAppLimit && regLimit !== null && (
-                                <span style={{ color: 'var(--text-muted)', marginLeft: '6px' }}>• Limit: {formatDuration(regLimit)}</span>
+                                <span className="st-app-limit">• Limit: {formatDuration(regLimit)}</span>
                               )}
                             </div>
                             {app.notes && (
-                              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>{app.notes}</div>
+                              <div className="st-app-notes">{app.notes}</div>
                             )}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                          <div className="st-app-actions">
                             <button
                               type="button"
                               onClick={() => openEditAppModal(entry, app)}
                               title="Edit App Time"
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: 'var(--text-secondary)',
-                                cursor: 'pointer',
-                                padding: '4px',
-                              }}
+                              className="st-icon-btn st-icon-btn--secondary"
                             >
                               <Edit2 size={14} />
                             </button>
@@ -711,13 +550,7 @@ export function ScreenTimePage() {
                               type="button"
                               onClick={() => handleDeleteApp(app.id)}
                               title="Remove App"
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: '#EF4444',
-                                cursor: 'pointer',
-                                padding: '4px',
-                              }}
+                              className="st-icon-btn st-icon-btn--danger"
                             >
                               <Trash2 size={14} />
                             </button>
@@ -727,7 +560,7 @@ export function ScreenTimePage() {
                     })}
                   </div>
                 ) : (
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                  <div className="st-no-apps">
                     No apps added under this total yet. Click &quot;+ Add App Time&quot; above to break down which apps used this time.
                   </div>
                 )}
@@ -740,54 +573,31 @@ export function ScreenTimePage() {
       {/* Modal 0: Manage User's Apps in DB */}
       {isManageAppsModalOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
+          className="st-modal-overlay"
           onClick={(e) => { if (e.target === e.currentTarget) setIsManageAppsModalOpen(false); }}
         >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '480px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '18px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div className="card st-modal-card st-modal-card--wide">
+            <div className="st-modal-header">
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>Manage Your Apps</h3>
-                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                <h3 className="st-modal-title">Manage Your Apps</h3>
+                <p className="st-modal-subtitle">
                   Apps added here will appear in the dropdown across all screen time forms.
                 </p>
               </div>
-              <button type="button" onClick={() => setIsManageAppsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setIsManageAppsModalOpen(false)} className="st-modal-close">
                 <X size={20} />
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '12px', borderRadius: '12px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)' }}>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <div className="st-creator-box">
+              <div className="st-creator-row">
                 <input
                   type="text"
                   placeholder="App name (e.g. Instagram, YouTube)"
                   value={newAppNameInput}
                   onChange={(e) => setNewAppNameInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
-                  style={{ flex: '1 1 180px', padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.84rem' }}
+                  className="st-creator-input-name"
                 />
                 <input
                   type="number"
@@ -798,13 +608,13 @@ export function ScreenTimePage() {
                   value={newAppLimitInput}
                   onChange={(e) => setNewAppLimitInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
-                  style={{ width: '96px', padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: '0.84rem' }}
+                  className="st-creator-input-limit"
                 />
                 <button
                   type="button"
                   onClick={handleCreateDynamicApp}
                   disabled={savingNewApp || !newAppNameInput.trim()}
-                  style={{ padding: '8px 14px', borderRadius: '8px', background: editingDynamicAppId ? '#3B82F6' : '#10B981', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', border: 'none', cursor: 'pointer' }}
+                  className={`st-creator-btn-submit ${editingDynamicAppId ? 'st-creator-btn-submit--edit' : ''}`}
                 >
                   {savingNewApp ? 'Saving...' : editingDynamicAppId ? 'Save' : '+ Add App'}
                 </button>
@@ -812,49 +622,44 @@ export function ScreenTimePage() {
                   <button
                     type="button"
                     onClick={handleCancelEditDynamicApp}
-                    style={{ padding: '8px 10px', borderRadius: '8px', background: 'var(--card-bg)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.8rem', border: '1px solid var(--border-color)', cursor: 'pointer' }}
+                    className="st-creator-btn-cancel"
                   >
                     Cancel
                   </button>
                 )}
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+              <div className="st-creator-hint">
                 Set daily limit in minutes (e.g. 30 for 30m, 60 for 1h). Exceeded days highlight in red.
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '260px', overflowY: 'auto' }}>
+            <div className="st-dynamic-apps-list">
               {dynamicApps.length === 0 ? (
-                <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem', margin: '12px 0' }}>
+                <p className="st-dynamic-apps-empty">
                   No apps added yet. Add your first app above!
                 </p>
               ) : (
                 dynamicApps.map((appObj) => (
                   <div
                     key={appObj.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '9px 12px',
-                      borderRadius: '10px',
-                      background: editingDynamicAppId === appObj.id ? 'rgba(59, 130, 246, 0.1)' : 'var(--surface-bg)',
-                      border: editingDynamicAppId === appObj.id ? '1px solid rgba(59, 130, 246, 0.45)' : '1px solid var(--border-color)',
-                    }}
+                    className={`st-dynamic-app-item ${editingDynamicAppId === appObj.id ? 'st-dynamic-app-item--editing' : ''}`}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: appObj.color || '#EC4899', flexShrink: 0 }} />
-                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{appObj.appName}</span>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '2px 7px', borderRadius: '5px', background: 'rgba(139, 92, 246, 0.14)', color: '#A78BFA' }}>
+                    <div className="st-dynamic-app-left">
+                      <span
+                        className="st-dynamic-app-dot"
+                        style={{ '--app-color': appObj.color || '#EC4899' }}
+                      />
+                      <span className="st-dynamic-app-name">{appObj.appName}</span>
+                      <span className="st-dynamic-app-limit">
                         Limit: {formatDuration(appObj.dailyLimitMinutes || 60)}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div className="st-dynamic-app-actions">
                       <button
                         type="button"
                         onClick={() => handleEditDynamicApp(appObj)}
                         title="Edit App & Limit"
-                        style={{ background: 'transparent', border: 'none', color: '#60A5FA', cursor: 'pointer', padding: '4px' }}
+                        className="st-icon-btn st-icon-btn--blue"
                       >
                         <Edit2 size={15} />
                       </button>
@@ -862,7 +667,7 @@ export function ScreenTimePage() {
                         type="button"
                         onClick={(e) => handleDeleteDynamicApp(appObj.id, e)}
                         title="Delete App"
-                        style={{ background: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '4px' }}
+                        className="st-icon-btn st-icon-btn--danger"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -878,51 +683,28 @@ export function ScreenTimePage() {
       {/* Modal 1: Add / Edit Total Screen Time */}
       {isTotalModalOpen && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
+          className="st-modal-overlay"
           onClick={(e) => { if (e.target === e.currentTarget) setIsTotalModalOpen(false); }}
         >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '460px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '18px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(236, 72, 153, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EC4899' }}>
+          <div className="card st-modal-card">
+            <div className="st-modal-header">
+              <div className="st-modal-title-wrap">
+                <div className="st-modal-icon">
                   <Smartphone size={18} />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>Log Total Screen Time</h3>
-                  <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Step 1: Set total daily phone usage</p>
+                  <h3 className="st-modal-title">Log Total Screen Time</h3>
+                  <p className="st-modal-subtitle">Step 1: Set total daily phone usage</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setIsTotalModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setIsTotalModalOpen(false)} className="st-modal-close">
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveTotal} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSaveTotal} className="st-modal-form">
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                <label className="st-form-label">
                   Date <span className="required-star">*</span>
                 </label>
                 <input
@@ -930,13 +712,13 @@ export function ScreenTimePage() {
                   required
                   value={totalForm.date}
                   onChange={(e) => setTotalForm({ ...totalForm, date: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="st-form-input"
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="st-form-grid-2">
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                  <label className="st-form-label">
                     Hours <span className="required-star">*</span>
                   </label>
                   <input
@@ -946,11 +728,11 @@ export function ScreenTimePage() {
                     required
                     value={totalForm.hours}
                     onChange={(e) => setTotalForm({ ...totalForm, hours: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                    className="st-form-input"
                   />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                  <label className="st-form-label">
                     Minutes <span className="required-star">*</span>
                   </label>
                   <input
@@ -960,13 +742,13 @@ export function ScreenTimePage() {
                     required
                     value={totalForm.minutes}
                     onChange={(e) => setTotalForm({ ...totalForm, minutes: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                    className="st-form-input"
                   />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                <label className="st-form-label">
                   Daily Target Limit (Minutes, Optional)
                 </label>
                 <input
@@ -975,29 +757,29 @@ export function ScreenTimePage() {
                   placeholder="e.g. 180 (3 hours)"
                   value={totalForm.targetLimitMinutes}
                   onChange={(e) => setTotalForm({ ...totalForm, targetLimitMinutes: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="st-form-input"
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Notes (Optional)</label>
+                <label className="st-form-label">Notes (Optional)</label>
                 <textarea
                   rows={2}
                   placeholder="Any remarks about today's mobile usage..."
                   value={totalForm.notes}
                   onChange={(e) => setTotalForm({ ...totalForm, notes: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', resize: 'vertical' }}
+                  className="st-form-input st-form-textarea"
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '6px' }}>
-                <button type="button" onClick={() => setIsTotalModalOpen(false)} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '8px' }}>
+              <div className="st-modal-footer">
+                <button type="button" onClick={() => setIsTotalModalOpen(false)} className="btn btn-secondary st-modal-btn-cancel">
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingTotal}
-                  style={{ padding: '8px 20px', borderRadius: '8px', background: '#EC4899', color: '#FFFFFF', fontWeight: 700, border: 'none', cursor: 'pointer' }}
+                  className="st-modal-btn-submit st-modal-btn-submit--pink"
                 >
                   {savingTotal ? 'Saving...' : 'Save Total Screen Time'}
                 </button>
@@ -1010,102 +792,48 @@ export function ScreenTimePage() {
       {/* Modal 2: Add App Time Under Total Screen Time */}
       {appModalTarget && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1000,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
+          className="st-modal-overlay"
           onClick={(e) => { if (e.target === e.currentTarget) setAppModalTarget(null); }}
         >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: '460px',
-              background: 'var(--card-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '18px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div className="card st-modal-card">
+            <div className="st-modal-header">
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                <h3 className="st-modal-title">
                   Add App Under {appModalTarget.date}
                 </h3>
-                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                <p className="st-modal-subtitle">
                   Total: {formatDuration(appModalTarget.totalMinutes)} • Unallocated: {formatDuration(appModalTarget.unallocatedMinutes)}
                 </p>
               </div>
-              <button type="button" onClick={() => setAppModalTarget(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setAppModalTarget(null)} className="st-modal-close">
                 <X size={20} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveApp} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <form onSubmit={handleSaveApp} className="st-modal-form">
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <div className="st-select-app-header">
+                  <label className="st-form-label st-form-label--inline">
                     Select App <span className="required-star">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowNewAppCreator((v) => !v)}
-                    style={{
-                      background: 'rgba(16, 185, 129, 0.12)',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                      color: '#10B981',
-                      borderRadius: '6px',
-                      padding: '3px 9px',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
+                    className="st-btn-toggle-new-app"
                   >
                     <Plus size={12} /> {showNewAppCreator ? 'Close' : 'Add New App'}
                   </button>
                 </div>
 
                 {showNewAppCreator && (
-                  <div
-                    style={{
-                      padding: '10px',
-                      borderRadius: '10px',
-                      background: 'var(--surface-bg)',
-                      border: '1px solid var(--border-color)',
-                      marginBottom: '10px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                  <div className="st-inline-creator-box">
+                    <div className="st-inline-creator-row">
                       <input
                         type="text"
                         placeholder="Enter app name (e.g. Instagram)"
                         value={newAppNameInput}
                         onChange={(e) => setNewAppNameInput(e.target.value)}
-                        style={{
-                          flex: 1,
-                          padding: '7px 10px',
-                          borderRadius: '7px',
-                          background: 'var(--card-bg)',
-                          border: '1px solid var(--border-color)',
-                          color: 'var(--text-primary)',
-                          fontSize: '0.8rem',
-                        }}
+                        className="st-inline-creator-name"
                       />
                       <input
                         type="number"
@@ -1114,30 +842,13 @@ export function ScreenTimePage() {
                         placeholder="Limit (m)"
                         value={newAppLimitInput}
                         onChange={(e) => setNewAppLimitInput(e.target.value)}
-                        style={{
-                          width: '78px',
-                          padding: '7px 8px',
-                          borderRadius: '7px',
-                          background: 'var(--card-bg)',
-                          border: '1px solid var(--border-color)',
-                          color: 'var(--text-primary)',
-                          fontSize: '0.8rem',
-                        }}
+                        className="st-inline-creator-limit"
                       />
                       <button
                         type="button"
                         onClick={handleCreateDynamicApp}
                         disabled={savingNewApp || !newAppNameInput.trim()}
-                        style={{
-                          padding: '7px 12px',
-                          borderRadius: '7px',
-                          background: '#10B981',
-                          color: '#FFFFFF',
-                          fontWeight: 700,
-                          fontSize: '0.76rem',
-                          border: 'none',
-                          cursor: 'pointer',
-                        }}
+                        className="st-inline-creator-save"
                       >
                         {savingNewApp ? 'Saving...' : 'Save App'}
                       </button>
@@ -1158,14 +869,14 @@ export function ScreenTimePage() {
                   showSearch={dynamicApps.length > 4}
                 />
                 {dynamicApps.length === 0 && (
-                  <p style={{ fontSize: '0.74rem', color: '#F59E0B', margin: '6px 0 0' }}>
+                  <p className="st-no-apps-warning">
                     No apps saved yet. Click &quot;+ Add New App&quot; above to add your apps first.
                   </p>
                 )}
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>
+                <label className="st-form-label">
                   Time Spent (HH:MM) <span className="required-star">*</span>
                 </label>
                 <input
@@ -1176,29 +887,29 @@ export function ScreenTimePage() {
                   title="Enter time in HH:MM format (e.g. 00:30 or 01:45)"
                   value={appForm.spentMinutes}
                   onChange={(e) => setAppForm({ ...appForm, spentMinutes: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="st-form-input"
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '6px' }}>Notes (Optional)</label>
+                <label className="st-form-label">Notes (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Reels, study videos, etc."
                   value={appForm.notes}
                   onChange={(e) => setAppForm({ ...appForm, notes: e.target.value })}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                  className="st-form-input"
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '6px' }}>
-                <button type="button" onClick={() => setAppModalTarget(null)} className="btn btn-secondary" style={{ padding: '8px 16px', borderRadius: '8px' }}>
+              <div className="st-modal-footer">
+                <button type="button" onClick={() => setAppModalTarget(null)} className="btn btn-secondary st-modal-btn-cancel">
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingApp}
-                  style={{ padding: '8px 20px', borderRadius: '8px', background: '#10B981', color: '#FFFFFF', fontWeight: 700, border: 'none', cursor: 'pointer' }}
+                  className="st-modal-btn-submit st-modal-btn-submit--green"
                 >
                   {savingApp ? 'Saving...' : 'Add App Time'}
                 </button>

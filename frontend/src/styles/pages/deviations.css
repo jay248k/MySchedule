@@ -748,3 +748,94 @@
 }
 
 
+
+/* Added for DeviationsPage inline-style extraction */
+.deviation-modal-dialog--compact {
+  max-width: 440px;
+}
+
+.deviation-modal-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deviation-reschedule-summary {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deviation-reschedule-eyebrow {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.deviation-reschedule-task-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.deviation-reschedule-original-time {
+  font-size: 0.74rem;
+  color: #F59E0B;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.deviation-presets-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deviation-presets-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.deviation-presets-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.deviation-preset-btn {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+}
+
+.deviation-reschedule-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deviation-label-with-icon--sm {
+  font-size: 0.75rem;
+}
+
+.deviation-reschedule-time-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.deviation-modal-footer--spaced {
+  margin-top: 8px;
+}
+
+.deviation-confirm-reschedule-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

@@ -527,3 +527,39 @@
   background: var(--card-bg);
   border: 1px dashed var(--border-color);
 }
+
+/* Added for RedFlagPage inline-style extraction */
+.redflag-kpi-val--danger {
+  color: #EF4444;
+}
+
+.redflag-kpi-val--success {
+  color: #10B981;
+}
+
+.redflag-kpi-val--warning {
+  color: #F59E0B;
+}
+
+.redflag-kpi-val--info {
+  color: #38BDF8;
+}
+
+.redflag-dense-pct {
+  font-size: 0.72rem;
+  font-weight: 800;
+  width: 32px;
+  text-align: right;
+}
+
+.redflag-slim-fill--high {
+  background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+}
+
+.redflag-slim-fill--mid {
+  background: linear-gradient(90deg, #38BDF8 0%, #0284C7 100%);
+}
+
+.redflag-slim-fill--low {
+  background: linear-gradient(90deg, #EF4444 0%, #DC2626 100%);
+}

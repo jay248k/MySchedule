@@ -1,0 +1,320 @@
+/* MonthlySchedule styles */
+
+.ms-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-header-card {
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ms-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.ms-subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+}
+
+.ms-month-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.ms-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms-nav-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.ms-today-btn {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
+.ms-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ms-view-switcher {
+  display: flex;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.ms-view-btn {
+  text-transform: capitalize;
+  padding: 5px 12px;
+}
+
+.ms-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.ms-stat-card {
+  padding: 12px 18px;
+}
+
+.ms-stat-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.ms-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.ms-stat-value--success {
+  color: var(--success);
+}
+
+.ms-stat-value--warning {
+  color: var(--warning);
+}
+
+.ms-stat-value--danger {
+  color: var(--danger);
+}
+
+.ms-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ms-progress-pct {
+  font-size: 0.92rem;
+}
+
+.ms-filter-bar {
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ms-filter-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-right: 6px;
+}
+
+.ms-cat-btn {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.ms-cat-btn.is-selected {
+  color: #ffffff;
+}
+
+.ms-cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ms-cat-dot.is-selected {
+  background-color: #ffffff;
+}
+
+.ms-cal-event-pill {
+  color: var(--text-primary);
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+.ms-week-view {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ms-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.ms-week-day-card {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-color);
+  background-color: var(--card-bg);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.ms-week-day-card.is-selected {
+  border-color: var(--primary-color);
+  background-color: var(--primary-light);
+}
+
+.ms-week-day-name {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.ms-week-day-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.ms-week-day-count {
+  font-size: 0.7rem;
+}
+
+.ms-week-schedule {
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+}
+
+.ms-week-schedule-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.ms-week-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.ms-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-day-view {
+  padding: 24px;
+}
+
+.ms-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.ms-day-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.ms-day-count {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.ms-day-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.ms-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ms-side-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-side-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.ms-side-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ms-side-view-switcher {
+  display: flex;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+}
+
+.ms-side-view-btn {
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  height: 26px;
+}
+
+.ms-side-add-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  height: 28px;
+}
+
+.ms-side-panel-body {
+  max-height: none;
+  overflow: visible;
+}
+
+.ms-side-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 28px 12px;
+}
+
+.ms-side-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  padding: 2px 0;
+}

@@ -1009,3 +1009,25 @@
     background: rgba(59, 130, 246, 0.1);
   }
 }
+
+/* Added for CurriculumPage inline-style extraction */
+.node-title--done {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.curriculum-delete-plan-btn {
+  color: #EF4444;
+}
+
+.curriculum-sidebar--open {
+  display: block;
+}
+
+.curriculum-sidebar--closed {
+  display: none;
+}
+
+.import-panel--flush {
+  padding: 0;
+}

@@ -17,6 +17,7 @@ import { isTaskOverdue, getTodayDateString, isTaskInNotificationTimeframe } from
 import CancelRemarksModal from '../requests/CancelRemarksModal';
 import RescheduleRequestModal from '../requests/RescheduleRequestModal';
 import AllMissedTasksModal from './AllMissedTasksModal';
+import '../../styles/components/missed-task-floating-popup.css';
 
 export default function MissedTaskFloatingPopup() {
   const {
@@ -234,95 +235,22 @@ export default function MissedTaskFloatingPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.94 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              position: 'fixed',
-              bottom: '20px',
-              right: '20px',
-              zIndex: 9999,
-              width: '320px',
-              maxWidth: 'calc(100vw - 32px)',
-              background: isDark
-                ? 'linear-gradient(135deg, rgba(20, 27, 45, 0.97) 0%, rgba(11, 17, 32, 0.98) 100%)'
-                : 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
-              backdropFilter: 'blur(20px)',
-              border: isDark
-                ? '1px solid rgba(255, 255, 255, 0.12)'
-                : '1px solid #E2E8F0',
-              borderRadius: '14px',
-              padding: '11px 13px',
-              boxShadow: isDark
-                ? '0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(239, 68, 68, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                : '0 16px 36px -6px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(239, 68, 68, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              overflow: 'hidden',
-            }}
+            className={`missed-popup ${isDark ? 'missed-popup--dark' : 'missed-popup--light'}`}
           >
             {/* Subtle ambient lighting accent */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '-45px',
-                left: '-45px',
-                width: '120px',
-                height: '120px',
-                borderRadius: '50%',
-                background: isDark
-                  ? 'radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%)'
-                  : 'radial-gradient(circle, rgba(239, 68, 68, 0.08) 0%, transparent 70%)',
-                pointerEvents: 'none',
-              }}
-            />
+            <div className="missed-popup-glow" />
 
             {/* Header: Attention Pill + Count Badge (if 2+) + Close Button */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                position: 'relative',
-                zIndex: 2,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="missed-popup-header">
+              <div className="missed-popup-header-left">
                 <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '2px 8px',
-                    borderRadius: '9999px',
-                    background: isDark
-                      ? (currentItem.isWorkPaused
-                        ? 'rgba(245, 158, 11, 0.2)'
-                        : currentItem.isRequest
-                        ? 'rgba(245, 158, 11, 0.16)'
-                        : 'rgba(239, 68, 68, 0.16)')
-                      : (currentItem.isWorkPaused
-                        ? '#FEF3C7'
-                        : currentItem.isRequest
-                        ? '#FEF3C7'
-                        : '#FEE2E2'),
-                    border: isDark
-                      ? (currentItem.isWorkPaused
-                        ? '1px solid rgba(245, 158, 11, 0.55)'
-                        : currentItem.isRequest
-                        ? '1px solid rgba(245, 158, 11, 0.35)'
-                        : '1px solid rgba(239, 68, 68, 0.35)')
-                      : (currentItem.isWorkPaused
-                        ? '1px solid #FCD34D'
-                        : currentItem.isRequest
-                        ? '1px solid #FCD34D'
-                        : '1px solid #FCA5A5'),
-                    color: isDark
-                      ? (currentItem.isWorkPaused ? '#FBBF24' : currentItem.isRequest ? '#FBBF24' : '#F87171')
-                      : (currentItem.isWorkPaused ? '#B45309' : currentItem.isRequest ? '#B45309' : '#DC2626'),
-                    fontSize: '0.66rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                  }}
+                  className={`missed-popup-pill ${
+                    currentItem.isWorkPaused
+                      ? 'missed-popup-pill--paused'
+                      : currentItem.isRequest
+                      ? 'missed-popup-pill--request'
+                      : 'missed-popup-pill--overdue'
+                  }`}
                 >
                   {currentItem.isWorkPaused ? (
                     <Clock size={11} strokeWidth={2.6} />
@@ -334,7 +262,7 @@ export default function MissedTaskFloatingPopup() {
               </div>
 
               {/* Top Right: Count Badge (if 2+) & Close Button */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+              <div className="missed-popup-header-right">
                 {items.length >= 2 && (
                   <button
                     type="button"
@@ -343,29 +271,9 @@ export default function MissedTaskFloatingPopup() {
                       setShowAllModal(true);
                     }}
                     title="Click to open all notifications module"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '3px 9px',
-                      borderRadius: '9999px',
-                      background: isDark
-                        ? (currentItem.isWorkPaused ? 'rgba(245, 158, 11, 0.25)' : 'rgba(239, 68, 68, 0.22)')
-                        : (currentItem.isWorkPaused ? '#FEF3C7' : '#FEE2E2'),
-                      border: isDark
-                        ? (currentItem.isWorkPaused ? '1px solid rgba(245, 158, 11, 0.5)' : '1px solid rgba(239, 68, 68, 0.5)')
-                        : (currentItem.isWorkPaused ? '1px solid #FCD34D' : '1px solid #FCA5A5'),
-                      color: isDark
-                        ? (currentItem.isWorkPaused ? '#FDE68A' : '#FECACA')
-                        : (currentItem.isWorkPaused ? '#B45309' : '#DC2626'),
-                      fontSize: '0.68rem',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      boxShadow: isDark
-                        ? '0 2px 6px rgba(0, 0, 0, 0.25)'
-                        : '0 1px 3px rgba(0, 0, 0, 0.08)',
-                    }}
+                    className={`missed-popup-count-btn ${
+                      currentItem.isWorkPaused ? 'missed-popup-count-btn--paused' : 'missed-popup-count-btn--overdue'
+                    }`}
                   >
                     <Layers size={11} strokeWidth={2.5} />
                     <span>{items.length} Notifications</span>
@@ -379,19 +287,7 @@ export default function MissedTaskFloatingPopup() {
                     setIsDismissed(true);
                   }}
                   title="Close notification"
-                  style={{
-                    background: isDark ? 'rgba(255, 255, 255, 0.06)' : '#F1F5F9',
-                    border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #E2E8F0',
-                    color: isDark ? 'rgba(255, 255, 255, 0.65)' : '#475569',
-                    cursor: 'pointer',
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '7px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'all 0.15s ease',
-                  }}
+                  className="missed-popup-close-btn"
                 >
                   <X size={13} strokeWidth={2.4} />
                 </button>
@@ -400,92 +296,50 @@ export default function MissedTaskFloatingPopup() {
 
             {/* Task Title & Details */}
             {currentItem.isWorkPaused ? (
-              <div style={{ position: 'relative', zIndex: 2, padding: '2px 0' }}>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: '0.94rem',
-                    fontWeight: 800,
-                    color: isDark ? '#FFFFFF' : '#0F172A',
-                    lineHeight: 1.35,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    letterSpacing: '-0.01em',
-                  }}
-                >
+              <div className="missed-popup-body">
+                <h3 className="missed-popup-title">
                   ⏸️ Work Paused: {currentItem.reason || 'Break'}
                 </h3>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    marginTop: '3px',
-                    fontSize: '0.74rem',
-                    color: isDark ? 'rgba(255, 255, 255, 0.75)' : '#475569',
-                    fontWeight: 500,
-                  }}
-                >
+                <div className="missed-popup-meta missed-popup-meta--paused">
                   {currentItem.stoppedAt && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <span className="missed-popup-meta-item">
                       <Clock size={11} color="#FBBF24" />
                       Stopped at: {currentItem.stoppedAt}
                     </span>
                   )}
                   {currentItem.accumulatedSeconds > 0 && (
-                    <span style={{ color: isDark ? '#34D399' : '#059669', fontWeight: 700 }}>
+                    <span className="missed-popup-logged">
                       · {(currentItem.accumulatedSeconds / 3600).toFixed(1)}h logged
                     </span>
                   )}
                 </div>
                 {currentItem.remarks && currentItem.remarks !== currentItem.reason && (
-                  <div style={{ fontSize: '0.72rem', color: isDark ? '#94A3B8' : '#64748B', fontStyle: 'italic', marginTop: '2px' }}>
+                  <div className="missed-popup-remarks">
                     "{currentItem.remarks}"
                   </div>
                 )}
               </div>
             ) : (
               <div
-                style={{ position: 'relative', zIndex: 2, padding: '2px 0', cursor: 'pointer' }}
+                className="missed-popup-body missed-popup-body--clickable"
                 onClick={() => setShowAllModal(true)}
                 title="Click to view all notifications in module card"
               >
                 <h3
                   title={currentItem.title}
-                  style={{
-                    margin: 0,
-                    fontSize: '0.94rem',
-                    fontWeight: 800,
-                    color: isDark ? '#FFFFFF' : '#0F172A',
-                    lineHeight: 1.35,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    letterSpacing: '-0.01em',
-                  }}
+                  className="missed-popup-title"
                 >
                   {currentItem.title}
                 </h3>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    marginTop: '3px',
-                    fontSize: '0.74rem',
-                    color: isDark ? 'rgba(255, 255, 255, 0.6)' : '#64748B',
-                    fontWeight: 500,
-                  }}
-                >
+                <div className="missed-popup-meta missed-popup-meta--item">
                   {(currentItem.startTime || currentItem.timeSlot) && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <span className="missed-popup-meta-item">
                       <Clock size={11} color="#38BDF8" />
                       {currentItem.timeSlot || `${currentItem.startTime}${currentItem.endTime ? ` - ${currentItem.endTime}` : ''}`}
                     </span>
                   )}
                   {currentItem.date && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <span className="missed-popup-meta-item">
                       <Calendar size={11} color="#C084FC" />
                       {currentItem.date}
                     </span>
@@ -496,16 +350,7 @@ export default function MissedTaskFloatingPopup() {
 
             {/* Action Buttons: Work Paused / Stopped Timer -> ONLY show Start Timer button; Otherwise: Completed, Reschedule, Cancel */}
             {currentItem.isWorkPaused || currentItem.isWorkSession || currentItem.isTimer ? (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '6px',
-                  marginTop: '2px',
-                  position: 'relative',
-                  zIndex: 2,
-                }}
-              >
+              <div className="missed-popup-paused-actions">
                 <button
                   type="button"
                   id="btn-popup-restart-work"
@@ -517,22 +362,7 @@ export default function MissedTaskFloatingPopup() {
                       message: 'Live session timer is tracking!',
                     });
                   }}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                    color: '#FFFFFF',
-                    fontSize: '0.82rem',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px',
-                    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.4)',
-                  }}
+                  className="missed-popup-start-btn"
                 >
                   <Play size={14} fill="#FFFFFF" />
                   <span>Start Timer</span>
@@ -544,52 +374,18 @@ export default function MissedTaskFloatingPopup() {
                     onClick={() => {
                       setCurrentIndex((prev) => (prev + 1) % items.length);
                     }}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: isDark ? '#93C5FD' : '#2563EB',
-                      fontSize: '0.7rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      textAlign: 'center',
-                      textDecoration: 'underline',
-                      padding: '2px',
-                    }}
+                    className="missed-popup-next-btn"
                   >
                     Next Notification ({items.length - 1} more)
                   </button>
                 )}
               </div>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1.15fr 1.2fr 0.9fr',
-                  gap: '6px',
-                  marginTop: '2px',
-                  position: 'relative',
-                  zIndex: 2,
-                }}
-              >
+              <div className="missed-popup-actions-grid">
                 <button
                   type="button"
                   onClick={() => handleComplete(currentItem)}
-                  style={{
-                    padding: '6px 8px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    background: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
-                    color: '#FFFFFF',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px',
-                    boxShadow: '0 2px 6px rgba(16, 185, 129, 0.35)',
-                    transition: 'opacity 0.15s ease',
-                  }}
+                  className="missed-popup-btn-complete"
                 >
                   <Check size={12} strokeWidth={2.6} />
                   <span>Completed</span>
@@ -598,22 +394,7 @@ export default function MissedTaskFloatingPopup() {
                 <button
                   type="button"
                   onClick={() => setReschedulingItem(currentItem)}
-                  style={{
-                    padding: '6px 8px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    background: 'linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%)',
-                    color: '#FFFFFF',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px',
-                    boxShadow: '0 2px 6px rgba(59, 130, 246, 0.35)',
-                    transition: 'opacity 0.15s ease',
-                  }}
+                  className="missed-popup-btn-reschedule"
                 >
                   <Calendar size={12} strokeWidth={2.4} />
                   <span>Reschedule</span>
@@ -622,21 +403,7 @@ export default function MissedTaskFloatingPopup() {
                 <button
                   type="button"
                   onClick={() => setCancellingItem(currentItem)}
-                  style={{
-                    padding: '6px 6px',
-                    borderRadius: '8px',
-                    border: isDark ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid #FECACA',
-                    background: isDark ? 'rgba(239, 68, 68, 0.12)' : '#FEF2F2',
-                    color: isDark ? '#FCA5A5' : '#DC2626',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '3px',
-                    transition: 'all 0.15s ease',
-                  }}
+                  className="missed-popup-btn-cancel"
                 >
                   <X size={11} strokeWidth={2.6} />
                   <span>Canceled</span>

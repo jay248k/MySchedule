@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { formatTime, formatDate, getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
 import { cookieUtils } from '../../utils/cookieUtils';
+import '../../styles/components/day-google-calendar.css';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
@@ -318,26 +319,15 @@ export function DayGoogleCalendar({
       {/* 1. Google Calendar Header Bar (Timezone & Date Column Header) */}
       <div className="gcal-day-header-bar">
         {/* Timezone cell on left axis with Fit Screen toggle */}
-        <div className="gcal-timezone-cell" style={{ flexDirection: 'column', gap: '3px', padding: '6px 4px' }}>
-          <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+        <div className="gcal-timezone-cell gcal-timezone-cell--styled">
+          <span className="gcal-tz-label">
             GMT+05:30
           </span>
           <button
             type="button"
-            className="btn btn-ghost btn-xs"
+            className={`btn btn-ghost btn-xs gcal-fit-btn ${fitToScreen ? 'gcal-fit-btn--active' : ''}`}
             onClick={toggleFitToScreen}
             title={fitToScreen ? "Currently fit to screen without scrolling" : "Click to fit screen"}
-            style={{
-              fontSize: '0.60rem',
-              fontWeight: 800,
-              padding: '1px 5px',
-              borderRadius: '3px',
-              background: fitToScreen ? 'rgba(var(--primary-rgb, 23, 105, 255), 0.15)' : 'var(--card-hover)',
-              color: fitToScreen ? 'var(--primary-color)' : 'var(--text-muted)',
-              border: '1px solid var(--border-color)',
-              lineHeight: 1.2,
-              whiteSpace: 'nowrap',
-            }}
           >
             {fitToScreen ? 'No Scroll' : 'Scroll'}
           </button>
@@ -345,34 +335,21 @@ export function DayGoogleCalendar({
 
         {/* Date header with day of week & date badge */}
         <div className="gcal-date-column-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '50%',
-                background: isToday ? 'var(--primary-color)' : 'var(--card-hover)',
-                color: isToday ? '#FFFFFF' : 'var(--text-primary)',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: isToday ? '0 4px 10px var(--primary-glow)' : 'none',
-              }}
-            >
-              <span style={{ fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', lineHeight: 1 }}>
+          <div className="gcal-date-header-left">
+            <div className={`gcal-date-badge ${isToday ? 'gcal-date-badge--today' : ''}`}>
+              <span className="gcal-date-badge-weekday">
                 {formatDate(selectedDate, { weekday: 'short' })}
               </span>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, lineHeight: 1, marginTop: '2px' }}>
+              <span className="gcal-date-badge-day">
                 {selectedDate.split('-')[2]}
               </span>
             </div>
 
             <div>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+              <h2 className="gcal-date-title">
                 {formatDate(selectedDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               </h2>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <span className="gcal-date-subtitle">
                 {timedTasks.length + allDayTasks.length} scheduled items • Drag tasks to reschedule time slots
               </span>
             </div>
@@ -390,35 +367,15 @@ export function DayGoogleCalendar({
 
       {/* 2. All-Day Row (if any all-day items exist) */}
       {allDayTasks.length > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            borderBottom: '1px solid var(--border-color)',
-            background: '#F8FAFC',
-            padding: '8px 12px 8px 72px',
-            gap: '8px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <span style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', alignSelf: 'center' }}>
+        <div className="gcal-allday-row">
+          <span className="gcal-allday-label">
             All-day:
           </span>
           {allDayTasks.map((item) => (
             <div
               key={item.id}
               onClick={() => (item.isEvent ? openModal('event', item) : openModal('task', item))}
-              style={{
-                padding: '4px 12px',
-                borderRadius: '4px',
-                background: item.isEvent ? '#8B5CF6' : '#10B981',
-                color: '#FFFFFF',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
+              className={`gcal-allday-chip ${item.isEvent ? 'gcal-allday-chip--event' : ''}`}
             >
               <span>{item.title}</span>
             </div>
@@ -559,72 +516,36 @@ export function DayGoogleCalendar({
                 onDragStart={(e) => handleDragStart(e, item)}
                 onDragEnd={handleDragEnd}
                 onClick={() => (isEvent ? openModal('event', item) : openModal('task', item))}
-                className={`gcal-task-block ${isDragging ? 'is-dragging' : ''} ${
+                className={`gcal-task-block gcal-task-block--styled ${isDragging ? 'is-dragging' : ''} ${
                   isBeingResized ? 'is-resizing' : ''
-                } ${isShortBlock ? 'is-short-block' : ''}`}
+                } ${isShortBlock ? 'is-short-block' : ''} ${isCompleted ? 'gcal-task-block--completed' : ''}`}
                 style={{
                   top: `${topPos}px`,
                   height: `${blockHeight}px`,
                   left: `${leftPct}%`,
                   width: `${widthPct}%`,
                   backgroundColor: baseColor,
-                  border: '1px solid rgba(255, 255, 255, 0.18)',
-                  borderLeft: '4px solid rgba(0, 0, 0, 0.28)',
-                  color: '#FFFFFF',
-                  padding: isShortBlock ? '0 8px' : '5px 8px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: isShortBlock ? 'center' : 'flex-start',
-                  boxShadow: isCompleted
-                    ? '0 1px 3px rgba(5, 150, 105, 0.3)'
-                    : '0 2px 6px rgba(0, 0, 0, 0.15)',
                 }}
                 title={`${item.title} • ${timeDisplay} • Drag to reschedule • Click to edit`}
               >
                 {/* Line 1: Checkbox + Full Width Title - Perfectly Centered */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    minWidth: 0,
-                    width: '100%',
-                    height: isShortBlock ? '100%' : 'auto',
-                  }}
-                >
+                <div className="gcal-block-header">
                   {!isEvent && (
                     <button
                       type="button"
-                      className={`gcal-card-check ${isCompleted ? 'checked' : ''}`}
+                      className={`gcal-card-check gcal-card-check--sized ${isCompleted ? 'checked' : ''}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleTaskComplete(item.id);
                       }}
                       title={isCompleted ? 'Mark incomplete' : 'Mark complete'}
-                      style={{
-                        width: '13px',
-                        height: '13px',
-                        flexShrink: 0,
-                      }}
                     >
                       {isCompleted && <Check size={10} strokeWidth={3.5} color="#FFFFFF" />}
                     </button>
                   )}
 
                   <span
-                    style={{
-                      fontWeight: 700,
-                      fontSize: isShortBlock ? '0.78rem' : '0.82rem',
-                      color: '#FFFFFF',
-                      lineHeight: 1.15,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      flex: 1,
-                      minWidth: 0,
-                      textDecoration: isCompleted ? 'line-through' : 'none',
-                      opacity: isCompleted ? 0.85 : 1,
-                    }}
+                    className={`gcal-block-title ${isCompleted ? 'gcal-block-title--completed' : ''}`}
                   >
                     {item.title}
                   </span>
@@ -632,62 +553,22 @@ export function DayGoogleCalendar({
 
                 {/* Line 2: Time Range Display (Only when height allows) */}
                 {!isShortBlock && blockHeight >= 42 && (
-                  <div
-                    style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      color: 'rgba(255, 255, 255, 0.92)',
-                      marginTop: '2px',
-                      lineHeight: 1.2,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
+                  <div className="gcal-block-time">
                     {timeDisplay}
                   </div>
                 )}
 
                 {/* Line 3: Category & Priority Badges */}
                 {blockHeight >= 56 && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      marginTop: '4px',
-                      flexWrap: 'wrap',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  <div className="gcal-block-badges">
                     {category.name && (
-                      <span
-                        style={{
-                          fontSize: '0.66rem',
-                          fontWeight: 700,
-                          color: '#FFFFFF',
-                          background: 'rgba(255, 255, 255, 0.24)',
-                          padding: '1px 5px',
-                          borderRadius: '3px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
+                      <span className="gcal-block-cat-badge">
                         {category.name}
                       </span>
                     )}
 
                     {!isEvent && item.priority && (
-                      <span
-                        style={{
-                          fontSize: '0.66rem',
-                          fontWeight: 700,
-                          color: '#FFFFFF',
-                          background: 'rgba(255, 255, 255, 0.2)',
-                          padding: '1px 5px',
-                          borderRadius: '3px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
+                      <span className="gcal-block-priority-badge">
                         {item.priority}
                       </span>
                     )}

@@ -16,6 +16,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { formatDate, getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
+import '../../styles/components/daily-schedule-timeline.css';
 
 function formatPaddedTime(timeStr, is12Hour = true) {
   if (!timeStr) return '';
@@ -211,10 +212,10 @@ export function DailyScheduleTimeline({
       {/* Timeline List Body */}
       {totalCount === 0 ? (
         <div className="daily-timeline-empty">
-          <CalendarIcon size={32} strokeWidth={1.5} color="var(--text-muted)" style={{ opacity: 0.7 }} />
+          <CalendarIcon size={32} strokeWidth={1.5} color="var(--text-muted)" className="timeline-empty-icon" />
           <p>{emptyMessage}</p>
           {!readOnly && (
-            <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+            <div className="timeline-empty-actions">
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
@@ -305,62 +306,28 @@ export function DailyScheduleTimeline({
             const endTimeFormatted = formatPaddedTime(effectiveEndTime, is12Hour);
             const durationStr = getDurationString(item.startTime, item.endTime);
 
+            const priorityLower = !isEvent && item.priority ? item.priority.toLowerCase() : '';
+            const priorityMod =
+              priorityLower === 'high'
+                ? 'timeline-priority-pill--high'
+                : priorityLower === 'low'
+                ? 'timeline-priority-pill--low'
+                : '';
+
             const itemContent = (
               <>
                 {/* Continuous Seamless Timeline Rail */}
-                <div className="timeline-rail" style={{ width: '26px' }}>
+                <div className="timeline-rail timeline-rail--fixed">
                   {/* Top connector segment */}
                   {!isFirst && (
                     <div
-                      className={`timeline-line-segment top ${topSegmentClass}`}
-                      style={{ top: 0, height: '16px' }}
+                      className={`timeline-line-segment top timeline-line-segment--top ${topSegmentClass}`}
                     />
                   )}
 
                   {/* Circular Node */}
                   <div
-                    className={`timeline-node node-${itemState}`}
-                    style={{
-                      width: '20px',
-                      height: '20px',
-                      borderRadius: '50%',
-                      border: '2px solid',
-                      backgroundColor:
-                        itemState === 'completed'
-                          ? '#10B981'
-                          : itemState === 'in_progress'
-                          ? '#0284C7'
-                          : itemState === 'overdue'
-                          ? '#EF4444'
-                          : itemState === 'event'
-                          ? '#8B5CF6'
-                          : 'var(--card-bg)',
-                      borderColor:
-                        itemState === 'completed'
-                          ? '#34D399'
-                          : itemState === 'in_progress'
-                          ? '#38BDF8'
-                          : itemState === 'overdue'
-                          ? '#F87171'
-                          : itemState === 'event'
-                          ? '#A78BFA'
-                          : 'var(--border-color)',
-                      boxShadow:
-                        itemState === 'in_progress'
-                          ? '0 0 14px rgba(56, 189, 248, 0.8)'
-                          : itemState === 'completed'
-                          ? '0 0 10px rgba(16, 185, 129, 0.5)'
-                          : itemState === 'overdue'
-                          ? '0 0 12px rgba(239, 68, 68, 0.6)'
-                          : 'var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.08))',
-                      cursor: readOnly ? 'default' : 'pointer',
-                      marginTop: '14px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      zIndex: 3,
-                      transition: 'all 0.2s ease',
-                    }}
+                    className={`timeline-node timeline-node--styled node-${itemState} ${readOnly ? 'timeline-node--readonly' : ''}`}
                     onClick={() => {
                       if (!readOnly) {
                         if (!isEvent) toggleTaskComplete(item.id);
@@ -382,86 +349,30 @@ export function DailyScheduleTimeline({
                     {itemState === 'completed' ? (
                       <Check size={11} strokeWidth={3.2} color="#ffffff" />
                     ) : itemState === 'in_progress' ? (
-                      <span
-                        style={{
-                          width: '6px',
-                          height: '6px',
-                          borderRadius: '50%',
-                          backgroundColor: '#ffffff',
-                          boxShadow: '0 0 8px #ffffff',
-                        }}
-                      />
+                      <span className="timeline-node-pulse-dot" />
                     ) : itemState === 'overdue' ? (
                       <AlertCircle size={11} strokeWidth={2.8} color="#ffffff" />
                     ) : (
-                      <span
-                        className="timeline-node-dot"
-                        style={{
-                          backgroundColor: 'var(--text-muted)',
-                          width: '6px',
-                          height: '6px',
-                          borderRadius: '50%',
-                          transition: 'all 0.2s ease',
-                        }}
-                      />
+                      <span className="timeline-node-dot timeline-node-dot--styled" />
                     )}
                   </div>
 
                   {/* Bottom connector segment */}
                   {!isLast && (
                     <div
-                      className={`timeline-line-segment bottom ${bottomSegmentClass}`}
-                      style={{ top: '34px', bottom: 0 }}
+                      className={`timeline-line-segment bottom timeline-line-segment--bottom ${bottomSegmentClass}`}
                     />
                   )}
                 </div>
 
                 {/* Horizontal Modern Schedule Sequence Card */}
                 <div
-                  className={`timeline-seq-card status-${itemState}`}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 14px',
-                    borderRadius: '12px',
-                    background:
-                      itemState === 'in_progress'
-                        ? 'linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(2, 132, 199, 0.05) 100%)'
-                        : itemState === 'completed'
-                        ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.02) 100%)'
-                        : itemState === 'overdue'
-                        ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(220, 38, 38, 0.03) 100%)'
-                        : 'var(--card-bg)',
-                    border:
-                      itemState === 'in_progress'
-                        ? '1.5px solid rgba(56, 189, 248, 0.55)'
-                        : itemState === 'completed'
-                        ? '1px solid rgba(16, 185, 129, 0.3)'
-                        : itemState === 'overdue'
-                        ? '1.5px solid rgba(239, 68, 68, 0.5)'
-                        : '1px solid var(--border-color)',
-                    borderLeft: `4px solid ${
-                      itemState === 'in_progress'
-                        ? '#38BDF8'
-                        : itemState === 'overdue'
-                        ? '#EF4444'
-                        : itemState === 'completed'
-                        ? '#10B981'
-                        : category.color || '#3B82F6'
-                    }`,
-                    boxShadow:
-                      itemState === 'in_progress'
-                        ? '0 0 20px rgba(56, 189, 248, 0.25)'
-                        : 'var(--shadow-sm)',
-                    cursor: readOnly ? 'default' : 'pointer',
-                    position: 'relative',
-                    zIndex: openMenuId === item.id ? 100 : 'auto',
-                    gap: '12px',
-                    marginBottom: '6px',
-                  }}
+                  className={`timeline-seq-card timeline-seq-card--styled status-${itemState} ${readOnly ? 'timeline-seq-card--readonly' : ''} ${openMenuId === item.id ? 'timeline-seq-card--menu-open' : ''}`}
+                  style={
+                    itemState !== 'in_progress' && itemState !== 'overdue' && itemState !== 'completed'
+                      ? { borderLeftColor: category.color || '#3B82F6' }
+                      : undefined
+                  }
                   onClick={() => {
                     if (!readOnly) {
                       if (isEvent) openModal('event', item);
@@ -470,40 +381,11 @@ export function DailyScheduleTimeline({
                   }}
                 >
                   {/* Column 1: Modern Glass Time Badge */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      background: 'var(--page-bg)',
-                      border: '1px solid var(--border-color)',
-                      minWidth: '76px',
-                      flexShrink: 0,
-                      gap: '1px',
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: '0.8rem',
-                        fontWeight: 800,
-                        color: itemState === 'in_progress' ? '#0284C7' : 'var(--text-primary)',
-                        letterSpacing: '0.02em',
-                        lineHeight: 1.2,
-                      }}
-                    >
+                  <div className="timeline-time-badge">
+                    <span className={`timeline-time-start ${itemState === 'in_progress' ? 'timeline-time-start--active' : ''}`}>
                       {startTimeFormatted || 'All Day'}
                     </span>
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        fontWeight: 600,
-                        color: 'var(--text-muted)',
-                        lineHeight: 1.2,
-                      }}
-                    >
+                    <span className="timeline-time-end">
                       {endTimeFormatted ? `→ ${endTimeFormatted}` : 'Flexible'}
                     </span>
                   </div>
@@ -517,170 +399,53 @@ export function DailyScheduleTimeline({
                         toggleTaskComplete(item.id);
                       }}
                       title={isCompleted ? 'Mark incomplete' : 'Mark completed'}
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '50%',
-                        border: isCompleted ? 'none' : '2px solid var(--border-color)',
-                        background: isCompleted ? '#10B981' : 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        color: '#FFFFFF',
-                        flexShrink: 0,
-                        transition: 'all 0.15s ease',
-                      }}
+                      className={`timeline-quick-check ${isCompleted ? 'timeline-quick-check--completed' : ''}`}
                     >
                       {isCompleted && <Check size={13} strokeWidth={3.2} />}
                     </button>
                   )}
 
                   {/* Column 3: Title & Description */}
-                  <div
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      gap: '3px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="timeline-item-body">
+                    <div className="timeline-item-title-row">
                       <h4
-                        style={{
-                          margin: 0,
-                          fontSize: '0.88rem',
-                          fontWeight: 700,
-                          color: isCompleted ? 'var(--text-muted)' : 'var(--text-primary)',
-                          textDecoration: isCompleted ? 'line-through' : 'none',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          letterSpacing: '-0.01em',
-                        }}
+                        className={`timeline-item-title ${isCompleted ? 'timeline-item-title--completed' : ''}`}
                         title={item.title}
                       >
                         {item.title}
                       </h4>
                     </div>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: '0.74rem',
-                        color: 'var(--text-secondary)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                      title={item.description}
-                    >
+                    <p className="timeline-item-desc" title={item.description}>
                       {item.description || 'No description provided'}
                     </p>
                   </div>
 
                   {/* Column 4: Badges (Category + Priority + Goal) */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      flexShrink: 0,
-                    }}
-                  >
+                  <div className="timeline-badges-col">
                     {/* Category Capsule */}
                     <span
+                      className="timeline-cat-pill"
                       style={{
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
                         backgroundColor: `${category.color}20`,
                         color: category.color,
-                        border: `1px solid ${category.color}50`,
-                        whiteSpace: 'nowrap',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
+                        borderColor: `${category.color}50`,
                       }}
                     >
-                      <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: category.color }} />
+                      <span className="timeline-cat-dot" style={{ background: category.color }} />
                       {category.name}
                     </span>
 
                     {/* Priority Capsule */}
                     {!isEvent && item.priority && (
-                      <span
-                        style={{
-                          fontSize: '0.66rem',
-                          fontWeight: 700,
-                          padding: '2px 7px',
-                          borderRadius: '9999px',
-                          backgroundColor:
-                            item.priority.toLowerCase() === 'high'
-                              ? 'rgba(239, 68, 68, 0.18)'
-                              : item.priority.toLowerCase() === 'low'
-                              ? 'rgba(16, 185, 129, 0.18)'
-                              : 'rgba(245, 158, 11, 0.18)',
-                          color:
-                            item.priority.toLowerCase() === 'high'
-                              ? '#EF4444'
-                              : item.priority.toLowerCase() === 'low'
-                              ? '#10B981'
-                              : '#F59E0B',
-                          border: `1px solid ${
-                            item.priority.toLowerCase() === 'high'
-                              ? 'rgba(239, 68, 68, 0.4)'
-                              : item.priority.toLowerCase() === 'low'
-                              ? 'rgba(16, 185, 129, 0.4)'
-                              : 'rgba(245, 158, 11, 0.4)'
-                          }`,
-                          whiteSpace: 'nowrap',
-                          textTransform: 'capitalize',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                        }}
-                      >
-                        <span
-                          style={{
-                            width: '3.5px',
-                            height: '3.5px',
-                            borderRadius: '50%',
-                            background:
-                              item.priority.toLowerCase() === 'high'
-                                ? '#EF4444'
-                                : item.priority.toLowerCase() === 'low'
-                                ? '#10B981'
-                                : '#F59E0B',
-                          }}
-                        />
+                      <span className={`timeline-priority-pill ${priorityMod}`}>
+                        <span className="timeline-priority-dot" />
                         {item.priority}
                       </span>
                     )}
 
                     {/* Goal Capsule */}
                     {linkedGoal && (
-                      <span
-                        style={{
-                          fontSize: '0.66rem',
-                          fontWeight: 600,
-                          padding: '2px 7px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(139, 92, 246, 0.15)',
-                          color: '#A78BFA',
-                          border: '1px solid rgba(139, 92, 246, 0.35)',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '3px',
-                          maxWidth: '110px',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                        title={`Goal: ${linkedGoal.title}`}
-                      >
+                      <span className="timeline-goal-pill" title={`Goal: ${linkedGoal.title}`}>
                         <Target size={9} />
                         {linkedGoal.title}
                       </span>
@@ -688,31 +453,10 @@ export function DailyScheduleTimeline({
                   </div>
 
                   {/* Column 5: Status Badge & Duration */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-end',
-                      justifyContent: 'center',
-                      gap: '2px',
-                      flexShrink: 0,
-                      minWidth: '92px',
-                    }}
-                  >
+                  <div className="timeline-status-col">
                     {itemState === 'completed' && (
                       <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 9px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(16, 185, 129, 0.18)',
-                          border: '1px solid rgba(16, 185, 129, 0.45)',
-                          color: '#34D399',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                        }}
+                        className="timeline-status-pill timeline-status-pill--completed"
                         onClick={(e) => {
                           if (!readOnly && !isEvent) {
                             e.stopPropagation();
@@ -728,19 +472,7 @@ export function DailyScheduleTimeline({
 
                     {itemState === 'in_progress' && (
                       <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          padding: '3px 9px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(2, 132, 199, 0.25)',
-                          border: '1.5px solid #38BDF8',
-                          color: '#38BDF8',
-                          fontSize: '0.7rem',
-                          fontWeight: 800,
-                          boxShadow: '0 0 10px rgba(56, 189, 248, 0.4)',
-                        }}
+                        className="timeline-status-pill timeline-status-pill--in-progress"
                         onClick={(e) => {
                           if (!readOnly && !isEvent) {
                             e.stopPropagation();
@@ -756,18 +488,7 @@ export function DailyScheduleTimeline({
 
                     {itemState === 'upcoming' && (
                       <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 9px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
-                          color: 'rgba(255, 255, 255, 0.7)',
-                          fontSize: '0.7rem',
-                          fontWeight: 600,
-                        }}
+                        className="timeline-status-pill timeline-status-pill--upcoming"
                         onClick={(e) => {
                           if (!readOnly && !isEvent) {
                             e.stopPropagation();
@@ -783,19 +504,7 @@ export function DailyScheduleTimeline({
 
                     {itemState === 'overdue' && (
                       <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 9px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(239, 68, 68, 0.22)',
-                          border: '1px solid #EF4444',
-                          color: '#EF4444',
-                          fontSize: '0.7rem',
-                          fontWeight: 800,
-                          boxShadow: '0 0 8px rgba(239, 68, 68, 0.3)',
-                        }}
+                        className="timeline-status-pill timeline-status-pill--overdue"
                         onClick={(e) => {
                           if (!readOnly && !isEvent) {
                             e.stopPropagation();
@@ -810,20 +519,7 @@ export function DailyScheduleTimeline({
                     )}
 
                     {itemState === 'event' && (
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          padding: '3px 9px',
-                          borderRadius: '9999px',
-                          backgroundColor: 'rgba(139, 92, 246, 0.2)',
-                          border: '1px solid rgba(139, 92, 246, 0.45)',
-                          color: '#C4B5FD',
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                        }}
-                      >
+                      <div className="timeline-status-pill timeline-status-pill--event">
                         <CalendarIcon size={11} />
                         Event
                       </div>
@@ -832,20 +528,12 @@ export function DailyScheduleTimeline({
 
                   {/* Column 6: Actions Menu (...) */}
                   <div
-                    className="timeline-action-menu-wrap"
-                    style={{ position: 'relative', zIndex: openMenuId === item.id ? 100 : 'auto' }}
+                    className={`timeline-action-menu-wrap timeline-action-menu-wrap--styled ${openMenuId === item.id ? 'timeline-action-menu-wrap--open' : ''}`}
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
                       type="button"
-                      className="btn-icon"
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        color: 'var(--text-muted)',
-                        padding: 0,
-                        borderRadius: '6px',
-                      }}
+                      className="btn-icon timeline-action-menu-btn"
                       onClick={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
                       aria-label="Actions"
                     >
@@ -855,31 +543,14 @@ export function DailyScheduleTimeline({
                     {openMenuId === item.id && (
                       <>
                         <div
-                          style={{ position: 'fixed', inset: 0, zIndex: 99 }}
+                          className="timeline-action-backdrop"
                           onClick={() => setOpenMenuId(null)}
                         />
-                        <div
-                          style={{
-                            position: 'absolute',
-                            right: 0,
-                            top: 'calc(100% + 4px)',
-                            background: 'var(--card-bg)',
-                            border: '1px solid var(--border-color)',
-                            borderRadius: 'var(--radius-md)',
-                            boxShadow: 'var(--shadow-lg), 0 10px 25px -5px rgba(0, 0, 0, 0.45)',
-                            padding: '6px',
-                            zIndex: 100,
-                            minWidth: '140px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '2px',
-                          }}
-                        >
+                        <div className="timeline-action-dropdown">
                           {!isEvent && (
                             <button
                               type="button"
-                              className="btn btn-ghost btn-sm"
-                              style={{ justifyContent: 'flex-start', width: '100%', gap: '8px' }}
+                              className="btn btn-ghost btn-sm timeline-action-item"
                               onClick={() => {
                                 setOpenMenuId(null);
                                 toggleTaskComplete(item.id);
@@ -891,8 +562,7 @@ export function DailyScheduleTimeline({
                           )}
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ justifyContent: 'flex-start', width: '100%', gap: '8px' }}
+                            className="btn btn-ghost btn-sm timeline-action-item"
                             onClick={() => {
                               setOpenMenuId(null);
                               if (isEvent) openModal('event', item);
@@ -904,8 +574,7 @@ export function DailyScheduleTimeline({
                           </button>
                           <button
                             type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ justifyContent: 'flex-start', width: '100%', gap: '8px', color: 'var(--danger)' }}
+                            className="btn btn-ghost btn-sm timeline-action-item timeline-action-item--danger"
                             onClick={() => {
                               setOpenMenuId(null);
                               if (isEvent) deleteEvent(item.id);
@@ -934,11 +603,10 @@ export function DailyScheduleTimeline({
                     delay: idx * 0.12,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className={`timeline-item-wrapper ${isCompleted ? 'is-completed' : ''} ${
+                  className={`timeline-item-wrapper timeline-item-wrapper--rel ${isCompleted ? 'is-completed' : ''} ${
                     itemState === 'overdue' ? 'is-overdue' : ''
                   }`}
                   style={{
-                    position: 'relative',
                     zIndex: openMenuId === item.id ? 100 : (scheduleItems.length - idx),
                   }}
                 >
@@ -950,11 +618,10 @@ export function DailyScheduleTimeline({
             return (
               <div
                 key={item.id || `timeline-item-${idx}`}
-                className={`timeline-item-wrapper ${isCompleted ? 'is-completed' : ''} ${
+                className={`timeline-item-wrapper timeline-item-wrapper--rel ${isCompleted ? 'is-completed' : ''} ${
                   itemState === 'overdue' ? 'is-overdue' : ''
                 }`}
                 style={{
-                  position: 'relative',
                   zIndex: openMenuId === item.id ? 100 : (scheduleItems.length - idx),
                 }}
               >

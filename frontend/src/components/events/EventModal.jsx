@@ -3,6 +3,7 @@ import { X, Calendar, Clock, Tag } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getTodayDateString } from '../../utils/dateUtils';
 import { CustomSelect } from '../common/CustomSelect';
+import '../../styles/components/event-modal.css';
 
 export function EventModal() {
   const { activeModal, closeModal, addEvent, updateEvent, categories, selectedDate } = useApp();
@@ -85,17 +86,7 @@ export function EventModal() {
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             {error && (
-              <div
-                style={{
-                  background: 'var(--danger-bg)',
-                  color: 'var(--danger)',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  marginBottom: '16px',
-                }}
-              >
+              <div className="event-modal-error">
                 {error}
               </div>
             )}
@@ -116,7 +107,7 @@ export function EventModal() {
 
             <div className="form-group">
               <label className="form-label">Location / Link</label>
-              <div style={{ position: 'relative' }}>
+              <div className="event-modal-location-wrap">
                 <input
                   type="text"
                   className="form-input"
@@ -130,7 +121,7 @@ export function EventModal() {
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">
-                  <Calendar size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Calendar size={14} className="event-modal-label-icon" />
                   Date
                 </label>
                 <input
@@ -143,7 +134,7 @@ export function EventModal() {
 
               <div className="form-group">
                 <label className="form-label">
-                  <Tag size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Tag size={14} className="event-modal-label-icon" />
                   Category
                 </label>
                 <CustomSelect
@@ -163,7 +154,7 @@ export function EventModal() {
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">
-                  <Clock size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Clock size={14} className="event-modal-label-icon" />
                   Start Time
                 </label>
                 <input
@@ -176,7 +167,7 @@ export function EventModal() {
 
               <div className="form-group">
                 <label className="form-label">
-                  <Clock size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Clock size={14} className="event-modal-label-icon" />
                   End Time
                 </label>
                 <input

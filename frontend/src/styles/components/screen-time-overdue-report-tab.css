@@ -1,0 +1,10 @@
+.st-overdue-gap {
+  color: #EF4444;
+  font-weight: 700;
+}
+
+.st-overdue-loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}

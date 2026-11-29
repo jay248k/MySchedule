@@ -708,3 +708,147 @@
   }
 }
 
+
+/* Added for HabitsPage inline-style extraction */
+.habits-stat-mini-icon--emerald {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+}
+
+.habits-stat-mini-icon--amber {
+  background: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
+}
+
+.habits-stat-mini-icon--blue {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3B82F6;
+}
+
+.habits-stat-mini-icon--purple {
+  background: rgba(139, 92, 246, 0.15);
+  color: #8B5CF6;
+}
+
+.habits-stat-val-inline--emerald {
+  color: #10B981;
+}
+
+.habits-stat-val-inline--amber {
+  color: #F59E0B;
+}
+
+.habits-stat-val-inline--blue {
+  color: #3B82F6;
+}
+
+.habits-stat-val-inline--purple {
+  color: #8B5CF6;
+}
+
+.habits-quick-chip-icon {
+  display: flex;
+  align-items: center;
+}
+
+.habits-search-wrap {
+  position: relative;
+  width: 220px;
+  display: flex;
+  align-items: center;
+}
+
+.habits-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.habits-search-input {
+  padding-left: 38px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.habits-loading-state {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--text-muted);
+}
+
+.habits-empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  border-radius: 16px;
+}
+
+.habits-empty-icon {
+  opacity: 0.5;
+  margin: 0 auto 12px;
+}
+
+.habits-empty-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.habits-empty-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.habit-calendar-card--colored {
+  border-left-width: 5px;
+}
+
+.habit-desc-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.habit-streak-val--emerald {
+  color: #10B981;
+}
+
+.habit-streak-val--amber {
+  color: #F59E0B;
+}
+
+.habit-streak-val--blue {
+  color: #3B82F6;
+}
+
+.habit-streak-val--primary {
+  color: var(--text-primary);
+}
+
+.habit-modal-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.habit-icon-picker-btn {
+  border-color: var(--border-color);
+  background-color: var(--page-bg);
+  color: var(--text-secondary);
+}
+
+.habit-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}

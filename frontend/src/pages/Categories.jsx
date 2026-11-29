@@ -35,36 +35,33 @@ import {
 import { useApp } from '../context/AppContext';
 import { ProgressBar } from '../components/common/ProgressRing';
 import { CustomSelect } from '../components/common/CustomSelect';
+import '../styles/pages/categories.css';
 
 function CategoryBarTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     return (
-      <div
-        style={{
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '10px',
-          padding: '10px 14px',
-          boxShadow: 'var(--shadow-lg)',
-          fontSize: '0.8rem',
-          minWidth: '160px',
-          pointerEvents: 'none',
-        }}
-      >
-        <div style={{ fontWeight: 800, color: 'var(--text-primary)', marginBottom: '6px' }}>
+      <div className="categories-tooltip">
+        <div className="categories-tooltip__label">
           {label}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        <div className="categories-tooltip__list">
           {payload.map((entry, index) => {
             const isCompleted = entry.dataKey === 'completed';
-            const color = isCompleted ? '#10B981' : '#F59E0B';
             return (
-              <div key={index} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: color }} />
+              <div key={index} className="categories-tooltip__row">
+                <span className="categories-tooltip__name">
+                  <span
+                    className={`categories-tooltip__dot ${
+                      isCompleted ? 'categories-tooltip__dot--completed' : 'categories-tooltip__dot--pending'
+                    }`}
+                  />
                   {entry.name}:
                 </span>
-                <strong style={{ color: color, fontWeight: 700 }}>
+                <strong
+                  className={`categories-tooltip__value ${
+                    isCompleted ? 'categories-tooltip__value--completed' : 'categories-tooltip__value--pending'
+                  }`}
+                >
                   {entry.value}
                 </strong>
               </div>
@@ -168,83 +165,59 @@ export function Categories() {
   const totalTasksCount = tasks.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    <div className="categories-page">
       {/* 1. Page Header with View Switcher */}
-      <div
-        className="card"
-        style={{
-          padding: '10px 14px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-        }}
-      >
+      <div className="card categories-header">
         <div>
-          <h1 style={{ fontSize: '1.08rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <h1 className="categories-header__title">
             Category Management & Analytics
           </h1>
-          <p style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', margin: '1px 0 0' }}>
+          <p className="categories-header__subtitle">
             Organize, color-code, and track trajectory trends across all domains.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="categories-header__controls">
           {/* View Mode Toggle */}
-          <div
-            style={{
-              display: 'flex',
-              background: 'var(--page-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-md)',
-              padding: '2px',
-              gap: '2px',
-            }}
-          >
+          <div className="categories-view-toggle">
             <button
               type="button"
-              className={`btn btn-sm ${viewMode === 'both' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
+              className={`btn btn-sm categories-view-toggle__btn ${viewMode === 'both' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setViewMode('both')}
             >
               <Layers size={12} /> Both
             </button>
             <button
               type="button"
-              className={`btn btn-sm ${viewMode === 'charts' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
+              className={`btn btn-sm categories-view-toggle__btn ${viewMode === 'charts' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setViewMode('charts')}
             >
               <BarChart2 size={12} /> Charts
             </button>
             <button
               type="button"
-              className={`btn btn-sm ${viewMode === 'cards' ? 'btn-primary' : 'btn-ghost'}`}
-              style={{ fontSize: '0.74rem', padding: '3px 8px', height: '26px' }}
+              className={`btn btn-sm categories-view-toggle__btn ${viewMode === 'cards' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setViewMode('cards')}
             >
               <LayoutGrid size={12} /> Cards
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="categories-header__actions">
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-sm categories-action-btn"
               onClick={() => openModal('bulk-import', { type: 'categories' })}
               id="btn-bulk-import-categories"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '28px', fontSize: '0.74rem', padding: '0 10px' }}
             >
               <UploadCloud size={13} />
               <span>Bulk Import</span>
             </button>
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm categories-action-btn"
               onClick={() => openModal('category')}
               id="btn-add-category"
-              style={{ display: 'flex', alignItems: 'center', gap: '5px', height: '28px', fontSize: '0.74rem', padding: '0 10px' }}
             >
               <Plus size={13} />
               <span>Create Category</span>
@@ -254,104 +227,50 @@ export function Categories() {
       </div>
 
       {/* 2. Category Summary KPI Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: '10px',
-        }}
-      >
+      <div className="categories-kpi-grid">
         {/* Total Categories */}
-        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--primary-light)',
-              color: 'var(--primary-color)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card categories-kpi-card">
+          <div className="categories-kpi-icon categories-kpi-icon--primary">
             <Tag size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Categories</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>{categories.length}</div>
+            <div className="categories-kpi-label">Total Categories</div>
+            <div className="categories-kpi-value">{categories.length}</div>
           </div>
         </div>
 
         {/* Total Categorized Tasks */}
-        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(16, 185, 129, 0.12)',
-              color: 'var(--success)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card categories-kpi-card">
+          <div className="categories-kpi-icon categories-kpi-icon--success">
             <ListTodo size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Logged Tasks</div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--success)', lineHeight: 1.2 }}>{totalTasksCount}</div>
+            <div className="categories-kpi-label">Logged Tasks</div>
+            <div className="categories-kpi-value categories-kpi-value--success">{totalTasksCount}</div>
           </div>
         </div>
 
         {/* Most Active Category */}
-        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(139, 92, 246, 0.12)',
-              color: '#8B5CF6',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card categories-kpi-card">
+          <div className="categories-kpi-icon categories-kpi-icon--violet">
             <Award size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Most Active Domain</div>
-            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+            <div className="categories-kpi-label">Most Active Domain</div>
+            <div className="categories-kpi-value categories-kpi-value--compact">
               {topVolumeCat.name} ({topVolumeCat.total})
             </div>
           </div>
         </div>
 
         {/* Highest Completion Rate */}
-        <div className="card" style={{ padding: '9px 12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-md)',
-              background: 'rgba(245, 158, 11, 0.12)',
-              color: '#F59E0B',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
+        <div className="card categories-kpi-card">
+          <div className="categories-kpi-icon categories-kpi-icon--amber">
             <Sparkles size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Top Completion Rate</div>
-            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#F59E0B', lineHeight: 1.2 }}>
+            <div className="categories-kpi-label">Top Completion Rate</div>
+            <div className="categories-kpi-value categories-kpi-value--amber">
               {bestRateCat.name} ({bestRateCat.rate}%)
             </div>
           </div>
@@ -360,35 +279,22 @@ export function Categories() {
 
       {/* 3. Dedicated Charts Section (Compact, Sleek & Space-Efficient) */}
       {(viewMode === 'both' || viewMode === 'charts') && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="categories-charts-section">
           {/* Main 2-Column Chart Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '10px' }}>
+          <div className="categories-charts-row">
             {/* Chart 1: Weekly Trajectory Trend */}
-            <div style={{ gridColumn: 'span 7' }} className="dash-col-left">
-              <div className="card" style={{ padding: '10px 14px', borderRadius: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '7px',
-                        background: 'rgba(23, 105, 255, 0.12)',
-                        color: 'var(--primary-color)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        border: '1px solid rgba(23, 105, 255, 0.25)',
-                        flexShrink: 0,
-                      }}
-                    >
+            <div className="dash-col-left categories-chart-col--left">
+              <div className="card categories-chart-card">
+                <div className="categories-chart-header">
+                  <div className="categories-chart-title-group">
+                    <div className="categories-chart-icon categories-chart-icon--blue">
                       <TrendingUp size={15} strokeWidth={2.4} />
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      <h3 className="categories-chart-title">
                         Weekly Trajectory Trend
                       </h3>
-                      <p style={{ margin: '1px 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                      <p className="categories-chart-subtitle">
                         Daily completed vs pending tasks{' '}
                         {selectedChartCat !== 'all'
                           ? `for ${categories.find((c) => c.id === selectedChartCat)?.name || 'Category'}`
@@ -398,7 +304,7 @@ export function Categories() {
                   </div>
 
                   {/* Themed Custom Filter selector */}
-                  <div style={{ width: '150px', flexShrink: 0 }}>
+                  <div className="categories-chart-select">
                     <CustomSelect
                       value={selectedChartCat}
                       onChange={(val) => setSelectedChartCat(val)}
@@ -415,7 +321,7 @@ export function Categories() {
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 155, marginTop: '6px' }}>
+                <div className="categories-chart-body--line">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.15)" />
@@ -434,7 +340,7 @@ export function Categories() {
                       <Legend
                         wrapperStyle={{ paddingTop: '4px' }}
                         formatter={(value) => (
-                          <span style={{ color: 'var(--text-primary)', fontSize: '0.76rem', fontWeight: 600 }}>
+                          <span className="categories-legend-text">
                             {value}
                           </span>
                         )}
@@ -465,45 +371,32 @@ export function Categories() {
             </div>
 
             {/* Chart 2: Category Workload Share (Donut Chart) */}
-            <div style={{ gridColumn: 'span 5' }} className="dash-col-right">
-              <div className="card" style={{ padding: '10px 14px', borderRadius: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '7px',
-                        background: 'rgba(139, 92, 246, 0.12)',
-                        color: '#8B5CF6',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        border: '1px solid rgba(139, 92, 246, 0.25)',
-                        flexShrink: 0,
-                      }}
-                    >
+            <div className="dash-col-right categories-chart-col--right">
+              <div className="card categories-chart-card">
+                <div className="categories-chart-header--pie">
+                  <div className="categories-chart-title-group--pie">
+                    <div className="categories-chart-icon categories-chart-icon--violet">
                       <PieIcon size={15} strokeWidth={2.4} />
                     </div>
                     <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      <div className="categories-chart-title-row">
+                        <h3 className="categories-chart-title">
                           Workload Distribution
                         </h3>
-                        <span className="badge badge-primary" style={{ fontSize: '0.68rem', padding: '1px 7px', borderRadius: '999px' }}>
+                        <span className="badge badge-primary categories-chart-badge">
                           {totalTasksCount} Tasks
                         </span>
                       </div>
-                      <p style={{ margin: '1px 0 0', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                      <p className="categories-chart-subtitle">
                         Share of total tasks by category
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ width: '100%', height: 185, marginTop: '6px' }}>
+                <div className="categories-chart-body--pie">
                   {pieData.length === 0 ? (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                    <div className="categories-chart-empty">
                       No tasks assigned to categories yet.
                     </div>
                   ) : (
@@ -541,7 +434,7 @@ export function Categories() {
                             const total = entry.payload.total || 0;
                             const pct = totalTasksCount > 0 ? Math.round((total / totalTasksCount) * 100) : 0;
                             return (
-                              <span style={{ color: 'var(--text-primary)', fontSize: '0.74rem', fontWeight: 600 }}>
+                              <span className="categories-legend-text--pie">
                                 {entry.payload.name} ({total} · {pct}%)
                               </span>
                             );
@@ -556,18 +449,18 @@ export function Categories() {
           </div>
 
           {/* Chart 3: Category Completion & Volume Comparison Bar Chart */}
-          <div className="card" style={{ padding: '10px 14px', borderRadius: '12px' }}>
+          <div className="card categories-chart-card">
             <div className="card-header-flex">
               <div>
-                <h3 className="card-title" style={{ fontSize: '0.92rem', gap: '6px' }}>
+                <h3 className="card-title categories-bar-title">
                   <BarChart3 size={16} color="var(--primary-color)" />
                   Category Task Volume & Completion Status
                 </h3>
-                <span className="card-subtitle" style={{ fontSize: '0.72rem' }}>Completed tasks vs pending tasks per category</span>
+                <span className="card-subtitle categories-bar-subtitle">Completed tasks vs pending tasks per category</span>
               </div>
             </div>
 
-            <div style={{ width: '100%', height: 190, marginTop: '8px' }}>
+            <div className="categories-chart-body--bar">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryStatsData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                   <defs>
@@ -587,13 +480,17 @@ export function Categories() {
                   <Legend
                     wrapperStyle={{ paddingTop: '6px' }}
                     content={({ payload }) => (
-                      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', paddingTop: '4px' }}>
+                      <div className="categories-bar-legend">
                         {payload && payload.map((entry, index) => {
-                          const color = entry.dataKey === 'completed' ? '#10B981' : '#F59E0B';
+                          const isCompleted = entry.dataKey === 'completed';
                           return (
-                            <div key={`legend-item-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span style={{ width: 10, height: 10, borderRadius: 2.5, backgroundColor: color, display: 'inline-block' }} />
-                              <span style={{ color: 'var(--text-primary)', fontSize: '0.76rem', fontWeight: 600 }}>
+                            <div key={`legend-item-${index}`} className="categories-bar-legend__item">
+                              <span
+                                className={`categories-bar-legend__dot ${
+                                  isCompleted ? 'categories-bar-legend__dot--completed' : 'categories-bar-legend__dot--pending'
+                                }`}
+                              />
+                              <span className="categories-legend-text">
                                 {entry.value}
                               </span>
                             </div>
@@ -614,22 +511,16 @@ export function Categories() {
       {/* 4. Categories Cards Grid */}
       {(viewMode === 'both' || viewMode === 'cards') && (
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+          <div className="categories-section-header">
+            <h2 className="categories-section-title">
               Configured Categories ({categories.length})
             </h2>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span className="categories-section-hint">
               Click any category card to focus trajectory trends
             </span>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '20px',
-            }}
-          >
+          <div className="categories-grid">
             {categories.map((cat) => {
               const catTasks = tasks.filter((t) => t.categoryId === cat.id);
               const completedCount = catTasks.filter((t) => t.status === 'completed').length;
@@ -641,17 +532,7 @@ export function Categories() {
                 <div
                   id={`cat-card-${cat.id}`}
                   key={cat.id}
-                  className="card"
-                  style={{
-                    padding: '14px 16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
-                    boxShadow: isChartSelected ? '0 0 0 2px var(--primary-color), var(--shadow-md)' : undefined,
-                  }}
+                  className={`card categories-card ${isChartSelected ? 'categories-card--selected' : ''}`}
                   onClick={() => {
                     setSelectedChartCat(cat.id);
                     if (viewMode === 'cards') setViewMode('both');
@@ -660,47 +541,31 @@ export function Categories() {
                 >
                   {/* Category Color Accent Header Bar */}
                   <div
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: '3px',
-                      backgroundColor: cat.color,
-                    }}
+                    className="categories-card__accent"
+                    style={{ backgroundColor: cat.color }}
                   />
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div className="categories-card__header">
+                    <div className="categories-card__title-group">
                       <div
+                        className="categories-card__icon"
                         style={{
-                          width: '34px',
-                          height: '34px',
-                          borderRadius: 'var(--radius-md)',
                           backgroundColor: `${cat.color}18`,
                           color: cat.color,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
                         }}
                       >
                         <Tag size={16} />
                       </div>
                       <div>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                        <h3 className="categories-card__name">
                           {cat.name}
                         </h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
+                        <div className="categories-card__color-meta">
                           <span
-                            style={{
-                              width: '7px',
-                              height: '7px',
-                              borderRadius: '50%',
-                              backgroundColor: cat.color,
-                            }}
+                            className="categories-card__color-dot"
+                            style={{ backgroundColor: cat.color }}
                           />
-                          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                          <span className="categories-card__color-hex">
                             {cat.color}
                           </span>
                         </div>
@@ -708,11 +573,10 @@ export function Categories() {
                     </div>
 
                     {/* Edit & Delete Action Buttons */}
-                    <div style={{ display: 'flex', gap: '4px' }} onClick={(e) => e.stopPropagation()}>
+                    <div className="categories-card__actions" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        className="btn-icon"
-                        style={{ width: '28px', height: '28px' }}
+                        className="btn-icon categories-card__action-btn"
                         onClick={() => openModal('category', cat)}
                         title="Edit Category"
                       >
@@ -721,8 +585,7 @@ export function Categories() {
                       {cat.id !== 'cat-other' && (
                         <button
                           type="button"
-                          className="btn-icon"
-                          style={{ width: '28px', height: '28px', color: 'var(--danger)' }}
+                          className="btn-icon categories-card__action-btn categories-card__action-btn--danger"
                           onClick={() => deleteCategory(cat.id)}
                           title="Delete Category"
                         >
@@ -733,40 +596,30 @@ export function Categories() {
                   </div>
 
                   {cat.description && (
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.35', margin: 0 }}>
+                    <p className="categories-card__description">
                       {cat.description}
                     </p>
                   )}
 
                   {/* Metrics & Progress */}
-                  <div
-                    style={{
-                      background: 'var(--page-bg)',
-                      padding: '10px 12px',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem' }}>
-                      <span style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="categories-card__metrics">
+                    <div className="categories-card__metric-row">
+                      <span className="categories-card__metric-label">
                         <ListTodo size={13} /> Total Tasks
                       </span>
                       <strong>{totalCount}</strong>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem' }}>
-                      <span style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div className="categories-card__metric-row">
+                      <span className="categories-card__metric-label">
                         <CheckCircle2 size={13} color="var(--success)" /> Completed
                       </span>
-                      <strong style={{ color: 'var(--success)' }}>{completedCount}</strong>
+                      <strong className="categories-card__completed-count">{completedCount}</strong>
                     </div>
 
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: '3px' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Completion Rate</span>
+                      <div className="categories-card__progress-header">
+                        <span className="categories-card__progress-label">Completion Rate</span>
                         <strong>{percentage}%</strong>
                       </div>
                       <ProgressBar progress={percentage} color={cat.color} height={6} />

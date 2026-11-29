@@ -23,6 +23,7 @@ import { useApp } from '../../context/AppContext';
 import { formatDate } from '../../utils/dateUtils';
 import { api } from '../../services/api';
 import { cookieUtils } from '../../utils/cookieUtils';
+import '../../styles/components/global-search-modal.css';
 
 const RECENT_SEARCHES_KEY = 'myschedule_recent_searches';
 const RECENTLY_VIEWED_KEY = 'myschedule_recently_viewed';
@@ -43,13 +44,7 @@ function highlightMatch(text, query) {
     part.toLowerCase() === q.toLowerCase() ? (
       <span
         key={i}
-        style={{
-          color: 'var(--primary-color)',
-          background: 'rgba(var(--primary-rgb, 16, 185, 129), 0.22)',
-          fontWeight: 800,
-          borderRadius: '3px',
-          padding: '0 2px',
-        }}
+        className="global-search-highlight"
       >
         {part}
       </span>
@@ -698,36 +693,14 @@ export function GlobalSearchModal({ isOpen, onClose }) {
     matchingSettings.length;
 
   return (
-    <div className="modal-backdrop" onClick={onClose} style={{ zIndex: 9999, padding: '24px 16px' }}>
+    <div className="modal-backdrop global-search-backdrop" onClick={onClose}>
       <div
         className="global-search-modal"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          background: 'var(--card-bg)',
-          borderRadius: '16px',
-          border: '1.5px solid var(--border-color)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-color)',
-          width: '100%',
-          maxWidth: '780px',
-          maxHeight: '85vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          animation: 'fadeInUp 0.18s ease-out',
-        }}
       >
         {/* Top Search Input Bar */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--border-color)',
-            gap: '12px',
-            background: 'var(--card-bg)',
-          }}
-        >
-          <Search size={20} color="var(--primary-color)" style={{ flexShrink: 0 }} />
+        <div className="global-search-input-bar">
+          <Search size={20} color="var(--primary-color)" className="global-search-input-icon" />
           <input
             ref={inputRef}
             type="text"
@@ -737,15 +710,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            style={{
-              width: '100%',
-              background: 'transparent',
-              border: 'none',
-              outline: 'none',
-              fontSize: '1.05rem',
-              color: 'var(--text-primary)',
-              fontWeight: 500,
-            }}
+            className="global-search-input"
           />
           {query && (
             <button
@@ -754,19 +719,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
                 setQuery('');
                 if (inputRef.current) inputRef.current.focus();
               }}
-              style={{
-                background: 'var(--card-hover)',
-                border: 'none',
-                borderRadius: '50%',
-                width: '24px',
-                height: '24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
+              className="global-search-clear-btn"
               title="Clear search"
             >
               <X size={14} />
@@ -775,8 +728,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="btn-icon"
-            style={{ width: '32px', height: '32px', color: 'var(--text-muted)' }}
+            className="btn-icon global-search-close-btn"
             title="Close (Esc)"
           >
             <X size={18} />
@@ -784,17 +736,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
         </div>
 
         {/* Filter Category Tabs */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '10px 20px',
-            borderBottom: '1px solid var(--border-color)',
-            background: 'var(--page-bg)',
-            overflowX: 'auto',
-          }}
-        >
+        <div className="global-search-tabs">
           {[
             { id: 'all', label: `All (${totalResults})` },
             { id: 'tasks', label: `Tasks (${matchingTasks.length})` },
@@ -818,19 +760,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
                   setActiveTab(tab.id);
                   setSelectedIndex(0);
                 }}
-                style={{
-                  background: isActive ? 'var(--card-bg)' : 'transparent',
-                  color: isActive ? 'var(--primary-color)' : 'var(--text-secondary)',
-                  border: isActive ? '1.5px solid var(--primary-color)' : '1px solid transparent',
-                  borderRadius: 'var(--radius-full)',
-                  padding: '4px 12px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  boxShadow: isActive ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
-                  transition: 'all 0.15s ease',
-                }}
+                className={`global-search-tab-btn ${isActive ? 'global-search-tab-btn--active' : ''}`}
               >
                 {tab.label}
               </button>
@@ -839,29 +769,22 @@ export function GlobalSearchModal({ isOpen, onClose }) {
         </div>
 
         {/* 2-Column Content Body */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.45fr 1fr', flex: 1, minHeight: '360px', maxHeight: '460px' }}>
+        <div className="global-search-body">
           {/* Left Column: Matching Search Results */}
           <div
             ref={resultsListRef}
-            style={{
-              padding: '14px 16px',
-              overflowY: 'auto',
-              borderRight: '1px solid var(--border-color)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-            }}
+            className="global-search-results"
           >
             {/* Group Header */}
-            <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', padding: '4px 8px 6px' }}>
+            <div className="global-search-group-header">
               {activeTab === 'all' ? `All Results (${displayedItems.length})` : `${activeTab.toUpperCase()} (${displayedItems.length})`}
             </div>
 
             {displayedItems.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 16px', color: 'var(--text-muted)' }}>
-                <Search size={28} style={{ opacity: 0.35, marginBottom: '8px' }} />
-                <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>No results found</div>
-                <div style={{ fontSize: '0.78rem', marginTop: '4px' }}>
+              <div className="global-search-empty">
+                <Search size={28} className="global-search-empty-icon" />
+                <div className="global-search-empty-title">No results found</div>
+                <div className="global-search-empty-subtitle">
                   No matching {activeTab === 'all' ? 'items' : activeTab} for "{query}"
                 </div>
               </div>
@@ -876,61 +799,25 @@ export function GlobalSearchModal({ isOpen, onClose }) {
                     className={`global-search-item ${isSelected ? 'active' : ''}`}
                     onClick={() => handleSelectItem(item)}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-md)',
-                      background: isSelected ? 'var(--card-hover)' : 'transparent',
-                      border: isSelected ? '1px solid var(--border-color)' : '1px solid transparent',
-                      cursor: 'pointer',
-                      transition: 'all 0.12s ease',
-                      gap: '12px',
-                    }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                    <div className="global-search-item-left">
                       {/* Icon */}
                       <div
+                        className="global-search-item-icon"
                         style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '8px',
                           background: item.iconBg,
                           color: item.iconColor,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
                         }}
                       >
                         <IconComp size={16} />
                       </div>
 
                       {/* Title & Subtitle */}
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: '0.86rem',
-                            fontWeight: 700,
-                            color: 'var(--text-primary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
+                      <div className="global-search-item-content">
+                        <div className="global-search-item-title">
                           {highlightMatch(item.title, query)}
                         </div>
-                        <div
-                          style={{
-                            fontSize: '0.74rem',
-                            color: 'var(--text-secondary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            marginTop: '1px',
-                          }}
-                        >
+                        <div className="global-search-item-subtitle">
                           {highlightMatch(item.subtitle, query)}
                         </div>
                       </div>
@@ -938,15 +825,10 @@ export function GlobalSearchModal({ isOpen, onClose }) {
 
                     {/* Status Badge */}
                     <span
+                      className="global-search-item-badge"
                       style={{
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: 'var(--radius-full)',
                         background: item.badgeBg,
                         color: item.badgeColor,
-                        flexShrink: 0,
-                        textTransform: 'capitalize',
                       }}
                     >
                       {item.badgeText}
@@ -958,35 +840,18 @@ export function GlobalSearchModal({ isOpen, onClose }) {
           </div>
 
           {/* Right Column: Recent Searches & Recently Viewed */}
-          <div
-            style={{
-              padding: '16px 18px',
-              overflowY: 'auto',
-              background: 'var(--page-bg)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '20px',
-            }}
-          >
+          <div className="global-search-sidebar">
             {/* Recent Searches */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <div className="global-search-sidebar-header">
+                <span className="global-search-sidebar-title">
                   Recent Searches
                 </span>
                 {recentSearches.length > 0 && (
                   <button
                     type="button"
                     onClick={clearAllRecentSearches}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: 'var(--primary-color)',
-                      fontSize: '0.74rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      padding: 0,
-                    }}
+                    className="global-search-clear-all-btn"
                   >
                     Clear all
                   </button>
@@ -994,9 +859,9 @@ export function GlobalSearchModal({ isOpen, onClose }) {
               </div>
 
               {recentSearches.length === 0 ? (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>No recent searches.</div>
+                <div className="global-search-sidebar-empty">No recent searches.</div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div className="global-search-subitems-list">
                   {recentSearches.map((item, idx) => (
                     <div
                       key={idx}
@@ -1004,35 +869,18 @@ export function GlobalSearchModal({ isOpen, onClose }) {
                         setQuery(item);
                         if (inputRef.current) inputRef.current.focus();
                       }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '6px 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        cursor: 'pointer',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.82rem',
-                        transition: 'background 0.12s ease',
-                      }}
-                      className="global-search-subitem"
+                      className="global-search-subitem global-search-recent-item"
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
-                        <Search size={13} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                        <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      <div className="global-search-subitem-left">
+                        <Search size={13} color="var(--text-muted)" className="global-search-subitem-icon" />
+                        <span className="global-search-subitem-text">
                           {item}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={(e) => removeRecentSearch(e, item)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--text-muted)',
-                          cursor: 'pointer',
-                          padding: '2px',
-                        }}
+                        className="global-search-remove-recent-btn"
                       >
                         <X size={12} />
                       </button>
@@ -1044,57 +892,33 @@ export function GlobalSearchModal({ isOpen, onClose }) {
 
             {/* Recently Viewed */}
             <div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '8px' }}>
+              <div className="global-search-sidebar-title--mb">
                 Recently Viewed
               </div>
 
               {recentlyViewed.length === 0 ? (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                <div className="global-search-sidebar-empty">
                   Items you inspect or open will appear here for fast access.
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div className="global-search-subitems-list">
                   {recentlyViewed.map((item, idx) => (
                     <div
                       key={idx}
                       onClick={() => handleSelectItem(item)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '6px 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        cursor: 'pointer',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.82rem',
-                        transition: 'background 0.12s ease',
-                        gap: '8px',
-                      }}
-                      className="global-search-subitem"
+                      className="global-search-subitem global-search-viewed-item"
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-                        <Eye size={13} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                        <span
-                          style={{
-                            textOverflow: 'ellipsis',
-                            overflow: 'hidden',
-                            whiteSpace: 'nowrap',
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                          }}
-                        >
+                      <div className="global-search-viewed-left">
+                        <Eye size={13} color="var(--text-muted)" className="global-search-subitem-icon" />
+                        <span className="global-search-viewed-text">
                           {item.title}
                         </span>
                       </div>
                       <span
+                        className="global-search-viewed-badge"
                         style={{
-                          fontSize: '0.68rem',
-                          padding: '2px 6px',
-                          borderRadius: 'var(--radius-sm)',
                           background: item.badgeBg || 'var(--card-hover)',
                           color: item.badgeColor || 'var(--text-secondary)',
-                          flexShrink: 0,
-                          textTransform: 'capitalize',
                         }}
                       >
                         {item.type}
@@ -1108,39 +932,26 @@ export function GlobalSearchModal({ isOpen, onClose }) {
         </div>
 
         {/* Bottom Tip / Keyboard Shortcuts Footer */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 20px',
-            background: 'var(--card-bg)',
-            borderTop: '1px solid var(--border-color)',
-            fontSize: '0.76rem',
-            color: 'var(--text-muted)',
-            flexWrap: 'wrap',
-            gap: '8px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+        <div className="global-search-footer">
+          <div className="global-search-tips">
             <span>
-              <strong style={{ color: 'var(--text-primary)' }}>Tip:</strong>
+              <strong className="global-search-tip-strong">Tip:</strong>
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span className="global-search-tip-item">
               <kbd className="kbd-shortcut">↑</kbd> <kbd className="kbd-shortcut">↓</kbd> navigate
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span className="global-search-tip-item">
               <kbd className="kbd-shortcut">Shift</kbd> + <kbd className="kbd-shortcut">←</kbd> <kbd className="kbd-shortcut">→</kbd> switch tab
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span className="global-search-tip-item">
               <kbd className="kbd-shortcut">Enter</kbd> select
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <span className="global-search-tip-item">
               <kbd className="kbd-shortcut">Esc</kbd> close
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="global-search-powered">
             <Sparkles size={12} color="var(--primary-color)" />
             <span>Instant workspace search</span>
           </div>

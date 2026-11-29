@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Square, Play, MessageSquare } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import '../../styles/components/stop-reason-modal.css';
 
 export function StopReasonModal() {
   const {
@@ -52,67 +53,23 @@ export function StopReasonModal() {
 
   return (
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 1000,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
-        backdropFilter: 'blur(8px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-        animation: 'fadeIn 0.2s ease-out',
-      }}
+      className="stop-reason-overlay"
       onClick={(e) => {
         if (e.target === e.currentTarget) cancelStopModal();
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '460px',
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '16px',
-          boxShadow: 'var(--shadow-xl)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
+      <div className="stop-reason-modal">
         {/* Header */}
-        <div
-          style={{
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, transparent 100%)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                background: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#EF4444',
-              }}
-            >
+        <div className="stop-reason-header">
+          <div className="stop-reason-header-left">
+            <div className="stop-reason-header-icon">
               <Square size={16} fill="#EF4444" />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+              <h2 className="stop-reason-title">
                 Stop Work Session
               </h2>
-              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+              <div className="stop-reason-subtitle">
                 Enter remarks for stopping your timer
               </div>
             </div>
@@ -120,56 +77,36 @@ export function StopReasonModal() {
 
           <button
             type="button"
-            className="btn-icon"
+            className="btn-icon stop-reason-close-btn"
             onClick={cancelStopModal}
             title="Resume / Keep Working"
-            style={{ color: 'var(--text-muted)' }}
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Content Body */}
-        <form onSubmit={handleSave} style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <form onSubmit={handleSave} className="stop-reason-form">
           {/* Duration Summary Strip */}
-          <div
-            style={{
-              background: 'rgba(239, 68, 68, 0.06)',
-              border: '1px solid rgba(239, 68, 68, 0.22)',
-              borderRadius: '10px',
-              padding: '10px 14px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          <div className="stop-reason-duration-strip">
             <div>
-              <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div className="stop-reason-elapsed-label">
                 Session Elapsed Time
               </div>
-              <div
-                style={{
-                  fontFamily: 'monospace, "Courier New", Courier',
-                  fontSize: '1.5rem',
-                  fontWeight: 900,
-                  color: '#EF4444',
-                  letterSpacing: '1px',
-                  lineHeight: 1.1,
-                }}
-              >
+              <div className="stop-reason-elapsed-value">
                 {formattedDuration}
               </div>
             </div>
 
-            <div style={{ textAlign: 'right', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-              <div>Started: <strong style={{ color: 'var(--text-primary)' }}>{activeWorkSession.startTime}</strong></div>
-              <div>Stopped: <strong style={{ color: 'var(--text-primary)' }}>{nowTime}</strong></div>
+            <div className="stop-reason-time-meta">
+              <div>Started: <strong>{activeWorkSession.startTime}</strong></div>
+              <div>Stopped: <strong>{nowTime}</strong></div>
             </div>
           </div>
 
           {/* Remarks Input Only */}
           <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px' }}>
+            <label className="stop-reason-label">
               <MessageSquare size={14} color="#EF4444" />
               <span>Remarks*:</span>
             </label>
@@ -180,52 +117,22 @@ export function StopReasonModal() {
               onChange={(e) => setRemarks(e.target.value)}
               autoFocus
               required
-              className="form-input"
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                borderRadius: '8px',
-                background: 'var(--card-bg)',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-primary)',
-                fontSize: '0.88rem',
-                resize: 'none',
-              }}
+              className="form-input stop-reason-textarea"
             />
           </div>
 
           {/* Modal Footer Actions */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: '10px',
-              paddingTop: '6px',
-            }}
-          >
+          <div className="stop-reason-footer">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary stop-reason-keep-btn"
               onClick={cancelStopModal}
-              style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}
             >
               <Play size={13} fill="currentColor" /> Keep Working
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
-              style={{
-                background: '#EF4444',
-                borderColor: '#DC2626',
-                color: '#FFFFFF',
-                fontWeight: 700,
-                fontSize: '0.86rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '7px',
-                boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)',
-              }}
+              className="btn btn-primary stop-reason-submit-btn"
             >
               <Square size={13} fill="#FFFFFF" />
               Save Remarks & Stop

@@ -48,6 +48,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { COLOR_COMBINATIONS } from '../utils/themeUtils';
 import { SIDEBAR_NAV_ITEMS, DEFAULT_NAVIGATION_ORDER } from '../constants/navigationConfig';
+import '../styles/pages/settings.css';
 
 const ACCENT_COLORS = [
   { name: 'Electric Sapphire', hex: '#1769FF' },
@@ -189,78 +190,39 @@ export function Settings() {
       onClick={() => {
         if (!disabled && onChange) onChange(!checked);
       }}
-      style={{
-        width: '44px',
-        height: '24px',
-        borderRadius: '999px',
-        background: disabled
-          ? 'rgba(100, 116, 139, 0.35)'
-          : checked
-          ? 'var(--primary-color)'
-          : 'var(--border-color)',
-        position: 'relative',
-        border: 'none',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'background 0.2s ease, opacity 0.2s ease',
-        flexShrink: 0,
-        opacity: disabled ? 0.55 : 1,
-      }}
+      className={`settings-toggle ${checked ? 'settings-toggle--checked' : ''} ${disabled ? 'settings-toggle--disabled' : ''}`}
     >
       <div
-        style={{
-          width: '18px',
-          height: '18px',
-          borderRadius: '50%',
-          background: '#FFFFFF',
-          position: 'absolute',
-          top: '3px',
-          left: checked ? '22px' : '4px',
-          transition: 'left 0.2s ease',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-        }}
+        className={`settings-toggle-knob ${checked ? 'settings-toggle-knob--checked' : ''}`}
       />
     </button>
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '22px', width: '100%' }}>
+    <div className="settings-page">
       {/* ========================================================================= */}
       {/* 1. TOP HEADER BANNER                                                      */}
       {/* ========================================================================= */}
-      <div
-        className="card"
-        style={{
-          padding: '24px 28px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
+      <div className="card settings-header-card">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
+          <div className="settings-header-title-row">
+            <h1 className="settings-header-title">
               System Preferences & Control Center
             </h1>
-            <span
-              className="badge badge-primary"
-              style={{ fontSize: '0.74rem', padding: '3px 9px', borderRadius: '999px' }}
-            >
+            <span className="badge badge-primary settings-version-badge">
               v2.4.0 Live
             </span>
           </div>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
+          <p className="settings-header-subtitle">
             Fine-tune appearance, scheduling engines, focus soundscapes, notifications, and client-side data.
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="settings-header-actions">
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm settings-export-btn"
             onClick={handleExportSystemBackup}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
           >
             <Download size={15} /> Export Backup
           </button>
@@ -270,26 +232,9 @@ export function Settings() {
       {/* ========================================================================= */}
       {/* 2. MAIN 2-COLUMN SETTINGS WORKSPACE (NO BLANK VOID)                       */}
       {/* ========================================================================= */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(250px, 300px) minmax(0, 1fr)',
-          gap: '20px',
-          alignItems: 'start',
-        }}
-      >
+      <div className="settings-workspace">
         {/* Left Column: Vertical Category Navigation */}
-        <div
-          className="card"
-          style={{
-            padding: '12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-            position: 'sticky',
-            top: '84px',
-          }}
-        >
+        <div className="card settings-sidebar">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -298,42 +243,16 @@ export function Settings() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  background: isActive ? 'rgba(var(--primary-rgb, 16, 185, 129), 0.12)' : 'transparent',
-                  border: `1.5px solid ${isActive ? 'var(--primary-color)' : 'transparent'}`,
-                  color: isActive ? 'var(--primary-color)' : 'var(--text-primary)',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  width: '100%',
-                }}
+                className={`settings-tab-btn ${isActive ? 'settings-tab-btn--active' : ''}`}
               >
-                <div
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    background: isActive ? 'var(--primary-color)' : 'var(--page-bg)',
-                    color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    transition: 'all 0.15s ease',
-                  }}
-                >
+                <div className={`settings-tab-icon ${isActive ? 'settings-tab-icon--active' : ''}`}>
                   <Icon size={16} />
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: isActive ? 800 : 600 }}>
+                  <div className={`settings-tab-label ${isActive ? 'settings-tab-label--active' : ''}`}>
                     {tab.label}
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '1px' }}>
+                  <div className="settings-tab-desc">
                     {tab.desc}
                   </div>
                 </div>
@@ -342,70 +261,43 @@ export function Settings() {
           })}
 
           {/* Quick System Telemetry Widget */}
-          <div
-            style={{
-              marginTop: '16px',
-              padding: '12px',
-              borderRadius: 'var(--radius-md)',
-              background: 'var(--page-bg)',
-              border: '1px solid var(--border-color)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+          <div className="settings-telemetry">
+            <div className="settings-telemetry-header">
               <Activity size={13} color="var(--primary-color)" /> System Storage Usage
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800 }}>{storageMetrics.kbUsed} KB Used</span>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{storageMetrics.percent}% capacity</span>
+            <div className="settings-telemetry-stats">
+              <span className="settings-telemetry-used">{storageMetrics.kbUsed} KB Used</span>
+              <span className="settings-telemetry-percent">{storageMetrics.percent}% capacity</span>
             </div>
-            <div
-              style={{
-                width: '100%',
-                height: '6px',
-                borderRadius: '999px',
-                background: 'var(--border-color)',
-                marginTop: '6px',
-                overflow: 'hidden',
-              }}
-            >
+            <div className="settings-telemetry-bar">
               <div
-                style={{
-                  width: `${Math.max(5, storageMetrics.percent)}%`,
-                  height: '100%',
-                  background: 'var(--primary-color)',
-                  borderRadius: '999px',
-                }}
+                className="settings-telemetry-fill"
+                style={{ width: `${Math.max(5, storageMetrics.percent)}%` }}
               />
             </div>
           </div>
         </div>
 
         {/* Right Column: Tab Panels filling the entire screen */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', minWidth: 0 }}>
+        <div className="settings-content">
           {/* ========================================================================= */}
           {/* TAB 1: APPEARANCE & THEMES                                                */}
           {/* ========================================================================= */}
           {activeTab === 'appearance' && (
             <>
               {/* Theme Modes */}
-              <div className="card" style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <div className="card settings-section-card">
+                <div className="settings-section-header">
                   <Palette size={20} color="var(--primary-color)" />
                   <div>
-                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Theme Presentation Mode</h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h2 className="settings-section-title">Theme Presentation Mode</h2>
+                    <span className="settings-section-subtitle">
                       Choose between light, slate navy, true OLED black, or warm paper aesthetics.
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                    gap: '14px',
-                  }}
-                >
+                <div className="settings-theme-grid">
                   {[
                     {
                       id: 'light',
@@ -447,39 +339,14 @@ export function Settings() {
                         key={m.id}
                         type="button"
                         onClick={() => handleUpdate('theme', m.id)}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'flex-start',
-                          padding: '16px',
-                          borderRadius: 'var(--radius-lg)',
-                          border: `2px solid ${isSelected ? 'var(--primary-color)' : 'var(--border-color)'}`,
-                          backgroundColor: isSelected ? 'rgba(var(--primary-rgb, 16, 185, 129), 0.08)' : 'var(--page-bg)',
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                          transition: 'all 0.15s ease',
-                          position: 'relative',
-                        }}
+                        className={`settings-theme-card ${isSelected ? 'settings-theme-card--selected' : ''}`}
                       >
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            width: '100%',
-                            marginBottom: '10px',
-                          }}
-                        >
+                        <div className="settings-theme-card-top">
                           <div
+                            className="settings-theme-preview"
                             style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '8px',
                               backgroundColor: m.previewBg,
-                              border: `1px solid ${m.border}`,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
+                              borderColor: m.border,
                             }}
                           >
                             <IconComp
@@ -488,24 +355,15 @@ export function Settings() {
                             />
                           </div>
                           {isSelected && (
-                            <span
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '3px',
-                                fontSize: '0.74rem',
-                                color: 'var(--primary-color)',
-                                fontWeight: 800,
-                              }}
-                            >
+                            <span className="settings-theme-active-badge">
                               <Check size={14} /> Active
                             </span>
                           )}
                         </div>
-                        <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                        <span className="settings-theme-name">
                           {m.name}
                         </span>
-                        <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        <span className="settings-theme-desc">
                           {m.desc}
                         </span>
                       </button>
@@ -515,27 +373,20 @@ export function Settings() {
               </div>
 
               {/* Accent Color Palette */}
-              <div className="card" style={{ padding: '24px' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '14px',
-                  }}
-                >
+              <div className="card settings-section-card">
+                <div className="settings-accent-header">
                   <div>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0 }}>Brand Accent Color</h3>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h3 className="settings-accent-title">Brand Accent Color</h3>
+                    <span className="settings-section-subtitle">
                       Affects buttons, checkmarks, progress bars, and high-priority tags across the application.
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                    Current: <strong style={{ color: 'var(--primary-color)' }}>{settings.accentColor || '#1769FF'}</strong>
+                  <span className="settings-accent-current">
+                    Current: <strong className="settings-accent-value">{settings.accentColor || '#1769FF'}</strong>
                   </span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
+                <div className="settings-accent-grid">
                   {ACCENT_COLORS.map((accent) => {
                     const isSelected = (settings.accentColor || '').toLowerCase() === accent.hex.toLowerCase();
                     return (
@@ -543,65 +394,31 @@ export function Settings() {
                         key={accent.hex}
                         type="button"
                         onClick={() => handleUpdate('accentColor', accent.hex)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '10px',
-                          padding: '10px 14px',
-                          borderRadius: 'var(--radius-md)',
-                          border: `1.5px solid ${isSelected ? accent.hex : 'var(--border-color)'}`,
-                          backgroundColor: isSelected ? 'rgba(var(--primary-rgb, 16, 185, 129), 0.1)' : 'var(--page-bg)',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                        }}
+                        className={`settings-accent-btn ${isSelected ? 'settings-accent-btn--selected' : ''}`}
+                        style={isSelected ? { borderColor: accent.hex } : undefined}
                       >
                         <span
+                          className="settings-accent-swatch"
                           style={{
-                            width: '18px',
-                            height: '18px',
-                            borderRadius: '50%',
                             backgroundColor: accent.hex,
-                            boxShadow: isSelected ? `0 0 10px ${accent.hex}` : 'none',
-                            flexShrink: 0,
+                            ...(isSelected ? { boxShadow: `0 0 10px ${accent.hex}` } : {}),
                           }}
                         />
-                        <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        <span className="settings-accent-name">
                           {accent.name}
                         </span>
-                        {isSelected && <Check size={14} color={accent.hex} style={{ marginLeft: 'auto' }} />}
+                        {isSelected && <Check size={14} color={accent.hex} className="settings-accent-check" />}
                       </button>
                     );
                   })}
 
                   {/* Custom Hex Color Picker */}
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      padding: '10px 14px',
-                      borderRadius: 'var(--radius-md)',
-                      border: '1.5px dashed var(--border-color)',
-                      backgroundColor: 'var(--page-bg)',
-                      cursor: 'pointer',
-                      fontSize: '0.84rem',
-                      fontWeight: 700,
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
+                  <label className="settings-accent-custom">
                     <input
                       type="color"
                       value={settings.accentColor || '#1769FF'}
                       onChange={(e) => handleUpdate('accentColor', e.target.value)}
-                      style={{
-                        width: '22px',
-                        height: '22px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        background: 'none',
-                        padding: 0,
-                      }}
+                      className="settings-accent-color-input"
                     />
                     <span>Custom Hex Color</span>
                   </label>
@@ -614,20 +431,20 @@ export function Settings() {
           {/* TAB 2: SCHEDULING & CALENDAR ENGINE                                       */}
           {/* ========================================================================= */}
           {activeTab === 'scheduling' && (
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div className="card settings-section-card">
+              <div className="settings-section-header">
                 <Sliders size={20} color="var(--primary-color)" />
                 <div>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Calendar & Schedule Engine</h2>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <h2 className="settings-section-title">Calendar & Schedule Engine</h2>
+                  <span className="settings-section-subtitle">
                     Configure start of week, working hours bounds, time format, and smart auto-balancing.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+              <div className="settings-form-grid">
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     First Day of the Week
                   </label>
                   <select
@@ -641,7 +458,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Calendar View
                   </label>
                   <select
@@ -656,7 +473,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Time Clock Format
                   </label>
                   <select
@@ -670,7 +487,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Task Duration
                   </label>
                   <select
@@ -687,7 +504,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Working Hours: Start Time
                   </label>
                   <input
@@ -699,7 +516,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Working Hours: End Time
                   </label>
                   <input
@@ -717,20 +534,20 @@ export function Settings() {
           {/* TAB 3: FOCUS MODE & AUDIO SETTINGS                                        */}
           {/* ========================================================================= */}
           {activeTab === 'focus' && (
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div className="card settings-section-card">
+              <div className="settings-section-header">
                 <Headphones size={20} color="var(--primary-color)" />
                 <div>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Focus Mode & Synthesizer Settings</h2>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <h2 className="settings-section-title">Focus Mode & Synthesizer Settings</h2>
+                  <span className="settings-section-subtitle">
                     Customize Pomodoro intervals, default background ambient soundscapes, and auto-transition triggers.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+              <div className="settings-form-grid">
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Focus Timer Duration
                   </label>
                   <select
@@ -747,7 +564,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Break Duration
                   </label>
                   <select
@@ -762,7 +579,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Ambient Soundscape
                   </label>
                   <select
@@ -779,10 +596,10 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Ambient Audio Volume
                   </label>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div className="settings-volume-row">
                     <Volume2 size={16} color="var(--primary-color)" />
                     <input
                       type="range"
@@ -791,9 +608,9 @@ export function Settings() {
                       step="0.05"
                       value={settings.defaultAmbientVolume || 0.5}
                       onChange={(e) => handleUpdate('defaultAmbientVolume', parseFloat(e.target.value))}
-                      style={{ width: '100%', accentColor: 'var(--primary-color)' }}
+                      className="settings-volume-range"
                     />
-                    <span style={{ fontSize: '0.82rem', fontWeight: 800, minWidth: '40px' }}>
+                    <span className="settings-volume-value">
                       {Math.round((settings.defaultAmbientVolume || 0.5) * 100)}%
                     </span>
                   </div>
@@ -801,13 +618,13 @@ export function Settings() {
               </div>
 
               {/* Toggles */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+              <div className="settings-toggles-list">
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       Auto-Transition to Next Schedule Task
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       When you click "Done & Next Task" in Focus Mode, automatically pick the next pending task.
                     </div>
                   </div>
@@ -818,12 +635,12 @@ export function Settings() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       Breathing Guide Calming Visual Pulse
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       Display gentle 4s inhale / 4s exhale breathing circle behind timer to maintain mindfulness.
                     </div>
                   </div>
@@ -841,42 +658,32 @@ export function Settings() {
           {/* TAB 4: NOTIFICATIONS & REMINDERS                                          */}
           {/* ========================================================================= */}
           {activeTab === 'notifications' && (
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div className="card settings-section-card">
+              <div className="settings-section-header">
                 <Bell size={20} color="var(--primary-color)" />
                 <div>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Notification Rules & Alerts</h2>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <h2 className="settings-section-title">Notification Rules & Alerts</h2>
+                  <span className="settings-section-subtitle">
                     Control badges, standup reminders, celebration sound effects, and overdue warnings.
                   </span>
                 </div>
               </div>
 
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              <div className="settings-notif-list">
                 {/* Notification Scope & Timeframe Setting */}
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--page-bg)',
-                    border: '1.5px solid var(--border-color)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '12px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <div className="settings-notif-timeframe-box">
+                  <div className="settings-notif-timeframe-header">
                     <div>
-                      <div style={{ fontSize: '0.94rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="settings-notif-timeframe-title">
                         <Clock size={16} color="var(--primary-color)" />
                         Overdue & Missed Notification Timeframe
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                      <div className="settings-notif-timeframe-desc">
                         Choose which overdue tasks trigger alerts, badges, and popups. Today only prevents past backlog spam.
                       </div>
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--card-bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                    <div className="settings-notif-timeframe-pills">
                       {[
                         { id: 'today', label: "Today's Only" },
                         { id: 'month', label: 'This Month' },
@@ -889,18 +696,7 @@ export function Settings() {
                             key={tf.id}
                             type="button"
                             onClick={() => handleUpdate('notificationTimeframe', tf.id)}
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '6px',
-                              border: 'none',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              transition: 'all 0.18s ease',
-                              background: isSelected ? 'var(--primary-color)' : 'transparent',
-                              color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
-                              boxShadow: isSelected ? '0 2px 6px rgba(23, 105, 255, 0.35)' : 'none',
-                            }}
+                            className={`settings-notif-pill ${isSelected ? 'settings-notif-pill--active' : ''}`}
                           >
                             {tf.label}
                           </button>
@@ -908,9 +704,9 @@ export function Settings() {
                       })}
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <div className="settings-notif-active-rule">
                     💡 Active rule:{' '}
-                    <strong style={{ color: 'var(--primary-color)' }}>
+                    <strong className="settings-notif-active-value">
                       {(settings.notificationTimeframe || 'today') === 'today'
                         ? "Today's scheduled tasks only (Recommended)"
                         : ((settings.notificationTimeframe || 'today') === 'month'
@@ -921,12 +717,12 @@ export function Settings() {
                     </strong>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       In-App Badge Counters
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       Show real-time red badge indicators in the top header and sidebar for pending tasks.
                     </div>
                   </div>
@@ -937,12 +733,12 @@ export function Settings() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       Daily Work Standup Evening Reminder
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       Notify to submit your daily accomplishment log and standup report before logging off.
                     </div>
                   </div>
@@ -953,12 +749,12 @@ export function Settings() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       Task Completion Celebration Feedback
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       Trigger a celebration toast and sensory feedback when finishing tasks or milestones.
                     </div>
                   </div>
@@ -969,12 +765,12 @@ export function Settings() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                <div className="settings-toggle-row">
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    <div className="settings-toggle-title">
                       Overdue Schedule Alert Banners
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <div className="settings-toggle-desc">
                       Display intelligent auto-balance suggestion banners when overdue tasks pile up from previous days.
                     </div>
                   </div>
@@ -988,17 +784,17 @@ export function Settings() {
             </div>
           )}
 
-                    {/* ========================================================================= */}
+          {/* ========================================================================= */}
           {/* TAB: SIDEBAR MENU CUSTOMIZATION                                           */}
           {/* ========================================================================= */}
           {activeTab === 'navigation' && (
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="card settings-section-card">
+              <div className="settings-nav-header">
+                <div className="settings-nav-title-group">
                   <Layers size={22} color="var(--primary-color)" />
                   <div>
-                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Sidebar Menu Customization</h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h2 className="settings-section-title">Sidebar Menu Customization</h2>
+                    <span className="settings-section-subtitle">
                       Reorder navigation or toggle items ON/OFF to control their visibility in the sidebar. Changes save automatically.
                     </span>
                   </div>
@@ -1006,7 +802,7 @@ export function Settings() {
 
                 <button
                   type="button"
-                  className="btn btn-sm btn-secondary"
+                  className="btn btn-sm btn-secondary settings-nav-reset-btn"
                   onClick={() => {
                     handleUpdate('navigationOrder', DEFAULT_NAVIGATION_ORDER);
                     handleUpdate('hiddenNavigationItems', []);
@@ -1016,13 +812,12 @@ export function Settings() {
                       message: 'Sidebar order and visibility restored to default.',
                     });
                   }}
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <RotateCcw size={14} /> Reset Default
                 </button>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '720px' }}>
+              <div className="settings-nav-list">
                 {(() => {
                   const ALL_ITEMS = SIDEBAR_NAV_ITEMS.map((item) => ({
                     path: item.path,
@@ -1106,29 +901,7 @@ export function Settings() {
                     return (
                       <div
                         key={item.path}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          background: isDragging
-                            ? 'rgba(23, 105, 255, 0.12)'
-                            : isDragOver
-                            ? 'rgba(16, 185, 129, 0.12)'
-                            : isHidden
-                            ? 'rgba(255, 255, 255, 0.02)'
-                            : 'var(--page-bg)',
-                          border: isDragOver
-                            ? '2px dashed var(--primary-color)'
-                            : isDragging
-                            ? '1px solid var(--primary-color)'
-                            : isHidden
-                            ? '1px dashed var(--border-color)'
-                            : '1px solid var(--border-color)',
-                          borderRadius: '8px',
-                          transition: 'all 0.15s ease',
-                          transform: isDragging ? 'scale(0.98)' : 'none',
-                          opacity: isDragging ? 0.6 : isHidden ? 0.65 : 1,
-                          overflow: 'hidden',
-                        }}
+                        className={`settings-nav-item ${isHidden ? 'settings-nav-item--hidden' : ''} ${isDragOver ? 'settings-nav-item--drag-over' : ''} ${isDragging ? 'settings-nav-item--dragging' : ''}`}
                       >
                         {/* Parent Menu Header Row */}
                         <div
@@ -1164,43 +937,24 @@ export function Settings() {
                             setDraggedNavIdx(null);
                             setDragOverNavIdx(null);
                           }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '10px 14px',
-                            cursor: 'grab',
-                            userSelect: 'none',
-                          }}
+                          className="settings-nav-row"
                           title="Drag and drop to reorder"
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                            <div style={{ color: 'var(--text-muted)', cursor: 'grab', display: 'flex', alignItems: 'center' }}>
+                          <div className="settings-nav-row-left">
+                            <div className="settings-nav-grip">
                               <GripVertical size={16} />
                             </div>
-                            <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--text-muted)', width: '22px' }}>
+                            <span className="settings-nav-index">
                               #{idx + 1}
                             </span>
                             <div
-                              style={{
-                                width: '10px',
-                                height: '10px',
-                                borderRadius: '50%',
-                                background: item.color,
-                                opacity: isHidden ? 0.5 : 1,
-                              }}
+                              className={`settings-nav-dot ${isHidden ? 'settings-nav-dot--hidden' : ''}`}
+                              style={{ background: item.color }}
                             />
-                            <span
-                              style={{
-                                fontSize: '0.88rem',
-                                fontWeight: 600,
-                                color: isHidden ? 'var(--text-muted)' : 'var(--text-primary)',
-                                textDecoration: isHidden ? 'line-through' : 'none',
-                              }}
-                            >
+                            <span className={`settings-nav-label ${isHidden ? 'settings-nav-label--hidden' : ''}`}>
                               {item.label}
                             </span>
-                            <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                            <span className="settings-nav-path">
                               ({item.path})
                             </span>
 
@@ -1212,51 +966,23 @@ export function Settings() {
                                   e.stopPropagation();
                                   toggleSubmenuExpand(item.path);
                                 }}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '5px',
-                                  padding: '2px 9px',
-                                  borderRadius: '14px',
-                                  fontSize: '0.73rem',
-                                  fontWeight: 700,
-                                  background: isSubmenuExpanded
-                                    ? 'rgba(6, 182, 212, 0.18)'
-                                    : 'rgba(255, 255, 255, 0.05)',
-                                  color: isSubmenuExpanded ? '#06B6D4' : 'var(--text-secondary)',
-                                  border: `1.2px solid ${isSubmenuExpanded ? '#06B6D4' : 'var(--border-color)'}`,
-                                  cursor: 'pointer',
-                                  transition: 'all 0.18s ease',
-                                }}
+                                className={`settings-submenu-toggle-btn ${isSubmenuExpanded ? 'settings-submenu-toggle-btn--expanded' : ''}`}
                                 title={isSubmenuExpanded ? 'Collapse submenus' : 'Manage submenus sequence'}
                               >
                                 <CornerDownRight size={12} />
                                 <span>{item.subItems?.length || 0} Submenus</span>
                                 <ChevronDown
                                   size={13}
-                                  style={{
-                                    transform: isSubmenuExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                                    transition: 'transform 0.2s ease',
-                                  }}
+                                  className={`settings-submenu-chevron ${isSubmenuExpanded ? 'settings-submenu-chevron--expanded' : ''}`}
                                 />
                               </button>
                             )}
                           </div>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div className="settings-nav-row-right">
                             {/* Visibility Toggle Button */}
                             <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '3px 8px',
-                                borderRadius: '20px',
-                                background: isHidden
-                                  ? 'rgba(239, 68, 68, 0.08)'
-                                  : 'rgba(16, 185, 129, 0.08)',
-                                border: `1px solid ${isHidden ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)'}`,
-                              }}
+                              className={`settings-nav-visibility ${isHidden ? 'settings-nav-visibility--hidden' : ''}`}
                               title={
                                 isSettingsItem
                                   ? 'Settings must remain visible'
@@ -1266,19 +992,11 @@ export function Settings() {
                               }
                             >
                               {isHidden ? (
-                                <EyeOff size={13} style={{ color: '#EF4444' }} />
+                                <EyeOff size={13} className="settings-nav-eye--hidden" />
                               ) : (
-                                <Eye size={13} style={{ color: '#10B981' }} />
+                                <Eye size={13} className="settings-nav-eye--visible" />
                               )}
-                              <span
-                                style={{
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  color: isHidden ? '#EF4444' : '#10B981',
-                                  userSelect: 'none',
-                                  minWidth: '42px',
-                                }}
-                              >
+                              <span className={`settings-nav-visibility-text ${isHidden ? 'settings-nav-visibility-text--hidden' : ''}`}>
                                 {isHidden ? 'Hidden' : 'Visible'}
                               </span>
                               <ToggleSwitch
@@ -1297,38 +1015,28 @@ export function Settings() {
                             </div>
 
                             {/* Move Up / Down Reorder */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                            <div className="settings-nav-arrows">
                               <button
                                 type="button"
-                                className="btn-icon"
+                                className={`btn-icon settings-nav-arrow-btn ${idx === 0 ? 'settings-nav-arrow-btn--disabled' : ''}`}
                                 disabled={idx === 0}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   moveItem(idx, -1);
                                 }}
                                 title="Move Up"
-                                style={{
-                                  padding: '4px',
-                                  opacity: idx === 0 ? 0.3 : 1,
-                                  cursor: idx === 0 ? 'not-allowed' : 'pointer',
-                                }}
                               >
                                 <ArrowUp size={15} />
                               </button>
                               <button
                                 type="button"
-                                className="btn-icon"
+                                className={`btn-icon settings-nav-arrow-btn ${idx === sorted.length - 1 ? 'settings-nav-arrow-btn--disabled' : ''}`}
                                 disabled={idx === sorted.length - 1}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   moveItem(idx, 1);
                                 }}
                                 title="Move Down"
-                                style={{
-                                  padding: '4px',
-                                  opacity: idx === sorted.length - 1 ? 0.3 : 1,
-                                  cursor: idx === sorted.length - 1 ? 'not-allowed' : 'pointer',
-                                }}
                               >
                                 <ArrowDown size={15} />
                               </button>
@@ -1338,32 +1046,15 @@ export function Settings() {
 
                         {/* Expandable Submenu Sequence Manager */}
                         {item.hasSubmenu && isSubmenuExpanded && (
-                          <div
-                            style={{
-                              borderTop: '1px solid var(--border-color)',
-                              background: 'rgba(0, 0, 0, 0.22)',
-                              padding: '14px 16px 16px 22px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '10px',
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                flexWrap: 'wrap',
-                                gap: '8px',
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div className="settings-submenu-panel">
+                            <div className="settings-submenu-header">
+                              <div className="settings-submenu-title-group">
                                 <CornerDownRight size={15} color="#06B6D4" />
                                 <div>
-                                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                                  <span className="settings-submenu-title">
                                     {item.label} Submenu Sequence & Layout
                                   </span>
-                                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>
+                                  <span className="settings-submenu-desc">
                                     Reorder child submenu sequence. Changes sync immediately to sidebar dropdown and page navigation tabs.
                                   </span>
                                 </div>
@@ -1371,7 +1062,7 @@ export function Settings() {
 
                               <button
                                 type="button"
-                                className="btn btn-sm btn-secondary"
+                                className="btn btn-sm btn-secondary settings-submenu-reset-btn"
                                 onClick={() => {
                                   handleUpdate(item.subItemsKey || 'reportsOrder', [
                                     '/reports',
@@ -1390,20 +1081,13 @@ export function Settings() {
                                     message: `${item.label} submenus restored to default order.`,
                                   });
                                 }}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '5px',
-                                  padding: '4px 9px',
-                                  fontSize: '0.72rem',
-                                }}
                               >
                                 <RotateCcw size={12} /> Reset Order
                               </button>
                             </div>
 
                             {/* Submenu Draggable / Arrow List */}
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            <div className="settings-submenu-list">
                               {(() => {
                                 let currentSubOrder = settings?.[item.subItemsKey || 'reportsOrder'];
                                 if (typeof currentSubOrder === 'string') {
@@ -1487,83 +1171,51 @@ export function Settings() {
                                         setDraggedReportIdx(null);
                                         setDragOverReportIdx(null);
                                       }}
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        padding: '7px 12px',
-                                        background: isDraggingSub
-                                          ? 'rgba(23, 105, 255, 0.16)'
-                                          : isDragOverSub
-                                          ? 'rgba(16, 185, 129, 0.16)'
-                                          : 'rgba(255, 255, 255, 0.035)',
-                                        border: isDragOverSub
-                                          ? '2px dashed var(--primary-color)'
-                                          : isDraggingSub
-                                          ? '1px solid var(--primary-color)'
-                                          : '1px solid var(--border-color)',
-                                        borderRadius: '6px',
-                                        cursor: 'grab',
-                                        transition: 'all 0.15s ease',
-                                      }}
+                                      className={`settings-submenu-item ${isDragOverSub ? 'settings-submenu-item--drag-over' : ''} ${isDraggingSub ? 'settings-submenu-item--dragging' : ''}`}
                                       title="Drag and drop to reorder submenu"
                                     >
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <div style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+                                      <div className="settings-submenu-item-left">
+                                        <div className="settings-submenu-grip">
                                           <GripVertical size={14} />
                                         </div>
-                                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', width: '22px' }}>
+                                        <span className="settings-submenu-index">
                                           #{sIdx + 1}
                                         </span>
                                         <div
-                                          style={{
-                                            width: '8px',
-                                            height: '8px',
-                                            borderRadius: '50%',
-                                            background: subItem.color || '#06B6D4',
-                                          }}
+                                          className="settings-submenu-dot"
+                                          style={{ background: subItem.color || '#06B6D4' }}
                                         />
                                         <SubIcon size={14} color={subItem.color || '#06B6D4'} />
-                                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                                        <span className="settings-submenu-label">
                                           {subItem.label}
                                         </span>
-                                        <span style={{ fontSize: '0.70rem', color: 'var(--text-muted)' }}>
+                                        <span className="settings-submenu-path">
                                           ({subItem.path})
                                         </span>
                                       </div>
 
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+                                      <div className="settings-nav-arrows">
                                         <button
                                           type="button"
-                                          className="btn-icon"
+                                          className={`btn-icon settings-submenu-arrow-btn ${sIdx === 0 ? 'settings-submenu-arrow-btn--disabled' : ''}`}
                                           disabled={sIdx === 0}
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             moveSubItem(sIdx, -1);
                                           }}
                                           title="Move Up"
-                                          style={{
-                                            padding: '3px',
-                                            opacity: sIdx === 0 ? 0.3 : 1,
-                                            cursor: sIdx === 0 ? 'not-allowed' : 'pointer',
-                                          }}
                                         >
                                           <ArrowUp size={13} />
                                         </button>
                                         <button
                                           type="button"
-                                          className="btn-icon"
+                                          className={`btn-icon settings-submenu-arrow-btn ${sIdx === sortedSub.length - 1 ? 'settings-submenu-arrow-btn--disabled' : ''}`}
                                           disabled={sIdx === sortedSub.length - 1}
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             moveSubItem(sIdx, 1);
                                           }}
                                           title="Move Down"
-                                          style={{
-                                            padding: '3px',
-                                            opacity: sIdx === sortedSub.length - 1 ? 0.3 : 1,
-                                            cursor: sIdx === sortedSub.length - 1 ? 'not-allowed' : 'pointer',
-                                          }}
                                         >
                                           <ArrowDown size={13} />
                                         </button>
@@ -1584,20 +1236,20 @@ export function Settings() {
           )}
           {/* ========================================================================= */}
           {activeTab === 'workspace' && (
-            <div className="card" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <div className="card settings-section-card">
+              <div className="settings-section-header">
                 <Laptop size={20} color="var(--primary-color)" />
                 <div>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Workspace Environment</h2>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <h2 className="settings-section-title">Workspace Environment</h2>
+                  <span className="settings-section-subtitle">
                     Default landing page, workspace organization title, layout comfort, and sync.
                   </span>
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+              <div className="settings-form-grid">
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Workspace Organization Name
                   </label>
                   <input
@@ -1610,7 +1262,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Default Landing Page upon Startup
                   </label>
                   <select
@@ -1625,7 +1277,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     Interface Grid Density
                   </label>
                   <select
@@ -1640,7 +1292,7 @@ export function Settings() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '0.84rem' }}>
+                  <label className="form-label settings-form-label">
                     UI Animation Dynamics
                   </label>
                   <select
@@ -1662,90 +1314,51 @@ export function Settings() {
           {activeTab === 'data' && (
             <>
               {/* Backup & Restore Card */}
-              <div className="card" style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <div className="card settings-section-card">
+                <div className="settings-section-header">
                   <HardDrive size={20} color="var(--primary-color)" />
                   <div>
-                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>System Backup & Data Migration</h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h2 className="settings-section-title">System Backup & Data Migration</h2>
+                    <span className="settings-section-subtitle">
                       Download or restore your complete schedule, goals, habits, and daily standup history.
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                    gap: '16px',
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: '18px',
-                      borderRadius: 'var(--radius-lg)',
-                      background: 'var(--page-bg)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                    }}
-                  >
+                <div className="settings-backup-grid">
+                  <div className="settings-backup-box">
                     <div>
-                      <div style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      <div className="settings-backup-title">
                         Export Complete JSON Archive
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                      <div className="settings-backup-desc">
                         Includes {tasks.length} tasks, {goals.length} goals, {categories.length} categories, and {dailyReports.length} submitted daily reports.
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn btn-primary settings-backup-btn"
                       onClick={handleExportSystemBackup}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                     >
                       <Download size={16} /> Download Backup JSON
                     </button>
                   </div>
 
-                  <div
-                    style={{
-                      padding: '18px',
-                      borderRadius: 'var(--radius-lg)',
-                      background: 'var(--page-bg)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                    }}
-                  >
+                  <div className="settings-backup-box">
                     <div>
-                      <div style={{ fontSize: '0.94rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                      <div className="settings-backup-title">
                         Restore from JSON File
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                      <div className="settings-backup-desc">
                         Upload a previously generated backup JSON file to restore your entire workspace.
                       </div>
                     </div>
-                    <label
-                      className="btn btn-secondary"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        cursor: 'pointer',
-                        margin: 0,
-                      }}
-                    >
+                    <label className="btn btn-secondary settings-restore-label">
                       <Upload size={16} /> Select Backup File
                       <input
                         type="file"
                         accept=".json"
-                        style={{ display: 'none' }}
+                        className="settings-hidden-input"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
@@ -1781,34 +1394,32 @@ export function Settings() {
               </div>
 
               {/* Data Storage & Reset Card */}
-              <div className="card" style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+              <div className="card settings-section-card">
+                <div className="settings-reset-header">
                   <Database size={20} color="var(--danger)" />
                   <div>
-                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>Data Storage & Reset Controls</h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h2 className="settings-section-title">Data Storage & Reset Controls</h2>
+                    <span className="settings-section-subtitle">
                       Manage sample demo data or perform a clean system wipe.
                     </span>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <div className="settings-reset-actions">
                   <button
                     type="button"
-                    className="btn btn-secondary"
+                    className="btn btn-secondary settings-reset-btn"
                     onClick={resetDemoData}
                     id="btn-reset-demo-data"
-                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                   >
                     <RotateCcw size={15} /> Reset to Sample Demo Data
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn btn-danger settings-reset-btn"
                     onClick={clearAllData}
                     id="btn-clear-all-data"
-                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                   >
                     <Trash2 size={15} /> Clear All Stored Data
                   </button>
@@ -1816,40 +1427,33 @@ export function Settings() {
               </div>
 
               {/* System Diagnostics */}
-              <div className="card" style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <div className="card settings-section-card">
+                <div className="settings-section-header">
                   <Cpu size={20} color="var(--primary-color)" />
                   <div>
-                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>System Telemetry & Health</h2>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <h2 className="settings-section-title">System Telemetry & Health</h2>
+                    <span className="settings-section-subtitle">
                       Local client diagnostic state and runtime status.
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                    gap: '12px',
-                    fontSize: '0.84rem',
-                  }}
-                >
-                  <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--page-bg)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>APP VERSION</div>
-                    <div style={{ fontWeight: 800, marginTop: '2px' }}>v2.4.0 Production Build</div>
+                <div className="settings-diagnostics-grid">
+                  <div className="settings-diagnostic-card">
+                    <div className="settings-diagnostic-label">APP VERSION</div>
+                    <div className="settings-diagnostic-value">v2.4.0 Production Build</div>
                   </div>
-                  <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--page-bg)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>RUNTIME CLIENT</div>
-                    <div style={{ fontWeight: 800, marginTop: '2px' }}>Vite 8 · React 18 · Redux Toolkit</div>
+                  <div className="settings-diagnostic-card">
+                    <div className="settings-diagnostic-label">RUNTIME CLIENT</div>
+                    <div className="settings-diagnostic-value">Vite 8 · React 18 · Redux Toolkit</div>
                   </div>
-                  <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--page-bg)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>DATABASE ENGINE</div>
-                    <div style={{ fontWeight: 800, marginTop: '2px' }}>Neon PostgreSQL Cloud + Secure Cookies</div>
+                  <div className="settings-diagnostic-card">
+                    <div className="settings-diagnostic-label">DATABASE ENGINE</div>
+                    <div className="settings-diagnostic-value">Neon PostgreSQL Cloud + Secure Cookies</div>
                   </div>
-                  <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', background: 'var(--page-bg)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>CLIENT NETWORK</div>
-                    <div style={{ fontWeight: 800, color: '#10B981', marginTop: '2px' }}>● Online & Synchronized</div>
+                  <div className="settings-diagnostic-card">
+                    <div className="settings-diagnostic-label">CLIENT NETWORK</div>
+                    <div className="settings-diagnostic-value settings-diagnostic-value--online">● Online & Synchronized</div>
                   </div>
                 </div>
               </div>

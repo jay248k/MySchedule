@@ -543,6 +543,7 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .sidebar-sub-i
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -553,6 +554,7 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .sidebar-sub-i
     opacity: 0;
     transform: scale(0.92) translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -2045,14 +2047,14 @@ body.calendar-fullpage-active .page-container,
 }
 
 .gcal-timezone-cell {
-  width: 72px;
+  width: 56px;
   flex-shrink: 0;
-  padding: 12px 8px;
+  padding: 8px 4px;
   border-right: 1px solid var(--border-color);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--text-muted);
   background: var(--page-bg);
@@ -2083,7 +2085,7 @@ body.calendar-fullpage-active .page-container,
 }
 
 .gcal-time-axis {
-  width: 72px;
+  width: 56px;
   flex-shrink: 0;
   border-right: 1px solid var(--border-color);
   background: var(--page-bg);
@@ -2099,14 +2101,14 @@ body.calendar-fullpage-active .page-container,
 
 .gcal-time-axis-hour span {
   position: absolute;
-  top: -9px;
-  right: 10px;
-  font-size: 0.72rem;
+  top: -8px;
+  right: 6px;
+  font-size: 0.68rem;
   font-weight: 600;
   color: var(--text-muted);
   user-select: none;
   background: var(--page-bg);
-  padding: 0 4px;
+  padding: 0 3px;
   line-height: 1;
   z-index: 2;
 }
@@ -2598,4 +2600,43 @@ body.calendar-fullpage-active .page-container,
 .recharts-legend-wrapper {
   z-index: 1 !important;
   position: relative !important;
+}
+
+
+/* ==========================================================================
+   App.jsx Loader & Boot Screen
+   ========================================================================== */
+
+.app-page-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: #94A3B8;
+}
+
+.app-initial-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #070D18;
+  color: #94A3B8;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.app-loader-inner {
+  text-align: center;
+}
+
+.app-page-loader-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+  animation: pulse 1.5s infinite;
+}
+
+.app-initial-loader-icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
 }

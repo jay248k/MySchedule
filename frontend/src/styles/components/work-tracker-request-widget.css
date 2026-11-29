@@ -1,0 +1,248 @@
+/* ==========================================================================
+   WORK TRACKER REQUEST WIDGET STYLES
+   ========================================================================== */
+
+.wtr-widget {
+  background: var(--bg-secondary, #1a2234);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wtr-widget--has-pending {
+  border-color: rgba(23, 105, 255, 0.4);
+}
+
+.wtr-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wtr-widget-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wtr-widget-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(23, 105, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary, #1769FF);
+}
+
+.wtr-widget-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.wtr-widget-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.wtr-widget-submit-btn {
+  background: transparent;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wtr-single-card {
+  background: var(--bg-primary, #0f172a);
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(23, 105, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wtr-single-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wtr-single-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.wtr-pending-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #F59E0B;
+  text-transform: uppercase;
+}
+
+.wtr-single-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.wtr-single-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wtr-single-reason {
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border-left: 2px solid var(--accent-primary, #1769FF);
+}
+
+.wtr-single-reason strong {
+  color: var(--text-secondary);
+}
+
+.wtr-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.wtr-action-btn {
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: none;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wtr-action-btn--complete {
+  background: #10B981;
+}
+
+.wtr-action-btn--reschedule {
+  background: #3B82F6;
+}
+
+.wtr-action-btn--cancel {
+  background: #EF4444;
+}
+
+.wtr-multi-card {
+  background: var(--bg-primary, #0f172a);
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wtr-multi-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wtr-multi-count {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.2);
+  color: #F59E0B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.wtr-multi-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.wtr-multi-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.wtr-review-all-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent-primary, #1769FF);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wtr-empty-card {
+  background: var(--bg-primary, #0f172a);
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wtr-empty-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.wtr-empty-submit-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--accent-primary, #1769FF);
+  background: rgba(23, 105, 255, 0.08);
+  color: var(--accent-primary, #1769FF);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}

@@ -422,3 +422,42 @@ html.dark-mode .goal-modern-card:hover {
   letter-spacing: 0.01em;
 }
 
+
+/* Added for Goals inline-style extraction */
+.goal-card-desc--expanded {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.goal-card-desc--collapsed {
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.goal-percent-val--completed {
+  color: #10B981;
+}
+
+.goal-percent-val--active {
+  color: var(--primary-color);
+}
+
+.goal-task-row--done {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.goal-task-row--pending {
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+}
+
+.goal-task-title--done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.goal-task-title--pending {
+  color: var(--text-primary);
+  text-decoration: none;
+}

@@ -30,6 +30,7 @@ import { formatDate, getTodayDateString, isTaskOverdue, isTaskInNotificationTime
 import { GlobalSearchModal } from '../common/GlobalSearchModal';
 import CancelRemarksModal from '../requests/CancelRemarksModal';
 import RescheduleRequestModal from '../requests/RescheduleRequestModal';
+import '../../styles/components/header.css';
 
 export function Header() {
   const navigate = useNavigate();
@@ -219,7 +220,7 @@ export function Header() {
             onClick={() => setIsGlobalSearchOpen(true)}
           />
           <div className="search-shortcut-badge">
-            <kbd style={{ fontFamily: 'inherit' }}>Ctrl</kbd>
+            <kbd className="header-search-kbd">Ctrl</kbd>
             <span>K</span>
           </div>
         </div>
@@ -228,98 +229,49 @@ export function Header() {
       {/* Header Actions */}
       <div className="header-right">
         {/* Global Date Selector Badge & Popover */}
-        <div className="header-date-picker-wrap" style={{ position: 'relative' }}>
+        <div className="header-date-picker-wrap">
           <button
             type="button"
             className={`header-date-badge ${!isSelectedToday ? 'is-custom-date' : ''}`}
             onClick={() => setIsDatePickerOpen((prev) => !prev)}
             title={`Active workspace date: ${formattedSelectedDate} (${isSelectedToday ? 'Today' : 'Custom date'}). Click to change date globally.`}
-            style={{
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              background: isSelectedToday ? 'var(--page-bg)' : 'rgba(var(--primary-rgb, 23, 105, 255), 0.12)',
-              border: isSelectedToday ? '1px solid var(--border-color)' : '1.5px solid var(--primary-color)',
-              color: isSelectedToday ? 'var(--text-secondary)' : 'var(--primary-color)',
-              height: '32px',
-              padding: '0 12px',
-              borderRadius: 'var(--radius-full)',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              transition: 'all 0.2s ease',
-              boxSizing: 'border-box',
-            }}
           >
             <Calendar size={15} color="var(--primary-color)" />
             <span>{formattedSelectedDate}</span>
             {!isSelectedToday && (
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--primary-color)',
-                  boxShadow: '0 0 6px var(--primary-color)',
-                }}
-              />
+              <span className="header-date-custom-dot" />
             )}
-            <ChevronDown size={13} style={{ opacity: 0.7 }} />
+            <ChevronDown size={13} className="header-date-chevron" />
           </button>
 
           {isDatePickerOpen && (
             <>
               <div
-                style={{ position: 'fixed', inset: 0, zIndex: 998 }}
+                className="header-date-backdrop"
                 onClick={() => setIsDatePickerOpen(false)}
               />
               <div
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 8px)',
-                  left: 0,
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-lg)',
-                  boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25)',
-                  padding: '16px',
-                  zIndex: 999,
-                  width: '290px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                }}
+                className="header-date-popover"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                <div className="header-date-popover-header">
+                  <div className="header-date-popover-titles">
+                    <span className="header-date-popover-title">
                       Global System Date
                     </span>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    <span className="header-date-popover-subtitle">
                       Changes data across all pages
                     </span>
                   </div>
                   {!isSelectedToday && (
                     <button
                       type="button"
-                      className="btn btn-ghost btn-xs"
+                      className="btn btn-ghost btn-xs header-date-reset-btn"
                       onClick={() => {
                         setSelectedDate(todayStr);
                         setIsDatePickerOpen(false);
                       }}
                       title="Reset back to Today"
-                      style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        color: 'var(--primary-color)',
-                        padding: '3px 8px',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'rgba(var(--primary-rgb, 23, 105, 255), 0.1)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
                     >
                       <RotateCcw size={11} /> Today
                     </button>
@@ -328,22 +280,12 @@ export function Header() {
 
                 {/* Date Input */}
                 <div>
-                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '5px', display: 'block' }}>
+                  <label className="header-date-input-label">
                     Pick Specific Date
                   </label>
                   <input
                     type="date"
-                    className="form-input"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      fontSize: '0.88rem',
-                      fontWeight: 600,
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-color)',
-                      background: 'var(--input-bg, var(--page-bg))',
-                      color: 'var(--text-primary)',
-                    }}
+                    className="form-input header-date-input"
                     value={activeDate}
                     onChange={(e) => {
                       if (e.target.value) {
@@ -355,11 +297,10 @@ export function Header() {
                 </div>
 
                 {/* Quick Presets */}
-                <div style={{ display: 'flex', gap: '6px' }}>
+                <div className="header-date-presets">
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    style={{ flex: 1, fontSize: '0.74rem', padding: '6px 8px', justifyContent: 'center' }}
+                    className="btn btn-secondary btn-sm header-date-preset-btn"
                     onClick={() => {
                       const d = new Date(todayStr + 'T00:00:00');
                       d.setDate(d.getDate() - 1);
@@ -374,8 +315,7 @@ export function Header() {
                   </button>
                   <button
                     type="button"
-                    className={`btn btn-sm ${isSelectedToday ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ flex: 1, fontSize: '0.74rem', padding: '6px 8px', justifyContent: 'center' }}
+                    className={`btn btn-sm header-date-preset-btn ${isSelectedToday ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => {
                       setSelectedDate(todayStr);
                       setIsDatePickerOpen(false);
@@ -385,8 +325,7 @@ export function Header() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
-                    style={{ flex: 1, fontSize: '0.74rem', padding: '6px 8px', justifyContent: 'center' }}
+                    className="btn btn-secondary btn-sm header-date-preset-btn"
                     onClick={() => {
                       const d = new Date(todayStr + 'T00:00:00');
                       d.setDate(d.getDate() + 1);
@@ -402,19 +341,10 @@ export function Header() {
                 </div>
 
                 {/* Prev / Next Day Steppers */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingTop: '8px',
-                    borderTop: '1px solid var(--border-subtle)',
-                  }}
-                >
+                <div className="header-date-steppers">
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    style={{ fontSize: '0.76rem', gap: '4px', padding: '4px 8px' }}
+                    className="btn btn-ghost btn-sm header-date-stepper-btn"
                     onClick={() => {
                       const d = new Date(activeDate + 'T00:00:00');
                       d.setDate(d.getDate() - 1);
@@ -428,8 +358,7 @@ export function Header() {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    style={{ fontSize: '0.76rem', gap: '4px', padding: '4px 8px' }}
+                    className="btn btn-ghost btn-sm header-date-stepper-btn"
                     onClick={() => {
                       const d = new Date(activeDate + 'T00:00:00');
                       d.setDate(d.getDate() + 1);
@@ -450,54 +379,27 @@ export function Header() {
         {/* Real-time Cloud Sync & Rotation Button */}
         <button
           type="button"
-          className="btn-icon"
+          className={`btn-icon header-sync-btn ${isSyncing ? 'header-sync-btn--syncing' : ''}`}
           onClick={() => fetchAllData({ showToastNotification: true })}
           title={isSyncing ? 'Syncing cloud data from mobile...' : 'Live Cloud Sync: Reload all APIs without page reload'}
           id="btn-header-sync-rotate"
-          style={{
-            position: 'relative',
-            width: '32px',
-            height: '32px',
-            color: isSyncing ? 'var(--primary-color)' : 'var(--text-secondary)',
-            background: isSyncing ? 'rgba(var(--primary-rgb, 23, 105, 255), 0.12)' : 'var(--card-bg)',
-            border: `1px solid ${isSyncing ? 'var(--primary-color)' : 'var(--border-color)'}`,
-            borderRadius: 'var(--radius-md)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease',
-          }}
         >
           <RotateCw
             size={16}
-            style={{
-              animation: isSyncing ? 'spin 0.8s linear infinite' : 'none',
-              transformOrigin: 'center',
-            }}
+            className={`header-sync-icon ${isSyncing ? 'header-sync-icon--spinning' : ''}`}
           />
           <span
-            style={{
-              position: 'absolute',
-              top: '4px',
-              right: '4px',
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              backgroundColor: isSyncing ? '#F59E0B' : '#10B981',
-              boxShadow: isSyncing ? '0 0 6px #F59E0B' : '0 0 5px #10B981',
-            }}
+            className={`header-sync-dot ${isSyncing ? 'header-sync-dot--syncing' : ''}`}
           />
         </button>
 
         {/* Quick Bulk Import Button */}
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="btn btn-secondary btn-sm header-import-btn"
           onClick={() => openModal('bulk-import', { type: 'tasks' })}
           id="btn-header-bulk-import"
           title="Bulk Import Tasks, Goals, or Categories"
-          style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
         >
           <UploadCloud size={15} />
           <span>Import</span>
@@ -551,51 +453,19 @@ export function Header() {
         </button>
 
         {/* Notifications Popover */}
-        <div style={{ position: 'relative' }}>
+        <div className="header-popover-anchor">
           <button
             type="button"
-            className="btn-icon header-notif-btn"
+            className={`btn-icon header-notif-btn ${notifOpen ? 'header-notif-btn--open' : ''}`}
             onClick={() => setNotifOpen(!notifOpen)}
             aria-label="Notifications"
             id="btn-notifications"
             title={`Notifications (${totalAlertCount} alerts)`}
-            style={{
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: notifOpen ? 'var(--primary-light)' : 'var(--card-bg, rgba(255, 255, 255, 0.05))',
-              border: notifOpen ? '1.5px solid var(--primary-color)' : '1px solid var(--border-color)',
-              color: notifOpen ? 'var(--primary-color)' : 'var(--text-primary)',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease',
-            }}
           >
             <Bell size={20} strokeWidth={2.2} />
             {totalAlertCount > 0 && (
               <span
-                style={{
-                  position: 'absolute',
-                  top: '-4px',
-                  right: '-4px',
-                  minWidth: '18px',
-                  height: '18px',
-                  border: '2px solid var(--card-bg, #ffffff)',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
-                  lineHeight: 1,
-                  borderRadius: '10px',
-                  backgroundColor: pendingRequests.length > 0 ? '#F59E0B' : 'var(--danger)',
-                  color: '#FFFFFF',
-                  fontSize: '0.62rem',
-                  fontWeight: 800,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0 3px',
-                }}
+                className={`header-notif-badge ${pendingRequests.length > 0 ? 'header-notif-badge--warning' : ''}`}
               >
                 {totalAlertCount}
               </span>
@@ -605,39 +475,16 @@ export function Header() {
           {notifOpen && (
             <>
               <div
-                style={{ position: 'fixed', inset: 0, zIndex: 45 }}
+                className="header-popover-backdrop"
                 onClick={() => setNotifOpen(false)}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: '110%',
-                  width: '360px',
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: 'var(--radius-lg)',
-                  boxShadow: 'none',
-                  zIndex: 50,
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    padding: '12px 16px',
-                    borderBottom: '1px solid var(--border-color)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    background: 'rgba(0,0,0,0.15)',
-                  }}
-                >
-                  <span style={{ fontWeight: 800, fontSize: '0.92rem' }}>Notifications & Requests</span>
+              <div className="header-notif-popover">
+                <div className="header-notif-header">
+                  <span className="header-notif-header-title">Notifications & Requests</span>
                   {notifications.length > 0 && (
                     <button
                       type="button"
-                      className="btn btn-ghost btn-sm"
-                      style={{ padding: '2px 6px', fontSize: '0.74rem' }}
+                      className="btn btn-ghost btn-sm header-notif-clear-btn"
                       onClick={clearNotifications}
                     >
                       Clear all
@@ -645,76 +492,41 @@ export function Header() {
                   )}
                 </div>
 
-                <div style={{ maxHeight: '380px', overflowY: 'auto' }}>
+                <div className="header-notif-body">
                   {/* Automatically Detected Missed Tasks Section */}
                   {autoMissedTasks.length > 0 && (
-                    <div style={{ borderBottom: '1px solid var(--border-color)', background: 'rgba(239, 68, 68, 0.05)' }}>
-                      <div
-                        style={{
-                          padding: '8px 14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          background: 'rgba(239, 68, 68, 0.12)',
-                          borderBottom: '1px solid rgba(239, 68, 68, 0.25)',
-                        }}
-                      >
-                        <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#EF4444', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <div className="header-notif-section header-notif-section--missed">
+                      <div className="header-notif-section-header header-notif-section-header--missed">
+                        <span className="header-notif-section-title header-notif-section-title--missed">
                           Unmarked Tasks ({autoMissedTasks.length})
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Time Passed</span>
+                        <span className="header-notif-section-meta">Time Passed</span>
                       </div>
 
                       {autoMissedTasks.map((t) => (
                         <div
                           key={t.id}
-                          style={{
-                            padding: '12px 14px',
-                            borderBottom: '1px solid rgba(255,255,255,0.06)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '6px',
-                          }}
+                          className="header-notif-alert-item"
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <span style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          <div className="header-notif-alert-top">
+                            <span className="header-notif-alert-title">
                               {t.title}
                             </span>
-                            <span style={{ fontSize: '0.7rem', color: '#EF4444', fontWeight: 700 }}>
+                            <span className="header-notif-alert-date header-notif-alert-date--missed">
                               {t.date}
                             </span>
                           </div>
 
-                          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                          <div className="header-notif-alert-schedule">
                             Scheduled: {t.startTime || ''} {t.endTime ? `- ${t.endTime}` : ''} (Not marked)
                           </div>
 
                           {/* The 3 Action Buttons */}
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: '1fr 1fr 1fr',
-                              gap: '6px',
-                              marginTop: '4px',
-                            }}
-                          >
+                          <div className="header-notif-actions-grid">
                             <button
                               type="button"
                               onClick={() => handleMarkTaskComplete(t)}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#10B981',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--complete"
                             >
                               <Check size={12} /> Complete
                             </button>
@@ -722,20 +534,7 @@ export function Header() {
                             <button
                               type="button"
                               onClick={() => setReschedulingRequest({ ...t, isTask: true })}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#3B82F6',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--reschedule"
                             >
                               <Calendar size={12} /> Reschedule
                             </button>
@@ -743,20 +542,7 @@ export function Header() {
                             <button
                               type="button"
                               onClick={() => setCancellingRequest({ ...t, isTask: true })}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#EF4444',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--cancel"
                             >
                               <XIcon size={12} /> Cancel
                             </button>
@@ -768,83 +554,39 @@ export function Header() {
 
                   {/* Pending Missed Work Requests Section */}
                   {pendingRequests.length > 0 && (
-                    <div style={{ borderBottom: '1px solid var(--border-color)', background: 'rgba(245, 158, 11, 0.04)' }}>
-                      <div
-                        style={{
-                          padding: '8px 14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          background: 'rgba(245, 158, 11, 0.1)',
-                          borderBottom: '1px solid rgba(245, 158, 11, 0.2)',
-                        }}
-                      >
-                        <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#F59E0B', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <div className="header-notif-section header-notif-section--requests">
+                      <div className="header-notif-section-header header-notif-section-header--requests">
+                        <span className="header-notif-section-title header-notif-section-title--requests">
                           Missed Work Requests ({pendingRequests.length})
                         </span>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Action Required</span>
+                        <span className="header-notif-section-meta">Action Required</span>
                       </div>
 
                       {pendingRequests.map((req) => (
                         <div
                           key={req.id}
-                          style={{
-                            padding: '12px 14px',
-                            borderBottom: '1px solid rgba(255,255,255,0.06)',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '6px',
-                          }}
+                          className="header-notif-alert-item"
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                            <span style={{ fontSize: '0.86rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                          <div className="header-notif-alert-top">
+                            <span className="header-notif-alert-title">
                               {req.title}
                             </span>
-                            <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+                            <span className="header-notif-alert-date header-notif-alert-date--request">
                               {req.date}
                             </span>
                           </div>
 
                           {/* Reason */}
-                          <div
-                            style={{
-                              fontSize: '0.78rem',
-                              color: 'var(--text-secondary)',
-                              background: 'rgba(0,0,0,0.2)',
-                              padding: '5px 8px',
-                              borderRadius: '6px',
-                              borderLeft: '2px solid #F59E0B',
-                            }}
-                          >
-                            <strong style={{ color: 'var(--text-primary)' }}>Reason:</strong> {req.reason}
+                          <div className="header-notif-request-reason">
+                            <strong className="header-notif-request-reason-label">Reason:</strong> {req.reason}
                           </div>
 
                           {/* The 3 Action Buttons */}
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: '1fr 1fr 1fr',
-                              gap: '6px',
-                              marginTop: '4px',
-                            }}
-                          >
+                          <div className="header-notif-actions-grid">
                             <button
                               type="button"
                               onClick={() => handleMarkRequestComplete(req.id)}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#10B981',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--complete"
                             >
                               <Check size={12} /> Complete
                             </button>
@@ -852,20 +594,7 @@ export function Header() {
                             <button
                               type="button"
                               onClick={() => setReschedulingRequest(req)}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#3B82F6',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--reschedule"
                             >
                               <Calendar size={12} /> Reschedule
                             </button>
@@ -873,20 +602,7 @@ export function Header() {
                             <button
                               type="button"
                               onClick={() => setCancellingRequest(req)}
-                              style={{
-                                padding: '5px 4px',
-                                borderRadius: '6px',
-                                border: 'none',
-                                background: '#EF4444',
-                                color: '#FFFFFF',
-                                fontSize: '0.72rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '3px',
-                              }}
+                              className="header-notif-action-btn header-notif-action-btn--cancel"
                             >
                               <XIcon size={12} /> Cancel
                             </button>
@@ -898,7 +614,7 @@ export function Header() {
 
                   {/* Standard Notifications */}
                   {notifications.length === 0 && pendingRequests.length === 0 && autoMissedTasks.length === 0 ? (
-                    <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                    <div className="header-notif-empty">
                       No notifications or pending requests.
                     </div>
                   ) : (
@@ -906,23 +622,15 @@ export function Header() {
                       <div
                         key={item.id}
                         onClick={() => markNotificationRead(item.id)}
-                        style={{
-                          padding: '12px 16px',
-                          borderBottom: '1px solid var(--border-subtle)',
-                          background: item.read ? 'transparent' : 'var(--primary-light)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '4px',
-                        }}
+                        className={`header-notif-item ${item.read ? '' : 'header-notif-item--unread'}`}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        <div className="header-notif-item-top">
+                          <span className="header-notif-item-title">
                             {item.title}
                           </span>
-                          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{item.time}</span>
+                          <span className="header-notif-item-time">{item.time}</span>
                         </div>
-                        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.message}</p>
+                        <p className="header-notif-item-msg">{item.message}</p>
                       </div>
                     ))
                   )}
@@ -936,16 +644,7 @@ export function Header() {
         {!isAuthenticated && (
           <button
             type="button"
-            className="btn btn-primary btn-sm"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '7px 14px',
-              borderRadius: '10px',
-              fontSize: '0.84rem',
-              fontWeight: 600,
-            }}
+            className="btn btn-primary btn-sm header-signin-btn"
             onClick={openLoginModal}
             id="btn-header-signin"
           >
@@ -955,29 +654,24 @@ export function Header() {
         )}
 
         {/* User Profile */}
-        <div style={{ position: 'relative' }}>
+        <div className="header-popover-anchor">
           <div
-            className="user-profile-btn"
+            className="user-profile-btn header-profile-trigger"
             onClick={() => setProfileOpen(!profileOpen)}
             id="user-profile-menu-trigger"
-            style={{ cursor: 'pointer' }}
           >
-            <div className="user-avatar" style={{ backgroundColor: user.avatarBg || '#1769FF' }}>
+            <div
+              className="user-avatar header-user-avatar"
+              style={user.avatarBg ? { backgroundColor: user.avatarBg } : undefined}
+            >
               {user.avatarInitials || 'AM'}
             </div>
             <div className="user-info">
               <span className="user-name">{user.name || 'User'}</span>
-              <span className="user-role" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span className="user-role header-user-role">
                 {isAuthenticated ? (
                   <>
-                    <span
-                      style={{
-                        width: '6px',
-                        height: '6px',
-                        borderRadius: '50%',
-                        background: '#10B981',
-                      }}
-                    />
+                    <span className="header-user-online-dot" />
                     <span>{user.title || 'Active Member'}</span>
                   </>
                 ) : (
@@ -990,48 +684,31 @@ export function Header() {
           {profileOpen && (
             <>
               <div
-                style={{ position: 'fixed', inset: 0, zIndex: 45 }}
+                className="header-popover-backdrop"
                 onClick={() => setProfileOpen(false)}
               />
-              <div
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: '110%',
-                  width: '240px',
-                  background: 'var(--card-bg, #1e293b)',
-                  border: '1px solid var(--border-color, rgba(255, 255, 255, 0.1))',
-                  borderRadius: 'var(--radius-lg, 14px)',
-                  boxShadow: 'var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.5))',
-                  padding: '8px',
-                  zIndex: 50,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle, rgba(255, 255, 255, 0.08))', marginBottom: '4px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>{user.name}</div>
+              <div className="header-profile-popover">
+                <div className="header-profile-header">
+                  <div className="header-profile-name-row">
+                    <div className="header-profile-name">{user.name}</div>
                     {isAuthenticated ? (
-                      <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#10B981', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
+                      <span className="header-profile-status-badge header-profile-status-badge--connected">
                         Connected
                       </span>
                     ) : (
-                      <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#f59e0b', background: 'rgba(245, 158, 11, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
+                      <span className="header-profile-status-badge header-profile-status-badge--guest">
                         Guest
                       </span>
                     )}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{user.email || 'Not logged in'}</div>
+                  <div className="header-profile-email">{user.email || 'Not logged in'}</div>
                 </div>
 
                 {!isAuthenticated ? (
                   <>
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
-                      style={{ justifyContent: 'center', margin: '4px 0' }}
+                      className="btn btn-primary btn-sm header-profile-login-btn"
                       onClick={() => {
                         setProfileOpen(false);
                         openLoginModal();
@@ -1042,8 +719,7 @@ export function Header() {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-ghost btn-sm"
-                      style={{ justifyContent: 'flex-start', color: '#38BDF8' }}
+                      className="btn btn-ghost btn-sm header-profile-signup-btn"
                       onClick={() => {
                         setProfileOpen(false);
                         openSignupModal();
@@ -1058,8 +734,7 @@ export function Header() {
 
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
-                  style={{ justifyContent: 'flex-start' }}
+                  className="btn btn-ghost btn-sm header-profile-menu-btn"
                   onClick={() => {
                     setProfileOpen(false);
                     navigate('/settings');
@@ -1069,8 +744,7 @@ export function Header() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost btn-sm"
-                  style={{ justifyContent: 'flex-start' }}
+                  className="btn btn-ghost btn-sm header-profile-menu-btn"
                   onClick={() => {
                     setProfileOpen(false);
                     navigate('/reports');
@@ -1082,14 +756,7 @@ export function Header() {
                 {isAuthenticated && (
                   <button
                     type="button"
-                    className="btn btn-ghost btn-sm"
-                    style={{
-                      justifyContent: 'flex-start',
-                      color: '#ef4444',
-                      borderTop: '1px solid var(--border-subtle, rgba(255, 255, 255, 0.08))',
-                      marginTop: '4px',
-                      paddingTop: '8px',
-                    }}
+                    className="btn btn-ghost btn-sm header-profile-signout-btn"
                     onClick={() => {
                       setProfileOpen(false);
                       logout();

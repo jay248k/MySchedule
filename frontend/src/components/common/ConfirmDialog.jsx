@@ -3,6 +3,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { ToastContainer as ReactToastifyContainer, Slide } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import '../../styles/components/confirm-dialog.css';
 
 export function ConfirmDialog() {
   const { confirmDialog } = useApp();
@@ -14,27 +15,17 @@ export function ConfirmDialog() {
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div
-        className="modal-card"
-        style={{ maxWidth: '440px' }}
+        className="modal-card confirm-dialog-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="confirm-dialog-title-group">
             <div
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                background: isDanger ? 'var(--danger-bg)' : 'var(--primary-light)',
-                color: isDanger ? 'var(--danger)' : 'var(--primary-color)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              className={`confirm-dialog-icon ${isDanger ? 'confirm-dialog-icon--danger' : 'confirm-dialog-icon--primary'}`}
             >
               <AlertTriangle size={20} />
             </div>
-            <h3 className="modal-title" style={{ fontSize: '1.1rem' }}>
+            <h3 className="modal-title confirm-dialog-title">
               {title}
             </h3>
           </div>
@@ -44,7 +35,7 @@ export function ConfirmDialog() {
         </div>
 
         <div className="modal-body">
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: '1.5' }}>
+          <p className="confirm-dialog-message">
             {message}
           </p>
         </div>

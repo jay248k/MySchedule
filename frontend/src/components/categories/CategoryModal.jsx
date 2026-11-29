@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import '../../styles/components/category-modal.css';
 
 const PRESET_COLORS = [
   '#1769FF', // Primary Blue
@@ -74,7 +75,7 @@ export function CategoryModal() {
 
   return (
     <div className="modal-backdrop" onClick={closeModal}>
-      <div className="modal-card" style={{ maxWidth: '480px' }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card category-modal__card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">{isEditing ? 'Edit Category' : 'New Category'}</h3>
           <button type="button" className="btn-icon" onClick={closeModal} aria-label="Close modal">
@@ -85,17 +86,7 @@ export function CategoryModal() {
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             {error && (
-              <div
-                style={{
-                  background: 'var(--danger-bg)',
-                  color: 'var(--danger)',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  marginBottom: '16px',
-                }}
-              >
+              <div className="category-modal__error">
                 {error}
               </div>
             )}
@@ -116,23 +107,14 @@ export function CategoryModal() {
 
             <div className="form-group">
               <label className="form-label">Color Theme</label>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+              <div className="category-modal__color-list">
                 {PRESET_COLORS.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setColor(c)}
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      backgroundColor: c,
-                      border: color === c ? '3px solid #ffffff' : '2px solid transparent',
-                      boxShadow: color === c ? '0 0 0 2px var(--primary-color)' : 'none',
-                      cursor: 'pointer',
-                      transition: 'transform 0.15s ease',
-                      transform: color === c ? 'scale(1.15)' : 'scale(1)',
-                    }}
+                    className={`category-modal__color-swatch ${color === c ? 'category-modal__color-swatch--active' : ''}`}
+                    style={{ backgroundColor: c }}
                   />
                 ))}
               </div>

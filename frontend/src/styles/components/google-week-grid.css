@@ -1,0 +1,140 @@
+/* GoogleWeekGrid styles */
+
+.gcal-week-tz-stack {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 4px;
+}
+
+.gcal-week-tz-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.gcal-fit-toggle-btn {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.gcal-fit-toggle-btn.is-fit {
+  background: rgba(var(--primary-rgb, 23, 105, 255), 0.15);
+  color: var(--primary-color);
+}
+
+.gcal-all-day-pill--event {
+  background: #8B5CF6;
+}
+
+.gcal-all-day-pill--task {
+  background: #10B981;
+}
+
+.gcal-week-task-block {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-left: 4px solid rgba(0, 0, 0, 0.28);
+  color: #FFFFFF;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.gcal-week-task-block.is-short-block {
+  padding: 0 8px;
+  justify-content: center;
+}
+
+.gcal-week-task-block.is-completed {
+  box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3);
+}
+
+.gcal-week-task-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+
+.gcal-week-task-row.is-short {
+  height: 100%;
+}
+
+.gcal-week-card-check {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.gcal-week-task-title {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #FFFFFF;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  text-decoration: none;
+  opacity: 1;
+}
+
+.gcal-week-task-title.is-short {
+  font-size: 0.76rem;
+}
+
+.gcal-week-task-title.is-completed {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.gcal-week-task-time {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 2px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gcal-week-task-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+
+.gcal-week-task-cat-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.24);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.gcal-week-task-priority-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}

@@ -5,6 +5,7 @@ import CancelRemarksModal from './CancelRemarksModal';
 import RescheduleRequestModal from './RescheduleRequestModal';
 import AllRequestsModal from './AllRequestsModal';
 import SubmitRequestModal from './SubmitRequestModal';
+import '../../styles/components/work-tracker-request-widget.css';
 
 export default function WorkTrackerRequestWidget() {
   const { requests, completeWorkRequest, rescheduleWorkRequest, cancelWorkRequest } = useApp();
@@ -37,39 +38,18 @@ export default function WorkTrackerRequestWidget() {
 
   return (
     <>
-      <div
-        style={{
-          background: 'var(--bg-secondary, #1a2234)',
-          border: pendingRequests.length > 0 ? '1px solid rgba(23, 105, 255, 0.4)' : '1px solid var(--border-color, rgba(255,255,255,0.08))',
-          borderRadius: '14px',
-          padding: '16px 18px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
-        }}
-      >
+      <div className={`wtr-widget ${pendingRequests.length > 0 ? 'wtr-widget--has-pending' : ''}`}>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '8px',
-                background: 'rgba(23, 105, 255, 0.15)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--accent-primary, #1769FF)',
-              }}
-            >
+        <div className="wtr-widget-header">
+          <div className="wtr-widget-header-left">
+            <div className="wtr-widget-icon">
               <FileText size={16} />
             </div>
             <div>
-              <div style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <div className="wtr-widget-title">
                 Missed Work Requests
               </div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+              <div className="wtr-widget-subtitle">
                 {pendingRequests.length === 0
                   ? 'No pending requests'
                   : pendingRequests.length === 1
@@ -82,19 +62,7 @@ export default function WorkTrackerRequestWidget() {
           <button
             onClick={() => setIsSubmitModalOpen(true)}
             title="Submit Missed Work Request"
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--border-color, rgba(255,255,255,0.15))',
-              borderRadius: '6px',
-              padding: '4px 8px',
-              color: 'var(--text-primary)',
-              fontSize: '0.74rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
+            className="wtr-widget-submit-btn"
           >
             <PlusCircle size={13} color="var(--accent-primary, #1769FF)" /> + Submit
           </button>
@@ -102,87 +70,38 @@ export default function WorkTrackerRequestWidget() {
 
         {/* Case 1: Exactly 1 Pending Request -> Show the request with the 3 options directly */}
         {pendingRequests.length === 1 && singleRequest && (
-          <div
-            style={{
-              background: 'var(--bg-primary, #0f172a)',
-              borderRadius: '10px',
-              padding: '12px 14px',
-              border: '1px solid rgba(23, 105, 255, 0.25)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-              <div style={{ fontSize: '0.88rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+          <div className="wtr-single-card">
+            <div className="wtr-single-top">
+              <div className="wtr-single-title">
                 {singleRequest.title}
               </div>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 800,
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  background: 'rgba(245, 158, 11, 0.15)',
-                  color: '#F59E0B',
-                  textTransform: 'uppercase',
-                }}
-              >
+              <span className="wtr-pending-badge">
                 Pending
               </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+            <div className="wtr-single-meta">
+              <span className="wtr-single-meta-item">
                 <Calendar size={12} /> {singleRequest.date}
               </span>
               {(singleRequest.startTime || singleRequest.endTime) && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                <span className="wtr-single-meta-item">
                   <Clock size={12} /> {singleRequest.startTime} - {singleRequest.endTime}
                 </span>
               )}
             </div>
 
             {/* Mandatory Reason */}
-            <div
-              style={{
-                fontSize: '0.78rem',
-                color: 'var(--text-primary)',
-                background: 'rgba(255,255,255,0.03)',
-                padding: '6px 8px',
-                borderRadius: '6px',
-                borderLeft: '2px solid var(--accent-primary, #1769FF)',
-              }}
-            >
-              <strong style={{ color: 'var(--text-secondary)' }}>Reason:</strong> {singleRequest.reason}
+            <div className="wtr-single-reason">
+              <strong>Reason:</strong> {singleRequest.reason}
             </div>
 
             {/* The 3 Action Buttons */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr',
-                gap: '6px',
-                marginTop: '4px',
-              }}
-            >
+            <div className="wtr-actions-grid">
               <button
                 onClick={() => handleMarkComplete(singleRequest.id)}
                 title="Mark this missed work as completed"
-                style={{
-                  padding: '6px 4px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#10B981',
-                  color: '#FFFFFF',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                }}
+                className="wtr-action-btn wtr-action-btn--complete"
               >
                 <Check size={12} /> Completed
               </button>
@@ -190,20 +109,7 @@ export default function WorkTrackerRequestWidget() {
               <button
                 onClick={() => setReschedulingRequest(singleRequest)}
                 title="Reschedule to another time"
-                style={{
-                  padding: '6px 4px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#3B82F6',
-                  color: '#FFFFFF',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                }}
+                className="wtr-action-btn wtr-action-btn--reschedule"
               >
                 <Calendar size={12} /> Reschedule
               </button>
@@ -211,20 +117,7 @@ export default function WorkTrackerRequestWidget() {
               <button
                 onClick={() => setCancellingRequest(singleRequest)}
                 title="Cancel with mandatory remarks"
-                style={{
-                  padding: '6px 4px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#EF4444',
-                  color: '#FFFFFF',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '4px',
-                }}
+                className="wtr-action-btn wtr-action-btn--cancel"
               >
                 <X size={12} /> Canceled
               </button>
@@ -234,60 +127,23 @@ export default function WorkTrackerRequestWidget() {
 
         {/* Case 2: More Than 1 Pending Request -> Show button to open modal with all requests */}
         {pendingRequests.length > 1 && (
-          <div
-            style={{
-              background: 'var(--bg-primary, #0f172a)',
-              borderRadius: '10px',
-              padding: '14px',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div
-                style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '50%',
-                  background: 'rgba(245, 158, 11, 0.2)',
-                  color: '#F59E0B',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.8rem',
-                  fontWeight: 800,
-                }}
-              >
+          <div className="wtr-multi-card">
+            <div className="wtr-multi-top">
+              <div className="wtr-multi-count">
                 {pendingRequests.length}
               </div>
-              <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <div className="wtr-multi-title">
                 {pendingRequests.length} Pending Requests To Review
               </div>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+            <p className="wtr-multi-desc">
               Multiple missed work entries require review. Open the request manager to mark complete, reschedule, or cancel with remarks.
             </p>
 
             <button
               onClick={() => setIsAllModalOpen(true)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: 'none',
-                background: 'var(--accent-primary, #1769FF)',
-                color: '#FFFFFF',
-                fontSize: '0.82rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-              }}
+              className="wtr-review-all-btn"
             >
               <Layers size={14} /> Review All ({pendingRequests.length}) Requests <ArrowRight size={14} />
             </button>
@@ -296,36 +152,13 @@ export default function WorkTrackerRequestWidget() {
 
         {/* Case 3: 0 Pending Requests */}
         {pendingRequests.length === 0 && (
-          <div
-            style={{
-              background: 'var(--bg-primary, #0f172a)',
-              borderRadius: '10px',
-              padding: '14px',
-              border: '1px solid var(--border-color, rgba(255,255,255,0.06))',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-            }}
-          >
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+          <div className="wtr-empty-card">
+            <p className="wtr-empty-desc">
               All missed work items are up-to-date. If you missed marking any past work, submit a request with reason below.
             </p>
             <button
               onClick={() => setIsSubmitModalOpen(true)}
-              style={{
-                padding: '7px 12px',
-                borderRadius: '8px',
-                border: '1px dashed var(--accent-primary, #1769FF)',
-                background: 'rgba(23, 105, 255, 0.08)',
-                color: 'var(--accent-primary, #1769FF)',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
-              }}
+              className="wtr-empty-submit-btn"
             >
               <PlusCircle size={14} /> + Submit Missed Work Request
             </button>

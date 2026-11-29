@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { getTodayDateString } from '../../utils/dateUtils';
 import { findScheduleConflict, timeToMinutes } from '../../utils/taskUtils';
 import { CustomSelect } from '../common/CustomSelect';
+import '../../styles/components/task-modal.css';
 
 const PRESET_COLORS = [
   { name: 'Category Default', value: '', label: 'Default' },
@@ -124,17 +125,14 @@ export function TaskModal() {
 
   return (
     <div className="modal-backdrop" onClick={closeModal}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '540px' }}>
+      <div className="modal-card task-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div className="task-modal-header-left">
             <span
+              className="task-modal-header-dot"
               style={{
-                width: '12px',
-                height: '12px',
-                borderRadius: '50%',
                 background: effectiveColor,
                 boxShadow: `0 0 10px ${effectiveColor}80`,
-                display: 'inline-block',
               }}
             />
             <h3 className="modal-title">{isEditing ? 'Edit Task' : 'Create New Task'}</h3>
@@ -145,24 +143,15 @@ export function TaskModal() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div className="modal-body task-modal-body">
             {error && (
-              <div
-                style={{
-                  background: 'var(--danger-bg)',
-                  color: 'var(--danger)',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                }}
-              >
+              <div className="task-modal-error">
                 {error}
               </div>
             )}
 
             {/* Task Title */}
-            <div className="form-group" style={{ marginBottom: 0 }}>
+            <div className="form-group task-modal-group">
               <label className="form-label">
                 Task Title*
               </label>
@@ -177,7 +166,7 @@ export function TaskModal() {
             </div>
 
             {/* Description */}
-            <div className="form-group" style={{ marginBottom: 0 }}>
+            <div className="form-group task-modal-group">
               <label className="form-label">Description</label>
               <textarea
                 className="form-textarea"
@@ -189,10 +178,10 @@ export function TaskModal() {
             </div>
 
             {/* Date & Category Row */}
-            <div className="form-row" style={{ marginBottom: 0, gap: '12px' }}>
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <div className="form-row task-modal-row">
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Calendar size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Calendar size={14} className="task-modal-label-icon" />
                   Date
                 </label>
                 <input
@@ -203,9 +192,9 @@ export function TaskModal() {
                 />
               </div>
 
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Tag size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Tag size={14} className="task-modal-label-icon" />
                   Category
                 </label>
                 <CustomSelect
@@ -224,61 +213,27 @@ export function TaskModal() {
             </div>
 
             {/* Color Option Selector */}
-            <div
-              style={{
-                padding: '10px 14px',
-                borderRadius: 'var(--radius-md, 10px)',
-                background: 'var(--page-bg, rgba(255, 255, 255, 0.03))',
-                border: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  marginBottom: '8px',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
+            <div className="task-modal-color-box">
+              <div className="task-modal-color-header">
+                <span className="task-modal-color-title">
                   <Palette size={14} color="var(--primary-color)" />
                   Task Color Accent
                 </span>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '0.74rem',
-                      color: 'var(--text-secondary)',
-                      fontWeight: 600,
-                    }}
-                  >
+                <div className="task-modal-color-preview">
+                  <span className="task-modal-color-name">
                     {color ? 'Custom Color' : `Category (${currentCategory?.name || 'Default'})`}
                   </span>
                   <div
-                    style={{
-                      width: '18px',
-                      height: '18px',
-                      borderRadius: '50%',
-                      background: effectiveColor,
-                      border: '2px solid rgba(255, 255, 255, 0.4)',
-                    }}
+                    className="task-modal-color-dot"
+                    style={{ background: effectiveColor }}
                     title={`Current color: ${effectiveColor}`}
                   />
                 </div>
               </div>
 
               {/* Swatches Grid */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+              <div className="task-modal-swatches">
                 {PRESET_COLORS.map((p) => {
                   const isSelected = p.value === '' ? color === '' : color.toLowerCase() === p.value.toLowerCase();
                   const swatchBg = p.value || currentCategory?.color || '#3B82F6';
@@ -289,24 +244,15 @@ export function TaskModal() {
                       type="button"
                       onClick={() => setColor(p.value)}
                       title={p.name}
+                      className={`task-modal-swatch ${isSelected ? 'task-modal-swatch--selected' : ''}`}
                       style={{
-                        width: '26px',
-                        height: '26px',
-                        borderRadius: '50%',
                         background: swatchBg,
-                        border: isSelected
-                          ? '2.5px solid #FFFFFF'
-                          : '1.5px solid rgba(255, 255, 255, 0.18)',
-                        cursor: 'pointer',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
-                        boxShadow: isSelected ? `0 0 10px ${swatchBg}` : 'none',
-                        outline: isSelected ? `2px solid ${swatchBg}` : 'none',
-                        outlineOffset: '2px',
-                        transition: 'opacity 0.15s ease',
+                        ...(isSelected
+                          ? {
+                              boxShadow: `0 0 10px ${swatchBg}`,
+                              outlineColor: swatchBg,
+                            }
+                          : undefined),
                       }}
                     >
                       {isSelected && <Check size={13} strokeWidth={3.5} />}
@@ -317,41 +263,23 @@ export function TaskModal() {
                 {/* Custom Color Native Picker Button */}
                 <label
                   title="Pick custom color"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '50%',
-                    background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)',
-                    border: '1.5px solid rgba(255, 255, 255, 0.4)',
-                    cursor: 'pointer',
-                    position: 'relative',
-                    overflow: 'hidden',
-                  }}
+                  className="task-modal-custom-picker"
                 >
                   <input
                     type="color"
                     value={color || currentCategory?.color || '#1769FF'}
                     onChange={(e) => setColor(e.target.value)}
-                    style={{
-                      position: 'absolute',
-                      opacity: 0,
-                      width: '100%',
-                      height: '100%',
-                      cursor: 'pointer',
-                    }}
+                    className="task-modal-custom-picker-input"
                   />
                 </label>
               </div>
             </div>
 
             {/* Start Time & End Time */}
-            <div className="form-row" style={{ marginBottom: 0, gap: '12px' }}>
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <div className="form-row task-modal-row">
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Clock size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Clock size={14} className="task-modal-label-icon" />
                   Start Time
                 </label>
                 <input
@@ -362,9 +290,9 @@ export function TaskModal() {
                 />
               </div>
 
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Clock size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Clock size={14} className="task-modal-label-icon" />
                   End Time
                 </label>
                 <input
@@ -378,21 +306,8 @@ export function TaskModal() {
 
             {/* Conflict Warning */}
             {liveConflict && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#EF4444',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                }}
-              >
-                <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+              <div className="task-modal-conflict">
+                <AlertTriangle size={16} className="task-modal-conflict-icon" />
                 <span>
                   <strong>Time Conflict:</strong> "{liveConflict.title}" is already scheduled from{' '}
                   {liveConflict.startTime} to {liveConflict.endTime}.
@@ -401,10 +316,10 @@ export function TaskModal() {
             )}
 
             {/* Priority & Associated Goal */}
-            <div className="form-row" style={{ marginBottom: 0, gap: '12px' }}>
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+            <div className="form-row task-modal-row">
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Flag size={14} style={{ display: 'inline', marginRight: '6px' }} />
+                  <Flag size={14} className="task-modal-label-icon" />
                   Priority
                 </label>
                 <CustomSelect
@@ -419,9 +334,9 @@ export function TaskModal() {
                 />
               </div>
 
-              <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+              <div className="form-group task-modal-group--flex">
                 <label className="form-label">
-                  <Target size={14} style={{ display: 'inline', marginRight: '6px', color: 'var(--primary-color)' }} />
+                  <Target size={14} className="task-modal-label-icon--primary" />
                   Associated Goal (Optional)
                 </label>
                 <CustomSelect
@@ -444,18 +359,14 @@ export function TaskModal() {
             </div>
           </div>
 
-          <div className="modal-footer" style={{ marginTop: '16px' }}>
+          <div className="modal-footer task-modal-footer">
             <button type="button" className="btn btn-secondary" onClick={closeModal}>
               Cancel
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className={`btn btn-primary ${liveConflict ? 'task-modal-submit--disabled' : ''}`}
               disabled={!!liveConflict}
-              style={{
-                opacity: liveConflict ? 0.6 : 1,
-                cursor: liveConflict ? 'not-allowed' : 'pointer',
-              }}
               title={liveConflict ? 'Time slot is already occupied' : undefined}
             >
               {isEditing ? 'Save Changes' : 'Schedule Task'}

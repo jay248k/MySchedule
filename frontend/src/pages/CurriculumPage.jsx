@@ -477,7 +477,7 @@ export function CurriculumPage() {
                     {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
                   </button>
                   <span className="node-num-badge">{code}</span>
-                  <span className="node-title" style={{ textDecoration: isDone ? 'line-through' : 'none', opacity: isDone ? 0.78 : 1 }}>
+                  <span className={`node-title ${isDone ? 'node-title--done' : ''}`}>
                     {subtopic.title}
                   </span>
                   <span className="node-badge">Subtopic {code}</span>
@@ -529,7 +529,7 @@ export function CurriculumPage() {
                     {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
                   </button>
                   <span className="node-num-badge">{topicNum}</span>
-                  <span className="node-title" style={{ textDecoration: isDone ? 'line-through' : 'none', opacity: isDone ? 0.78 : 1 }}>
+                  <span className={`node-title ${isDone ? 'node-title--done' : ''}`}>
                     {topic.title}
                   </span>
                   <span className="node-badge">Topic {topicNum}</span>
@@ -609,7 +609,7 @@ export function CurriculumPage() {
             <button type="button" onClick={() => openPlanModal(planHierarchy)} className="btn btn-secondary btn-sm" title="Edit Plan">
               <Edit2 size={13} /> Edit
             </button>
-            <button type="button" onClick={() => handleDeletePlan(planHierarchy.id)} className="btn btn-secondary btn-sm" style={{ color: '#EF4444' }} title="Delete Plan">
+            <button type="button" onClick={() => handleDeletePlan(planHierarchy.id)} className="btn btn-secondary btn-sm curriculum-delete-plan-btn" title="Delete Plan">
               <Trash2 size={13} /> Delete
             </button>
             <button type="button" onClick={() => openSectionModal(null, planHierarchy.id)} className="btn btn-primary btn-sm">
@@ -668,7 +668,7 @@ export function CurriculumPage() {
 
       {/* Main Content */}
       <div className="curriculum-main">
-        <aside className="curriculum-sidebar" style={{ display: sidebarOpen ? 'block' : 'none' }}>
+        <aside className={`curriculum-sidebar ${sidebarOpen ? 'curriculum-sidebar--open' : 'curriculum-sidebar--closed'}`}>
           <div className="sidebar-header">
             <h3>Learning Plans</h3>
             <button onClick={() => setSidebarOpen(false)} className="sidebar-toggle" title="Collapse">
@@ -838,7 +838,7 @@ export function CurriculumPage() {
               <h3>Import Curriculum</h3>
               <button onClick={() => setShowImportModal(false)}><X size={20} /></button>
             </div>
-            <div className="import-panel" style={{ padding: 0 }}>
+            <div className="import-panel import-panel--flush">
               <div className="import-card">
                 {importStage === 'upload' && (
                   <div className="import-step">

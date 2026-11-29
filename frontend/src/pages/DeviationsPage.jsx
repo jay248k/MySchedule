@@ -853,9 +853,9 @@ export function DeviationsPage() {
             if (e.target === e.currentTarget) setReschedulingTask(null);
           }}
         >
-          <div className="deviation-modal-dialog" style={{ maxWidth: '440px' }}>
+          <div className="deviation-modal-dialog deviation-modal-dialog--compact">
             <div className="deviation-modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="deviation-modal-header-left">
                 <Calendar size={18} color="var(--primary-color)" />
                 <h3 className="deviation-modal-title">Reschedule Missed Task</h3>
               </div>
@@ -870,38 +870,28 @@ export function DeviationsPage() {
 
             <form onSubmit={handleConfirmReschedule} className="deviation-modal-form">
               {/* Task Details Card */}
-              <div
-                style={{
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  padding: '10px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-              >
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div className="deviation-reschedule-summary">
+                <div className="deviation-reschedule-eyebrow">
                   Missed Scheduled Commitment
                 </div>
-                <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                <div className="deviation-reschedule-task-title">
                   {reschedulingTask.title}
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#F59E0B', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div className="deviation-reschedule-original-time">
                   <Clock size={12} />
                   <span>Originally scheduled on {reschedulingTask.date || activeDate} ({reschedulingTask.startTime || '—'} – {reschedulingTask.endTime || '—'})</span>
                 </div>
               </div>
 
               {/* Quick Presets */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+              <div className="deviation-presets-group">
+                <label className="deviation-presets-label">
                   Quick Reschedule Presets
                 </label>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <div className="deviation-presets-row">
                   <button
                     type="button"
-                    className="btn btn-xs btn-secondary"
+                    className="btn btn-xs btn-secondary deviation-preset-btn"
                     onClick={() => {
                       const now = new Date();
                       now.setHours(now.getHours() + 2);
@@ -914,14 +904,13 @@ export function DeviationsPage() {
                         endTime: `${eh}:${sm}`,
                       });
                     }}
-                    style={{ fontSize: '0.72rem', padding: '3px 8px' }}
                   >
                     ⚡ Later Today (+2h)
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn-xs btn-secondary"
+                    className="btn btn-xs btn-secondary deviation-preset-btn"
                     onClick={() => {
                       const tomorrow = new Date();
                       tomorrow.setDate(tomorrow.getDate() + 1);
@@ -932,14 +921,13 @@ export function DeviationsPage() {
                         endTime: '10:00',
                       });
                     }}
-                    style={{ fontSize: '0.72rem', padding: '3px 8px' }}
                   >
                     🌅 Tomorrow Morning
                   </button>
 
                   <button
                     type="button"
-                    className="btn btn-xs btn-secondary"
+                    className="btn btn-xs btn-secondary deviation-preset-btn"
                     onClick={() => {
                       const tomorrow = new Date();
                       tomorrow.setDate(tomorrow.getDate() + 1);
@@ -950,7 +938,6 @@ export function DeviationsPage() {
                         endTime: '19:00',
                       });
                     }}
-                    style={{ fontSize: '0.72rem', padding: '3px 8px' }}
                   >
                     🌆 Tomorrow Evening
                   </button>
@@ -958,9 +945,9 @@ export function DeviationsPage() {
               </div>
 
               {/* Date & Time Slot */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="deviation-reschedule-fields">
                 <div>
-                  <label className="deviation-label-with-icon" style={{ fontSize: '0.75rem' }}>
+                  <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                     <Calendar size={13} color="var(--primary-color)" />
                     <span>New Rescheduled Date</span>
                   </label>
@@ -973,9 +960,9 @@ export function DeviationsPage() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div className="deviation-reschedule-time-grid">
                   <div>
-                    <label className="deviation-label-with-icon" style={{ fontSize: '0.75rem' }}>
+                    <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                       <Clock size={13} color="var(--primary-color)" />
                       <span>New Start Time</span>
                     </label>
@@ -988,7 +975,7 @@ export function DeviationsPage() {
                     />
                   </div>
                   <div>
-                    <label className="deviation-label-with-icon" style={{ fontSize: '0.75rem' }}>
+                    <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                       <Clock size={13} color="var(--primary-color)" />
                       <span>New End Time</span>
                     </label>
@@ -1004,7 +991,7 @@ export function DeviationsPage() {
               </div>
 
               {/* Actions */}
-              <div className="deviation-modal-footer" style={{ marginTop: '8px' }}>
+              <div className="deviation-modal-footer deviation-modal-footer--spaced">
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1014,8 +1001,7 @@ export function DeviationsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-primary"
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                  className="btn btn-primary deviation-confirm-reschedule-btn"
                 >
                   <Calendar size={13} />
                   <span>Confirm Reschedule</span>

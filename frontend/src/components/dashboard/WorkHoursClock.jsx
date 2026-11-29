@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Clock, Play, Square, ExternalLink, Timer, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getTodayDateString } from '../../utils/dateUtils';
+import '../../styles/components/work-hours-clock.css';
 
 export function WorkHoursClock({ tasks = [], selectedDate }) {
   const navigate = useNavigate();
@@ -44,45 +45,12 @@ export function WorkHoursClock({ tasks = [], selectedDate }) {
 
   return (
     <div
-      className="card"
-      style={{
-        background: isRunning
-          ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--card-bg) 100%)'
-          : 'var(--card-bg)',
-        borderRadius: 'var(--radius-lg, 12px)',
-        border: isRunning
-          ? '1px solid rgba(16, 185, 129, 0.5)'
-          : '1px solid var(--border-color)',
-        padding: '10px 16px',
-        color: 'var(--text-primary)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px',
-        boxShadow: isRunning
-          ? '0 4px 16px rgba(16, 185, 129, 0.15)'
-          : 'var(--shadow-sm)',
-        transition: 'border-color 0.25s, box-shadow 0.25s, background-color 0.25s',
-      }}
+      className={`card work-hours-clock ${isRunning ? 'work-hours-clock--running' : ''}`}
     >
       {/* Left: Title, Status & Navigation Button */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="work-hours-clock__left">
         <div
-          style={{
-            width: '34px',
-            height: '34px',
-            borderRadius: '8px',
-            background: isRunning ? 'rgba(16, 185, 129, 0.14)' : 'rgba(23, 105, 255, 0.1)',
-            border: isRunning
-              ? '1px solid rgba(16, 185, 129, 0.45)'
-              : '1px solid rgba(23, 105, 255, 0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            transition: 'all 0.2s',
-          }}
+          className={`work-hours-clock__icon ${isRunning ? 'work-hours-clock__icon--running' : ''}`}
         >
           {isRunning ? (
             <Timer size={18} color="#10B981" className="animate-spin-slow" />
@@ -91,55 +59,23 @@ export function WorkHoursClock({ tasks = [], selectedDate }) {
           )}
         </div>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+          <div className="work-hours-clock__title-row">
+            <span className="work-hours-clock__title">
               Today's Work Tracker
             </span>
             {/* Live Indicator Pill */}
             {isRunning ? (
-              <span
-                style={{
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  border: '1px solid #10B981',
-                  color: '#10B981',
-                  fontSize: '0.64rem',
-                  fontWeight: 800,
-                  padding: '2px 8px',
-                  borderRadius: '999px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    backgroundColor: '#10B981',
-                    boxShadow: '0 0 8px #10B981',
-                  }}
-                />
+              <span className="work-hours-clock__live-pill">
+                <span className="work-hours-clock__live-dot" />
                 LIVE TRACKING
               </span>
             ) : (
-              <span
-                style={{
-                  background: 'var(--border-subtle, rgba(0, 0, 0, 0.04))',
-                  color: 'var(--text-secondary)',
-                  fontSize: '0.64rem',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
+              <span className="work-hours-clock__standby-pill">
                 {todaySessions.length > 0 ? `${todaySessions.length} SESSIONS LOGGED` : 'STANDBY'}
               </span>
             )}
           </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: '2px' }}>
+          <div className="work-hours-clock__subtitle">
             {isRunning
               ? activeWorkSession?.taskTitle
                 ? `Focus: ${activeWorkSession.taskTitle}`
@@ -152,165 +88,79 @@ export function WorkHoursClock({ tasks = [], selectedDate }) {
       </div>
 
       {/* Center: Digital LED Timer (Adapts to Light, Dark & OLED themes) */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div className="work-hours-clock__timer">
         {/* Hours */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
+        <div className="work-hours-clock__unit">
           <div
-            style={{
-              background: 'var(--bg-primary, #0A1124)',
-              border: isRunning
-                ? '1px solid rgba(16, 185, 129, 0.45)'
-                : '1px solid var(--border-color)',
-              borderRadius: '7px',
-              padding: '4px 10px',
-              minWidth: '46px',
-              textAlign: 'center',
-              boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.15)',
-            }}
+            className={`work-hours-clock__digit-box ${isRunning ? 'work-hours-clock__digit-box--running' : ''}`}
           >
             <span
-              style={{
-                fontFamily: 'monospace, "Courier New", Courier',
-                fontSize: '1.35rem',
-                fontWeight: 900,
-                color: isRunning ? '#10B981' : '#EF4444',
-                letterSpacing: '1px',
-                lineHeight: 1,
-                textShadow: isRunning
-                  ? '0 0 8px rgba(16, 185, 129, 0.35)'
-                  : '0 0 6px rgba(239, 68, 68, 0.35)',
-              }}
+              className={`work-hours-clock__digit-value ${isRunning ? 'work-hours-clock__digit-value--running' : ''}`}
             >
               {hrsStr}
             </span>
           </div>
-          <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <span className="work-hours-clock__unit-label">
             HRS
           </span>
         </div>
 
         {/* Colon */}
         <div
-          style={{
-            fontSize: '1.25rem',
-            fontWeight: 900,
-            color: isRunning ? '#10B981' : '#EF4444',
-            marginBottom: '10px',
-            textShadow: isRunning ? '0 0 6px #10B981' : '0 0 6px #EF4444',
-          }}
+          className={`work-hours-clock__colon ${isRunning ? 'work-hours-clock__colon--running' : ''}`}
         >
           :
         </div>
 
         {/* Minutes */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
+        <div className="work-hours-clock__unit">
           <div
-            style={{
-              background: 'var(--bg-primary, #0A1124)',
-              border: isRunning
-                ? '1px solid rgba(16, 185, 129, 0.45)'
-                : '1px solid var(--border-color)',
-              borderRadius: '7px',
-              padding: '4px 10px',
-              minWidth: '46px',
-              textAlign: 'center',
-              boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.15)',
-            }}
+            className={`work-hours-clock__digit-box ${isRunning ? 'work-hours-clock__digit-box--running' : ''}`}
           >
             <span
-              style={{
-                fontFamily: 'monospace, "Courier New", Courier',
-                fontSize: '1.35rem',
-                fontWeight: 900,
-                color: isRunning ? '#10B981' : '#EF4444',
-                letterSpacing: '1px',
-                lineHeight: 1,
-                textShadow: isRunning
-                  ? '0 0 8px rgba(16, 185, 129, 0.35)'
-                  : '0 0 6px rgba(239, 68, 68, 0.35)',
-              }}
+              className={`work-hours-clock__digit-value ${isRunning ? 'work-hours-clock__digit-value--running' : ''}`}
             >
               {minsStr}
             </span>
           </div>
-          <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <span className="work-hours-clock__unit-label">
             MINS
           </span>
         </div>
 
         {/* Colon */}
         <div
-          style={{
-            fontSize: '1.25rem',
-            fontWeight: 900,
-            color: isRunning ? '#10B981' : '#EF4444',
-            marginBottom: '10px',
-            textShadow: isRunning ? '0 0 6px #10B981' : '0 0 6px #EF4444',
-          }}
+          className={`work-hours-clock__colon ${isRunning ? 'work-hours-clock__colon--running' : ''}`}
         >
           :
         </div>
 
         {/* Seconds */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
+        <div className="work-hours-clock__unit">
           <div
-            style={{
-              background: 'var(--bg-primary, #0A1124)',
-              border: isRunning
-                ? '1px solid rgba(16, 185, 129, 0.45)'
-                : '1px solid var(--border-color)',
-              borderRadius: '7px',
-              padding: '4px 10px',
-              minWidth: '46px',
-              textAlign: 'center',
-              boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.15)',
-            }}
+            className={`work-hours-clock__digit-box ${isRunning ? 'work-hours-clock__digit-box--running' : ''}`}
           >
             <span
-              style={{
-                fontFamily: 'monospace, "Courier New", Courier',
-                fontSize: '1.35rem',
-                fontWeight: 900,
-                color: isRunning ? '#10B981' : '#EF4444',
-                letterSpacing: '1px',
-                lineHeight: 1,
-                textShadow: isRunning
-                  ? '0 0 8px rgba(16, 185, 129, 0.35)'
-                  : '0 0 6px rgba(239, 68, 68, 0.35)',
-              }}
+              className={`work-hours-clock__digit-value ${isRunning ? 'work-hours-clock__digit-value--running' : ''}`}
             >
               {secsStr}
             </span>
           </div>
-          <span style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
+          <span className="work-hours-clock__unit-label">
             SECS
           </span>
         </div>
       </div>
 
       {/* Right Controls: Start/Stop Buttons + Module Link + Analog Dial */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+      <div className="work-hours-clock__controls">
         {/* START or STOP BUTTON */}
         {!isRunning ? (
           <button
             type="button"
             onClick={() => startWorkSession()}
             id="btn-work-timer-start"
-            style={{
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              padding: '6px 14px',
-              borderRadius: '7px',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)',
-              transition: 'transform 0.15s',
-            }}
+            className="work-hours-clock__btn-start"
             title="Start tracking active work time"
           >
             <Play size={14} fill="#FFFFFF" />
@@ -321,21 +171,7 @@ export function WorkHoursClock({ tasks = [], selectedDate }) {
             type="button"
             onClick={requestStopWorkSession}
             id="btn-work-timer-stop"
-            style={{
-              background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              padding: '6px 14px',
-              borderRadius: '7px',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.25)',
-              transition: 'transform 0.15s',
-            }}
+            className="work-hours-clock__btn-stop"
             title="Stop timer and record remarks"
           >
             <Square size={13} fill="#FFFFFF" />
@@ -347,20 +183,7 @@ export function WorkHoursClock({ tasks = [], selectedDate }) {
         <button
           type="button"
           onClick={() => navigate('/work-tracker')}
-          style={{
-            background: 'var(--card-hover, rgba(0, 0, 0, 0.04))',
-            border: '1px solid var(--border-color)',
-            color: 'var(--text-primary)',
-            padding: '6px 11px',
-            borderRadius: '7px',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '5px',
-            transition: 'background 0.15s',
-          }}
+          className="work-hours-clock__btn-logs"
           title="Open Today's Work Tracker & Sessions Log"
         >
           <span>Work Logs</span>
