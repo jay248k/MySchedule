@@ -514,132 +514,59 @@ export function HabitsPage() {
 
   return (
     <div className="habits-page-container">
-      {/* 1. Ultra-Compact Header Deck */}
-      <div className="habits-header-deck card">
+      {/* 1. Production Hero Header + Inline KPI Pills */}
+      <div className="habits-hero-bar">
         <div className="habits-header-left">
           <div className="habits-header-badge">
-            <Flame size={16} />
+            <Flame size={18} />
           </div>
           <div>
-            <div className="habits-header-title-row">
-              <h1 className="habits-header-title">Habits & Daily Disciplines</h1>
-              <span className="habits-header-pill">Engine</span>
-            </div>
+            <h1 className="habits-header-title">Habits &amp; Daily Disciplines</h1>
             <p className="habits-header-sub">
-              Individual month calendars, daily streak tracking, and 1-click check-ins
+              Daily streak tracking, 1-click check-ins &amp; monthly consistency calendars
             </p>
           </div>
         </div>
 
-        <button onClick={handleOpenAdd} className="habits-btn-add-compact">
-          <Plus size={14} /> <span>New Habit</span>
-        </button>
-      </div>
-
-      {/* 2. Overview Compact Stats Strip */}
-      <div className="habits-stats-strip card">
-        <div className="habits-stat-strip-item">
-          <div className="habits-stat-mini-icon habits-stat-mini-icon--emerald">
-            <Flame size={14} />
-          </div>
-          <div>
-            <div className="habits-stat-val-inline habits-stat-val-inline--emerald">
-              {overallStats.maxCurrentStreak} {overallStats.maxCurrentStreak === 1 ? 'Day' : 'Days'}
+        <div className="habits-hero-right">
+          <div className="habits-hero-kpis">
+            <div className="habits-kpi-pill">
+              <Flame size={13} color="#10B981" />
+              <span className="habits-kpi-val habits-kpi-val--emerald">{overallStats.maxCurrentStreak}d</span>
+              <span className="habits-kpi-lbl">Streak</span>
             </div>
-            <div className="habits-stat-lbl-inline">Active Streak</div>
-          </div>
-        </div>
-
-        <div className="habits-stat-strip-item">
-          <div className="habits-stat-mini-icon habits-stat-mini-icon--amber">
-            <Trophy size={14} />
-          </div>
-          <div>
-            <div className="habits-stat-val-inline habits-stat-val-inline--amber">
-              {overallStats.maxBestStreak} {overallStats.maxBestStreak === 1 ? 'Day' : 'Days'}
+            <div className="habits-kpi-pill">
+              <Trophy size={13} color="#F59E0B" />
+              <span className="habits-kpi-val habits-kpi-val--amber">{overallStats.maxBestStreak}d</span>
+              <span className="habits-kpi-lbl">Best</span>
             </div>
-            <div className="habits-stat-lbl-inline">Best Streak</div>
-          </div>
-        </div>
-
-        <div className="habits-stat-strip-item">
-          <div className="habits-stat-mini-icon habits-stat-mini-icon--blue">
-            <Target size={14} />
-          </div>
-          <div>
-            <div className="habits-stat-val-inline habits-stat-val-inline--blue">
-              {overallStats.monthlyCompliance}%
+            <div className="habits-kpi-pill">
+              <Target size={13} color="#3B82F6" />
+              <span className="habits-kpi-val habits-kpi-val--blue">{overallStats.monthlyCompliance}%</span>
+              <span className="habits-kpi-lbl">Rate</span>
             </div>
-            <div className="habits-stat-lbl-inline">Month Rate</div>
-          </div>
-        </div>
-
-        <div className="habits-stat-strip-item">
-          <div className="habits-stat-mini-icon habits-stat-mini-icon--purple">
-            <CheckCircle2 size={14} />
-          </div>
-          <div>
-            <div className="habits-stat-val-inline habits-stat-val-inline--purple">
-              {overallStats.totalCheckinsThisMonth}
+            <div className="habits-kpi-pill">
+              <CheckCircle2 size={13} color="#8B5CF6" />
+              <span className="habits-kpi-val habits-kpi-val--purple">{overallStats.totalCheckinsThisMonth}</span>
+              <span className="habits-kpi-lbl">Check-Ins</span>
             </div>
-            <div className="habits-stat-lbl-inline">Check-Ins</div>
           </div>
+
+          <button onClick={handleOpenAdd} className="habits-btn-add-compact">
+            <Plus size={15} /> <span>New Habit</span>
+          </button>
         </div>
       </div>
 
-      {/* 3. Compact Today Check-In Bar */}
-      {habits.length > 0 && (
-        <div className="habits-quick-compact-bar card">
-          <div className="habits-quick-inline-label">
-            <CheckCircle2 size={14} color="#10B981" />
-            <span>Today's Check-In:</span>
-          </div>
-
-          <div className="habits-quick-row-compact">
-            {habits.map((habit) => {
-              const isDone = (habit.logs || []).some(
-                (l) => l.date === todayDateStr && l.completed
-              );
-              const IconComp = getIconComponent(habit.icon);
-
-              return (
-                <div
-                  key={habit.id}
-                  className={`habits-quick-chip ${isDone ? 'is-done' : ''}`}
-                  onClick={() => handleToggleDate(habit.id, todayDateStr)}
-                  title={isDone ? 'Completed today! Click to uncheck' : 'Click to complete for today'}
-                >
-                  <div
-                    className="habits-quick-chip-icon"
-                    style={{ color: habit.color || '#10B981' }}
-                  >
-                    <IconComp size={14} />
-                  </div>
-                  <span className="habits-quick-chip-title">{habit.name}</span>
-                  {habit.targetTime && (
-                    <span className="habits-quick-chip-time">
-                      <Clock size={10} /> {habit.targetTime}
-                    </span>
-                  )}
-                  <div className={`habits-quick-chip-box ${isDone ? 'checked' : ''}`}>
-                    {isDone ? <Check size={11} strokeWidth={3.5} /> : null}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 4. Filter & Search Bar */}
-      <div className="habits-filter-bar card">
-        <div className="flex flex-wrap gap-1 items-center">
+      {/* 2. Unified Filter, Density & Search Toolbar */}
+      <div className="habits-filter-bar">
+        <div className="habits-cat-list">
           <button
             type="button"
             onClick={() => setSelectedCategory('All')}
             className={`habits-cat-pill ${selectedCategory === 'All' ? 'active' : ''}`}
           >
-            All Habits ({habits.length})
+            All ({habits.length})
           </button>
           {CATEGORIES.map((cat) => (
             <button
@@ -653,14 +580,13 @@ export function HabitsPage() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Calendar View Density Mode Toggle */}
+        <div className="habits-toolbar-right">
           <div className="habit-density-toggle">
             <button
               type="button"
               onClick={() => setCalendarDensity('compact')}
               className={`habit-density-btn ${calendarDensity === 'compact' ? 'active' : ''}`}
-              title="Compact Calendar Mode (Sleek, dense monthly grid)"
+              title="Compact Calendar Mode"
             >
               <LayoutGrid size={13} />
               <span>Compact</span>
@@ -677,14 +603,10 @@ export function HabitsPage() {
           </div>
 
           <div className="habits-search-wrap">
-            <Search
-              size={14}
-              color="var(--text-muted)"
-              className="habits-search-icon"
-            />
+            <Search size={14} color="var(--text-muted)" className="habits-search-icon" />
             <input
               type="text"
-              placeholder="Search habits"
+              placeholder="Search habits..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="form-input habits-search-input"
@@ -693,138 +615,121 @@ export function HabitsPage() {
         </div>
       </div>
 
-      {/* 5. Individual Habit Calendar Cards */}
+      {/* 3. Modern Habit Cards Grid */}
       {loading ? (
         <div className="habits-loading-state">
-          <Sparkles size={28} color="#10B981" className="mx-auto mb-2 animate-spin" />
-          <div>Loading individual habit calendars and streaks...</div>
+          <Sparkles size={28} color="#10B981" />
+          <div>Loading your habits &amp; streaks...</div>
         </div>
       ) : filteredHabits.length === 0 ? (
         <div className="card habits-empty-state">
-          <Flame size={48} color="#10B981" className="habits-empty-icon" />
-          <h3 className="habits-empty-title">
-            No habits found
-          </h3>
+          <Flame size={44} color="#10B981" className="habits-empty-icon" />
+          <h3 className="habits-empty-title">No habits found</h3>
           <p className="habits-empty-desc">
-            Start building your daily streaks. Create a habit like "Wake up at 5:00 AM".
+            Start building daily consistency. Create a habit like &quot;Wake up at 5:00 AM&quot;.
           </p>
-          <button onClick={handleOpenAdd} className="habits-btn-add mx-auto mt-4">
+          <button onClick={handleOpenAdd} className="habits-btn-add">
             <Plus size={16} /> Create First Habit
           </button>
         </div>
       ) : (
-        <div className="habits-cards-list">
+        <div className="habits-cards-grid">
           {filteredHabits.map((habit) => {
             const IconComp = getIconComponent(habit.icon);
+            const habitColor = habit.color || '#10B981';
             const computedStats = computeHabitStreaks(habit.logs || [], todayDateStr);
             const currentStreak = computedStats.currentStreak;
             const bestStreak = Math.max(computedStats.longestStreak, habit.longestStreak || 0);
             const thisMonthCount = computedStats.thisMonthCompleted || habit.thisMonthCompleted || 0;
             const totalCount = computedStats.totalCompleted || habit.totalCompleted || 0;
+            const isDoneToday = (habit.logs || []).some((l) => l.date === todayDateStr && l.completed);
+            const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+            const monthPct = Math.min(100, Math.round((thisMonthCount / Math.max(1, daysInMonth)) * 100));
 
             return (
               <div
                 key={habit.id}
-                className="habit-calendar-card habit-calendar-card--colored card"
-                style={{ borderLeftColor: habit.color || '#10B981' }}
+                className="habit-pro-card"
+                style={{ borderTopColor: habitColor }}
               >
-                {/* Header */}
-                <div className="habit-card-header">
-                  <div className="habit-card-header-left">
+                {/* Card Header */}
+                <div className="habit-pro-header">
+                  <div className="habit-pro-title-wrap">
                     <div
-                      className="habit-icon-badge"
+                      className="habit-pro-icon"
                       style={{
-                        backgroundColor: `${habit.color || '#10B981'}1A`,
-                        color: habit.color || '#10B981',
-                        border: `1px solid ${habit.color || '#10B981'}33`,
+                        backgroundColor: `${habitColor}1A`,
+                        color: habitColor,
+                        borderColor: `${habitColor}38`,
                       }}
                     >
-                      <IconComp size={22} />
+                      <IconComp size={18} />
                     </div>
-
-                    <div>
-                      <h3 className="habit-title">
-                        {habit.name}
-                      </h3>
-
-                      <div className="habit-meta-row">
+                    <div className="habit-pro-meta">
+                      <h3 className="habit-pro-title" title={habit.name}>{habit.name}</h3>
+                      <div className="habit-pro-tags">
                         <span
                           className="habit-cat-tag"
-                          style={{
-                            backgroundColor: `${habit.color || '#10B981'}1A`,
-                            color: habit.color || '#10B981',
-                          }}
+                          style={{ backgroundColor: `${habitColor}1A`, color: habitColor }}
                         >
                           {habit.category || 'Discipline'}
                         </span>
-
                         {habit.targetTime && (
                           <span className="habit-time-tag">
-                            <Clock size={12} /> Target: {habit.targetTime}
-                          </span>
-                        )}
-
-                        {habit.description && (
-                          <span className="habit-desc-text">
-                            • {habit.description}
+                            <Clock size={11} /> {habit.targetTime}
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="habit-pro-actions">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDate(habit.id, todayDateStr)}
+                      className={`habit-checkin-btn ${isDoneToday ? 'is-done' : ''}`}
+                      style={isDoneToday ? { backgroundColor: habitColor, borderColor: habitColor } : undefined}
+                      title={isDoneToday ? 'Completed today! Click to undo' : 'Check in for today'}
+                    >
+                      {isDoneToday ? <Check size={13} strokeWidth={3} /> : <Plus size={13} />}
+                      <span>{isDoneToday ? 'Done' : 'Check In'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(habit)}
-                      className="btn-icon p-1.5 text-secondary hover:text-primary"
+                      className="habit-icon-action"
                       title="Edit Habit"
                     >
-                      <Edit2 size={15} />
+                      <Edit2 size={14} />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteHabit(habit.id, habit.name)}
-                      className="btn-icon p-1.5 text-red-500 hover:text-red-600"
+                      className="habit-icon-action habit-icon-action--danger"
                       title="Delete Habit"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
 
-                {/* Streak & Performance Header (Directly above the calendar) */}
-                <div className="habit-streak-strip">
-                  <div className="habit-streak-col">
-                    <div className="habit-streak-val habit-streak-val--emerald">
-                      <Flame size={18} /> {currentStreak} {currentStreak === 1 ? 'Day' : 'Days'}
-                    </div>
-                    <div className="habit-streak-lbl">Current Streak</div>
+                {/* Compact Metrics + Progress Bar */}
+                <div className="habit-pro-metrics">
+                  <div className="habit-pro-metrics-row">
+                    <span><Flame size={12} color="#10B981" /> <strong>{currentStreak}d</strong> streak</span>
+                    <span><Trophy size={12} color="#F59E0B" /> <strong>{bestStreak}d</strong> best</span>
+                    <span><Target size={12} color="#3B82F6" /> <strong>{thisMonthCount}</strong>/{daysInMonth} ({monthPct}%)</span>
+                    <span><CheckCircle2 size={12} color="#8B5CF6" /> <strong>{totalCount}</strong> total</span>
                   </div>
-
-                  <div className="habit-streak-col">
-                    <div className="habit-streak-val habit-streak-val--amber">
-                      <Trophy size={18} /> {bestStreak} {bestStreak === 1 ? 'Day' : 'Days'}
-                    </div>
-                    <div className="habit-streak-lbl">Best Streak</div>
-                  </div>
-
-                  <div className="habit-streak-col">
-                    <div className="habit-streak-val habit-streak-val--blue">
-                      <Target size={18} /> {thisMonthCount} Days
-                    </div>
-                    <div className="habit-streak-lbl">This Month Completed</div>
-                  </div>
-
-                  <div className="habit-streak-col">
-                    <div className="habit-streak-val habit-streak-val--primary">
-                      <CheckCircle2 size={18} color="var(--primary-color)" /> {totalCount} Days
-                    </div>
-                    <div className="habit-streak-lbl">All-Time Check-Ins</div>
+                  <div className="habit-pro-progress-track">
+                    <div
+                      className="habit-pro-progress-fill"
+                      style={{ width: `${monthPct}%`, backgroundColor: habitColor }}
+                    />
                   </div>
                 </div>
 
-                {/* Individual Full Calendar */}
+                {/* Individual Month Calendar */}
                 {renderHabitCalendarGrid(habit)}
               </div>
             );
@@ -857,9 +762,9 @@ export function HabitsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitHabit} className="flex flex-col gap-3.5">
+            <form onSubmit={handleSubmitHabit} className="habit-modal-form">
               {/* Habit Name */}
-              <div className="form-group mb-0">
+              <div className="form-group">
                 <label className="form-label">
                   Habit Name*
                 </label>
@@ -874,8 +779,8 @@ export function HabitsPage() {
               </div>
 
               {/* Target Time & Category */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="form-group mb-0">
+              <div className="habit-modal-grid-2">
+                <div className="form-group">
                   <label className="form-label">
                     Target Time (Optional)
                   </label>
@@ -887,7 +792,7 @@ export function HabitsPage() {
                   />
                 </div>
 
-                <div className="form-group mb-0">
+                <div className="form-group">
                   <label className="form-label">
                     Category
                   </label>
@@ -900,60 +805,61 @@ export function HabitsPage() {
                 </div>
               </div>
 
-              {/* Theme Color Picker */}
-              <div className="form-group mb-0">
-                <label className="form-label">
-                  Theme Color
-                </label>
-                <div className="habit-color-swatches">
-                  {HABIT_COLORS.map((col) => (
-                    <button
-                      key={col.hex}
-                      type="button"
-                      onClick={() => setFormColor(col.hex)}
-                      className={`habit-color-btn ${formColor === col.hex ? 'active' : ''}`}
-                      style={{ backgroundColor: col.hex }}
-                      title={col.name}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Icon Selector */}
-              <div className="form-group mb-0">
-                <label className="form-label">
-                  Habit Icon
-                </label>
-                <div className="flex gap-2 flex-wrap">
-                  {HABIT_ICONS.map((ic) => {
-                    const Comp = ic.component;
-                    const isSelected = formIcon === ic.id;
-                    return (
+              {/* Theme Color & Habit Icon side-by-side */}
+              <div className="habit-modal-grid-2">
+                <div className="form-group">
+                  <label className="form-label">
+                    Theme Color
+                  </label>
+                  <div className="habit-color-swatches">
+                    {HABIT_COLORS.map((col) => (
                       <button
-                        key={ic.id}
+                        key={col.hex}
                         type="button"
-                        onClick={() => setFormIcon(ic.id)}
-                        className="btn-icon p-2 rounded-lg border transition-all habit-icon-picker-btn"
-                        style={
-                          isSelected
-                            ? {
-                                borderColor: formColor,
-                                backgroundColor: `${formColor}22`,
-                                color: formColor,
-                              }
-                            : undefined
-                        }
-                        title={ic.label}
-                      >
-                        <Comp size={18} />
-                      </button>
-                    );
-                  })}
+                        onClick={() => setFormColor(col.hex)}
+                        className={`habit-color-btn ${formColor === col.hex ? 'active' : ''}`}
+                        style={{ backgroundColor: col.hex }}
+                        title={col.name}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">
+                    Habit Icon
+                  </label>
+                  <div className="habit-icon-grid">
+                    {HABIT_ICONS.map((ic) => {
+                      const Comp = ic.component;
+                      const isSelected = formIcon === ic.id;
+                      return (
+                        <button
+                          key={ic.id}
+                          type="button"
+                          onClick={() => setFormIcon(ic.id)}
+                          className="btn-icon habit-icon-picker-btn"
+                          style={
+                            isSelected
+                              ? {
+                                  borderColor: formColor,
+                                  backgroundColor: `${formColor}22`,
+                                  color: formColor,
+                                }
+                              : undefined
+                          }
+                          title={ic.label}
+                        >
+                          <Comp size={16} />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
               {/* Motivation / Description */}
-              <div className="form-group mb-0">
+              <div className="form-group">
                 <label className="form-label">
                   Notes / Motivation Principle (Optional)
                 </label>

@@ -55,7 +55,7 @@ export function ExcelReportTable({
   const [monthFilter, setMonthFilter] = useState(defaultCurrentMonth);
   const [skipDate, setSkipDate] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [showSummary, setShowSummary] = useState(true);
+  const [showSummary, setShowSummary] = useState(false);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -267,84 +267,21 @@ export function ExcelReportTable({
 
   return (
     <div className="excel-report-container">
-      {/* 1. Summary Cards Ribbon (Ultra-Compact & Collapsible) */}
-      {showSummary && summaryCards && summaryCards.length > 0 && (
-        <div className="excel-summary-grid">
-          {summaryCards.map((c, i) => (
-            <div
-              key={i}
-              className="excel-summary-card"
-              style={{ '--summary-accent': c.color || 'var(--primary-color)' }}
-            >
-              <span className="excel-summary-label">
-                {c.label}
-              </span>
-              <span className="excel-summary-val">
-                {c.value}
-              </span>
-              {c.subtext && (
-                <span className="excel-summary-sub">
-                  {c.subtext}
-                </span>
-              )}
+      {/* 0. Report Heading Banner */}
+      <div className="report-hero-header">
+        <div className="report-hero-left">
+          <div className="report-hero-icon">
+            <FileSpreadsheet size={18} color="#38BDF8" />
+          </div>
+          <div className="report-hero-text">
+            <div className="report-hero-title-row">
+              <h1 className="report-hero-title">{title}</h1>
+              <span className="report-hero-count">{totalRecords} records</span>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* 2. Top Action Bar: Search, Filter Toggle Button, Summary Toggle & Export */}
-      <div className="excel-action-bar">
-        <div className="excel-action-left">
-          {/* Toggle Summary Cards Button */}
-          {summaryCards && summaryCards.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowSummary(!showSummary)}
-              className={`btn btn-sm ${showSummary ? 'btn-ghost' : 'btn-secondary'} excel-btn-stats`}
-              title={showSummary ? 'Hide summary KPI cards' : 'Show summary KPI cards'}
-            >
-              <TrendingUp size={12} />
-              <span>{showSummary ? 'Hide Stats' : 'Stats'}</span>
-            </button>
-          )}
-
-          {/* Toggle Filters Button */}
-          <button
-            type="button"
-            onClick={() => setShowFilters(!showFilters)}
-            className={`btn btn-sm ${showFilters ? 'btn-primary' : 'btn-secondary'} excel-btn-filter`}
-          >
-            <Filter size={12} />
-            <span>{showFilters ? 'Hide Filters' : 'Filters'}</span>
-            {(monthFilter !== 'all' || skipDate) && (
-              <span
-                className={`excel-filter-dot ${showFilters ? 'is-active' : ''}`}
-              />
-            )}
-          </button>
-
-          {/* Active Filter Pill when collapsed */}
-          {!showFilters && (monthFilter !== 'all' || skipDate) && (
-            <span className="excel-active-filter-pill">
-              <Calendar size={12} color="var(--primary-color)" />
-              {skipDate ? `Date: ${skipDate}` : `Month: ${monthFilter}`}
-            </span>
-          )}
-
-          {/* Search Input */}
-          <div className="excel-search-wrap">
-            <Search size={13} className="excel-search-icon" />
-            <input
-              type="text"
-              placeholder="Search records"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="excel-search-input"
-            />
+            {subtitle && <p className="report-hero-subtitle">{subtitle}</p>}
           </div>
         </div>
 
-        {/* Export Buttons */}
         <div className="excel-export-group">
           <button
             type="button"
@@ -374,6 +311,86 @@ export function ExcelReportTable({
           >
             <Printer size={13} />
             PDF
+          </button>
+        </div>
+      </div>
+
+      {/* 1. Summary Cards Ribbon (Ultra-Compact & Collapsible) */}
+      {showSummary && summaryCards && summaryCards.length > 0 && (
+        <div className="excel-summary-grid">
+          {summaryCards.map((c, i) => (
+            <div
+              key={i}
+              className="excel-summary-card"
+              style={{ '--summary-accent': c.color || 'var(--primary-color)' }}
+            >
+              <span className="excel-summary-label">
+                {c.label}
+              </span>
+              <span className="excel-summary-val">
+                {c.value}
+              </span>
+              {c.subtext && (
+                <span className="excel-summary-sub">
+                  {c.subtext}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 2. Modern Search & Filter Toolbar */}
+      <div className="excel-action-bar">
+        <div className="excel-action-left">
+          {/* Search Input */}
+          <div className="excel-search-wrap">
+            <Search size={13} className="excel-search-icon" />
+            <input
+              type="text"
+              placeholder={`Search ${title.toLowerCase()}...`}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="excel-search-input"
+            />
+          </div>
+
+          {/* Active Filter Pill when collapsed */}
+          {!showFilters && (monthFilter !== 'all' || skipDate) && (
+            <span className="excel-active-filter-pill">
+              <Calendar size={12} color="var(--primary-color)" />
+              {skipDate ? `Date: ${skipDate}` : `Month: ${monthFilter}`}
+            </span>
+          )}
+        </div>
+
+        <div className="excel-toolbar-right">
+          {/* Toggle Summary Cards Button */}
+          {summaryCards && summaryCards.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowSummary(!showSummary)}
+              className={`btn btn-sm ${showSummary ? 'btn-primary' : 'btn-secondary'} excel-btn-stats`}
+              title={showSummary ? 'Hide summary KPI cards' : 'Show summary KPI cards'}
+            >
+              <TrendingUp size={12} />
+              <span>{showSummary ? 'Hide Stats' : 'Stats'}</span>
+            </button>
+          )}
+
+          {/* Toggle Filters Button */}
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className={`btn btn-sm ${showFilters ? 'btn-primary' : 'btn-secondary'} excel-btn-filter`}
+          >
+            <Filter size={12} />
+            <span>{showFilters ? 'Hide Filters' : 'Filters'}</span>
+            {(monthFilter !== 'all' || skipDate) && (
+              <span
+                className={`excel-filter-dot ${showFilters ? 'is-active' : ''}`}
+              />
+            )}
           </button>
         </div>
       </div>
@@ -443,60 +460,11 @@ export function ExcelReportTable({
         </div>
       )}
 
-      {/* 3. Full-Page Data Grid (No Fixed-Box Scroll) */}
+      {/* 3. Full-Page Data Grid (No Horizontal or Fixed-Box Scroll) */}
       <div className="excel-grid-card">
-        {/* Navigation Toolbar: Pan Tip + Horizontal Scroll Controls */}
-        <div className="excel-table-nav-bar">
-          <div className="excel-table-nav-left">
-            <Move size={14} color="#38BDF8" />
-            <span>
-              <strong>Table Navigation:</strong> Drag to pan horizontally, or use column scroll controls:
-            </span>
-          </div>
-
-          <div className="excel-table-nav-right">
-            {/* Left */}
-            <button
-              type="button"
-              className="excel-nav-btn"
-              onClick={() => scrollTable(-240)}
-              title="Scroll Left"
-            >
-              <ArrowLeft size={13} />
-              <span>Left</span>
-            </button>
-
-            {/* Right */}
-            <button
-              type="button"
-              className="excel-nav-btn"
-              onClick={() => scrollTable(240)}
-              title="Scroll Right"
-            >
-              <span>Right</span>
-              <ArrowRight size={13} />
-            </button>
-
-            {/* Reset */}
-            <button
-              type="button"
-              className="excel-nav-btn"
-              onClick={resetTableScroll}
-              title="Reset Table Position"
-            >
-              <RotateCcw size={12} />
-              <span>Reset</span>
-            </button>
-          </div>
-        </div>
-
-        {/* FULL PAGE TABLE: overflowY is visible so rows expand naturally without inner box scroll */}
         <div
           ref={tableContainerRef}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          className={`excel-table-scroll-container ${isPanning ? 'is-panning' : ''}`}
+          className="excel-table-scroll-container"
         >
           <table className="excel-grid-table">
             <thead>

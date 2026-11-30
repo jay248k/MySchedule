@@ -31,6 +31,8 @@ const HabitsPage = lazy(() => import('./pages/HabitsPage').then(m => ({ default:
 const CurriculumPage = lazy(() => import('./pages/CurriculumPage').then(m => ({ default: m.CurriculumPage || m.default })));
 const AnalyticsChartsPage = lazy(() => import('./pages/AnalyticsChartsPage').then(m => ({ default: m.AnalyticsChartsPage || m.default })));
 const ScreenTimePage = lazy(() => import('./pages/ScreenTimePage').then(m => ({ default: m.ScreenTimePage || m.default })));
+const BulkImportPage = lazy(() => import('./pages/BulkImportPage').then(m => ({ default: m.BulkImportPage || m.default })));
+const TaskEditorPage = lazy(() => import('./pages/TaskEditorPage').then(m => ({ default: m.TaskEditorPage || m.default })));
 const HelpPage = lazy(() => import('./pages/HelpPage').then(m => ({ default: m.HelpPage || m.default })));
 
 // Loading fallback component
@@ -98,6 +100,9 @@ function AppRoutes() {
           <Route path="reports/:reportType" element={<Reports />} />
           <Route path="archive" element={<ReportsArchive />} />
           <Route path="reports/archive" element={<ReportsArchive />} />
+          <Route path="bulk-import" element={<BulkImportPage />} />
+          <Route path="tasks/new" element={<TaskEditorPage />} />
+          <Route path="tasks/edit/:id" element={<TaskEditorPage />} />
           <Route path="help" element={<HelpPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />

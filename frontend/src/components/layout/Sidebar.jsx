@@ -228,7 +228,7 @@ export function Sidebar() {
 
             if (item.hasSubmenu) {
               const isItemActive = location.pathname.startsWith(item.path);
-              const isOpen = reportsSubmenuOpen || isItemActive;
+              const isOpen = reportsSubmenuOpen;
 
               return (
                 <div
@@ -242,7 +242,7 @@ export function Sidebar() {
                     }
                     onClick={() => {
                       if (!sidebarCollapsed) {
-                        setReportsSubmenuOpen(!isOpen);
+                        setReportsSubmenuOpen((prev) => !prev);
                       }
                     }}
                     title={sidebarCollapsed ? item.name : undefined}

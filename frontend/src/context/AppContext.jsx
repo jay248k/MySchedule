@@ -189,13 +189,18 @@ export function AppProvider({ children }) {
       message = arg.message || '';
     }
 
-    const text = title && message && title !== message
-      ? `${title}: ${message}`
-      : (message || title || '');
+    const toastType = type === 'danger' ? 'error' : (type === 'warning' ? 'warn' : type);
+
+    // Keep success toasts short & normal (e.g. "Created", "Updated", "Deleted"); show full reason on errors
+    const text =
+      toastType === 'error' || toastType === 'warn'
+        ? (message || title || '')
+        : (title || message || '');
 
     if (!text) return;
 
-    const toastType = type === 'danger' ? 'error' : (type === 'warning' ? 'warn' : type);
+    // Ensure only one crisp toast is shown per action without stacking
+    toast.dismiss();
 
     if (typeof toast[toastType] === 'function') {
       toast[toastType](text);

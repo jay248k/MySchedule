@@ -42,7 +42,14 @@ function parseBulletPoints(text) {
   return text
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => line.length > 0)
+    .filter((line) => {
+      if (!line) return false;
+      if (/^[-=_─]{3,}$/.test(line)) return false;
+      if (/^📊\s*DAILY WORK REPORT/i.test(line)) return false;
+      if (/^(🚀|⏳|⏱️|💼|⚠️|🎯)?\s*\d+\.\s+[A-Z\s&]+(\(\d+\))?:?$/i.test(line)) return false;
+      if (/^Accomplished Deliverables:$/i.test(line)) return false;
+      return true;
+    })
     .map((line) => line.replace(/^[•\-\*\d\.\)]\s*/, ''));
 }
 
@@ -118,7 +125,7 @@ export function ReportsArchive() {
   const [archiveSearch, setArchiveSearch] = useState('');
   const [archiveMoodFilter, setArchiveMoodFilter] = useState('all');
   const [expandedReportIds, setExpandedReportIds] = useState(new Set());
-  const [showKPIs, setShowKPIs] = useState(true);
+  const [showKPIs, setShowKPIs] = useState(false);
 
   const toggleExpandReport = (id) => {
     setExpandedReportIds((prev) => {
@@ -440,58 +447,47 @@ export function ReportsArchive() {
                         '--card-accent': moodMeta.color || 'var(--primary-color)',
                       }}
                     >
-                      {/* Top Row: Date Pill, Today Tag, Velocity Badge & Delete Action */}
+                      {/* Card Header: Row 1 = Date + Delete, Row 2 = Velocity + Hours + Done */}
                       <div className="archive-card-top-row">
-                        <div className="archive-badges-cluster">
-                          <span className="archive-date-pill">
-                            <Calendar size={12} color="var(--primary-color)" />
-                            <span>{formattedDate}</span>
-                          </span>
-
+                        <div className="archive-card-date-line">
+                          <Calendar size={14} color="var(--primary-color)" style={{ flexShrink: 0 }} />
+                          <span className="archive-card-date-text">{formattedDate}</span>
                           {report.date === todayStr && (
-                            <span className="archive-today-pill">
-                              Today
-                            </span>
+                            <span className="archive-today-pill">Today</span>
                           )}
-
-                          <span
-                            className="archive-velocity-pill"
-                            style={{
-                              background: moodMeta.bg,
-                              color: moodMeta.color,
-                              borderColor: moodMeta.border,
-                            }}
-                          >
-                            {moodMeta.emoji} {moodMeta.label}
-                          </span>
                         </div>
 
-                        <div className="archive-card-actions">
-                          <button
-                            type="button"
-                            className="archive-action-btn delete"
-                            title="Delete report"
-                            aria-label="Delete report"
-                            onClick={() => deleteDailyReport(report.id)}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="archive-action-btn delete"
+                          title="Delete report"
+                          aria-label="Delete report"
+                          onClick={() => deleteDailyReport(report.id)}
+                        >
+                          <Trash2 size={13} />
+                        </button>
                       </div>
 
-                      {/* Stats Row: Logged Hours & Completed Count */}
-                      <div className="archive-stats-row">
-                        <div className="archive-stat-chip">
-                          <Clock size={12} color="var(--primary-color)" />
-                          <span className="archive-stat-label">Logged:</span>
-                          <strong className="archive-stat-val">{report.hoursLogged || '7.0'} hrs</strong>
-                        </div>
-
+                      <div className="archive-card-meta-line">
+                        <span
+                          className="archive-velocity-pill"
+                          style={{
+                            background: moodMeta.bg,
+                            color: moodMeta.color,
+                            borderColor: moodMeta.border,
+                          }}
+                        >
+                          {moodMeta.emoji} {moodMeta.label}
+                        </span>
+                        <span className="archive-meta-item">
+                          <Clock size={12} color="#38BDF8" />
+                          <span>{report.hoursLogged || '7.0'} hrs</span>
+                        </span>
                         {bullets.length > 0 && (
-                          <div className="archive-stat-chip done">
+                          <span className="archive-meta-item archive-meta-item--done">
                             <CheckCircle2 size={12} color="#10B981" />
-                            <strong className="archive-stat-val">{bullets.length} done</strong>
-                          </div>
+                            <span>{bullets.length} done</span>
+                          </span>
                         )}
                       </div>
 

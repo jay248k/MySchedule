@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import {
   BookOpen,
@@ -20,6 +20,7 @@ import {
   ArrowLeft,
   RefreshCw,
   AlertCircle,
+  Check,
   CheckCircle,
   XCircle,
   HelpCircle,
@@ -32,6 +33,9 @@ import {
   ChevronDown,
   ChevronUp,
   GripVertical,
+  GitBranch,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -78,34 +82,118 @@ export function CurriculumPage() {
 
   // UI state
   const [activeTab, setActiveTab] = useState('plans'); // 'plans' | 'import'
+  const [hierarchyViewMode, setHierarchyViewMode] = useState('outline'); // 'outline' | 'tree'
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [expandedNodes, setExpandedNodes] = useState(new Set());
 
+  // Tree View Pan & Zoom State
+  const treeViewportRef = useRef(null);
+  const [isTreeFullscreen, setIsTreeFullscreen] = useState(false);
+  const [treeZoom, setTreeZoom] = useState(1);
+  const [treePan, setTreePan] = useState({ x: 0, y: 0 });
+  const [isTreeDragging, setIsTreeDragging] = useState(false);
+  const treeDragStartRef = useRef({ clientX: 0, clientY: 0, panX: 0, panY: 0 });
+  const treeStateRef = useRef({ zoom: 1, pan: { x: 0, y: 0 } });
+  treeStateRef.current = { zoom: treeZoom, pan: treePan };
+
+  const handleResetTreeView = useCallback(() => {
+    setTreeZoom(1);
+    setTreePan({ x: 0, y: 0 });
+  }, []);
+
+  useEffect(() => {
+    handleResetTreeView();
+  }, [selectedPlan, handleResetTreeView]);
+
+  useEffect(() => {
+    if (!isTreeFullscreen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsTreeFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isTreeFullscreen]);
+
+  // Non-passive wheel listener so mouse scroll zooms the chart instead of scrolling the page
+  useEffect(() => {
+    const el = treeViewportRef.current;
+    if (!el || hierarchyViewMode !== 'tree') return;
+
+    const onWheel = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = el.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const { zoom: oldZoom, pan: oldPan } = treeStateRef.current;
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const newZoom = Math.min(2.5, Math.max(0.3, Number((oldZoom * factor).toFixed(3))));
+      if (newZoom === oldZoom) return;
+
+      const scaleRatio = newZoom / oldZoom;
+      const newPanX = mouseX - (mouseX - oldPan.x) * scaleRatio;
+      const newPanY = mouseY - (mouseY - oldPan.y) * scaleRatio;
+
+      setTreeZoom(newZoom);
+      setTreePan({ x: newPanX, y: newPanY });
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [hierarchyViewMode, planHierarchy]);
+
+  const handleTreeMouseDown = (e) => {
+    if (e.button !== 0) return;
+    if (e.target.closest('button, a, input, select, .ctree-zoom-controls')) return;
+    setIsTreeDragging(true);
+    treeDragStartRef.current = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      panX: treePan.x,
+      panY: treePan.y,
+    };
+  };
+
+  const handleTreeMouseMove = (e) => {
+    if (!isTreeDragging) return;
+    const dx = e.clientX - treeDragStartRef.current.clientX;
+    const dy = e.clientY - treeDragStartRef.current.clientY;
+    setTreePan({
+      x: treeDragStartRef.current.panX + dx,
+      y: treeDragStartRef.current.panY + dy,
+    });
+  };
+
+  const handleTreeMouseUp = () => {
+    if (isTreeDragging) setIsTreeDragging(false);
+  };
+
   // Fetch plans
-  const fetchPlans = useCallback(async () => {
+  const fetchPlans = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoadingPlans(true);
+      if (!silent) setLoadingPlans(true);
       const res = await api.getPlans();
       setPlans(res.data || res);
     } catch (err) {
       console.error('Failed to load plans:', err);
       showToast({ type: 'danger', title: 'Error', message: 'Failed to load plans' });
     } finally {
-      setLoadingPlans(false);
+      if (!silent) setLoadingPlans(false);
     }
   }, [showToast]);
 
   // Fetch plan hierarchy
-  const fetchPlanHierarchy = useCallback(async (planId) => {
+  const fetchPlanHierarchy = useCallback(async (planId, { silent = false } = {}) => {
     try {
-      setLoadingHierarchy(true);
+      if (!silent) setLoadingHierarchy(true);
       const res = await api.getPlan(planId);
       setPlanHierarchy(res.data || res);
     } catch (err) {
       console.error('Failed to load plan hierarchy:', err);
       showToast({ type: 'danger', title: 'Error', message: 'Failed to load plan details' });
     } finally {
-      setLoadingHierarchy(false);
+      if (!silent) setLoadingHierarchy(false);
     }
   }, [showToast]);
 
@@ -119,7 +207,7 @@ export function CurriculumPage() {
     } else {
       setPlanHierarchy(null);
     }
-  }, [selectedPlan, fetchPlanHierarchy]);
+  }, [selectedPlan?.id, fetchPlanHierarchy]);
 
   // Plan handlers
   const handlePlanSubmit = async (e) => {
@@ -135,7 +223,8 @@ export function CurriculumPage() {
       setShowPlanModal(false);
       setEditingPlan(null);
       setPlanForm({ title: '', description: '', categoryId: '', goalId: '' });
-      fetchPlans();
+      fetchPlans({ silent: true });
+      if (selectedPlan) fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message || 'Failed to save plan' });
     }
@@ -242,7 +331,7 @@ export function CurriculumPage() {
       setShowSectionModal(false);
       setEditingSection(null);
       setSectionForm({ title: '', description: '', planId: '', orderIndex: 0 });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -264,7 +353,7 @@ export function CurriculumPage() {
     try {
       await api.deleteSection(sectionId);
       showToast({ type: 'success', title: 'Deleted', message: 'Section deleted' });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -284,7 +373,7 @@ export function CurriculumPage() {
       setShowSubsectionModal(false);
       setEditingSubsection(null);
       setSubsectionForm({ title: '', description: '', sectionId: '', orderIndex: 0 });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -306,7 +395,7 @@ export function CurriculumPage() {
     try {
       await api.deleteSubsection(subsectionId);
       showToast({ type: 'success', title: 'Deleted', message: 'Subsection deleted' });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -326,7 +415,7 @@ export function CurriculumPage() {
       setShowTopicModal(false);
       setEditingTopic(null);
       setTopicForm({ title: '', description: '', subsectionId: '', orderIndex: 0 });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -348,7 +437,7 @@ export function CurriculumPage() {
     try {
       await api.deleteTopic(topicId);
       showToast({ type: 'success', title: 'Deleted', message: 'Topic deleted' });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -368,7 +457,7 @@ export function CurriculumPage() {
       setShowSubtopicModal(false);
       setEditingSubtopic(null);
       setSubtopicForm({ title: '', description: '', topicId: '', parentSubtopicId: null, orderIndex: 0 });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -391,20 +480,86 @@ export function CurriculumPage() {
     setShowSubtopicModal(true);
   };
 
+  const cascadeSubtopicState = (sub, nextVal) => ({
+    ...sub,
+    isCompleted: nextVal,
+    children: Array.isArray(sub.children) ? sub.children.map((c) => cascadeSubtopicState(c, nextVal)) : sub.children,
+  });
+
+  const updateSubtopicTree = (subs, targetId, nextVal) =>
+    (subs || []).map((sub) => {
+      if (sub.id === targetId) {
+        return cascadeSubtopicState(sub, nextVal);
+      }
+      if (Array.isArray(sub.children) && sub.children.length > 0) {
+        const nextChildren = updateSubtopicTree(sub.children, targetId, nextVal);
+        const allDone = nextChildren.every((c) => Boolean(c.isCompleted));
+        return { ...sub, children: nextChildren, isCompleted: allDone };
+      }
+      return sub;
+    });
+
   const handleToggleTopicComplete = async (topic) => {
+    const nextVal = !topic.isCompleted;
+    const prevHierarchy = planHierarchy;
+    setPlanHierarchy((prev) =>
+      prev
+        ? {
+            ...prev,
+            sections: (prev.sections || []).map((sec) => ({
+              ...sec,
+              subsections: (sec.subsections || []).map((subsec) => ({
+                ...subsec,
+                topics: (subsec.topics || []).map((t) =>
+                  t.id === topic.id
+                    ? {
+                        ...t,
+                        isCompleted: nextVal,
+                        subtopics: (t.subtopics || []).map((s) => cascadeSubtopicState(s, nextVal)),
+                      }
+                    : t
+                ),
+              })),
+            })),
+          }
+        : prev
+    );
     try {
-      await api.toggleTopicComplete(topic.id, !topic.isCompleted);
-      fetchPlanHierarchy(selectedPlan.id);
+      await api.toggleTopicComplete(topic.id, nextVal);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
+      setPlanHierarchy(prevHierarchy);
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
   };
 
   const handleToggleSubtopicComplete = async (subtopic) => {
+    const nextVal = !subtopic.isCompleted;
+    const prevHierarchy = planHierarchy;
+    setPlanHierarchy((prev) =>
+      prev
+        ? {
+            ...prev,
+            sections: (prev.sections || []).map((sec) => ({
+              ...sec,
+              subsections: (sec.subsections || []).map((subsec) => ({
+                ...subsec,
+                topics: (subsec.topics || []).map((t) => {
+                  if (t.id !== subtopic.topicId) return t;
+                  const nextSubs = updateSubtopicTree(t.subtopics, subtopic.id, nextVal);
+                  const allTopicDone = nextSubs.length > 0 ? nextSubs.every((s) => Boolean(s.isCompleted)) : t.isCompleted;
+                  return { ...t, subtopics: nextSubs, isCompleted: allTopicDone };
+                }),
+              })),
+            })),
+          }
+        : prev
+    );
     try {
-      await api.toggleSubtopicComplete(subtopic.id, !subtopic.isCompleted);
-      fetchPlanHierarchy(selectedPlan.id);
+      await api.toggleSubtopicComplete(subtopic.id, nextVal);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
+      setPlanHierarchy(prevHierarchy);
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
   };
@@ -414,7 +569,7 @@ export function CurriculumPage() {
     try {
       await api.deleteSubtopic(subtopicId);
       showToast({ type: 'success', title: 'Deleted', message: 'Subtopic deleted' });
-      fetchPlanHierarchy(selectedPlan.id);
+      fetchPlanHierarchy(selectedPlan.id, { silent: true });
     } catch (err) {
       showToast({ type: 'danger', title: 'Error', message: err.message });
     }
@@ -474,7 +629,7 @@ export function CurriculumPage() {
                     }}
                     title={isDone ? 'Completed (Click to undo)' : 'Mark Subtopic Complete'}
                   >
-                    {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
+                    {isDone && <Check size={12} strokeWidth={3.2} />}
                   </button>
                   <span className="node-num-badge">{code}</span>
                   <span className={`node-title ${isDone ? 'node-title--done' : ''}`}>
@@ -526,7 +681,7 @@ export function CurriculumPage() {
                     }}
                     title={isDone ? 'Completed (Click to undo)' : 'Mark Topic Complete'}
                   >
-                    {isDone && <CheckCircle size={13} strokeWidth={2.8} />}
+                    {isDone && <Check size={12} strokeWidth={3.2} />}
                   </button>
                   <span className="node-num-badge">{topicNum}</span>
                   <span className={`node-title ${isDone ? 'node-title--done' : ''}`}>
@@ -595,6 +750,214 @@ export function CurriculumPage() {
       );
     };
 
+    const renderTreeSubtopics = (subtopics, parentPrefix = '') => {
+      if (!subtopics || subtopics.length === 0) return null;
+      return (
+        <ul className="ctree-children">
+          {subtopics.map((subtopic, sIdx) => {
+            const code = parentPrefix ? `${parentPrefix}.${sIdx + 1}` : `${sIdx + 1}`;
+            const isDone = Boolean(subtopic.isCompleted);
+            const hasChildren = Array.isArray(subtopic.children) && subtopic.children.length > 0;
+            return (
+              <li key={subtopic.id} className="ctree-branch">
+                <div className={`ctree-card ctree-card--subtopic ${isDone ? 'is-completed' : ''}`}>
+                  <div className="ctree-card-top">
+                    <button
+                      type="button"
+                      className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                      onClick={() => handleToggleSubtopicComplete(subtopic)}
+                      title={isDone ? 'Completed (Click to undo)' : 'Mark Subtopic Complete'}
+                    >
+                      {isDone && <Check size={12} strokeWidth={3.2} />}
+                    </button>
+                    <span className="node-num-badge">{code}</span>
+                    <span className="ctree-type-tag">SUBTOPIC</span>
+                    <button
+                      type="button"
+                      className="ctree-mini-add"
+                      onClick={() => openSubtopicModal(null, subtopic.topicId, subtopic.id)}
+                      title={`Add Subtopic ${code}.1`}
+                    >
+                      <Plus size={12} />
+                    </button>
+                  </div>
+                  <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{subtopic.title}</div>
+                </div>
+                {hasChildren && renderTreeSubtopics(subtopic.children, code)}
+              </li>
+            );
+          })}
+        </ul>
+      );
+    };
+
+    const renderVisualTree = () => {
+      const sections = planHierarchy.sections || [];
+      return (
+        <div
+          ref={treeViewportRef}
+          className={`ctree-scroll ${isTreeDragging ? 'is-dragging' : ''} ${isTreeFullscreen ? 'is-fullscreen' : ''}`}
+          onMouseDown={handleTreeMouseDown}
+          onMouseMove={handleTreeMouseMove}
+          onMouseUp={handleTreeMouseUp}
+          onMouseLeave={handleTreeMouseUp}
+        >
+          <div className="ctree-zoom-controls">
+            <span className="ctree-zoom-hint">Scroll to zoom · Drag to pan</span>
+            <button
+              type="button"
+              className="ctree-zoom-btn"
+              onClick={() => setTreeZoom((z) => Math.max(0.3, Number((z / 1.15).toFixed(2))))}
+              title="Zoom Out"
+            >
+              −
+            </button>
+            <span className="ctree-zoom-pct">{Math.round(treeZoom * 100)}%</span>
+            <button
+              type="button"
+              className="ctree-zoom-btn"
+              onClick={() => setTreeZoom((z) => Math.min(2.5, Number((z * 1.15).toFixed(2))))}
+              title="Zoom In"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="ctree-zoom-btn ctree-zoom-reset"
+              onClick={handleResetTreeView}
+              title="Reset Zoom & Position"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              className={`ctree-zoom-btn ctree-zoom-full ${isTreeFullscreen ? 'is-active' : ''}`}
+              onClick={() => setIsTreeFullscreen((f) => !f)}
+              title={isTreeFullscreen ? 'Exit Full Page (Esc)' : 'Full Page View'}
+            >
+              {isTreeFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span>{isTreeFullscreen ? 'Exit' : 'Full Page'}</span>
+            </button>
+          </div>
+
+          <div
+            className="ctree-root-wrap"
+            style={{
+              zoom: treeZoom,
+              transform: `translate(${Math.round(treePan.x / treeZoom)}px, ${Math.round(treePan.y / treeZoom)}px)`,
+            }}
+          >
+            <div className="ctree-card ctree-card--plan">
+              <div className="ctree-card-top">
+                <BookOpen size={15} color="#10B981" />
+                <span className="ctree-type-tag ctree-type-tag--plan">PLAN</span>
+                <button
+                  type="button"
+                  className="ctree-mini-add"
+                  onClick={() => openSectionModal(null, planHierarchy.id)}
+                  title="Add Section"
+                >
+                  <Plus size={12} />
+                </button>
+              </div>
+              <div className="ctree-card-title">{planHierarchy.title}</div>
+            </div>
+
+            {sections.length > 0 && (
+              <ul className="ctree-children">
+                {sections.map((section) => {
+                  const subsections = section.subsections || [];
+                  return (
+                    <li key={section.id} className="ctree-branch">
+                      <div className="ctree-card ctree-card--section">
+                        <div className="ctree-card-top">
+                          <Layers size={14} color="#3B82F6" />
+                          <span className="ctree-type-tag ctree-type-tag--section">SECTION</span>
+                          <button
+                            type="button"
+                            className="ctree-mini-add"
+                            onClick={() => openSubsectionModal(null, section.id)}
+                            title="Add Subsection"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
+                        <div className="ctree-card-title">{section.title}</div>
+                      </div>
+
+                      {subsections.length > 0 && (
+                        <ul className="ctree-children">
+                          {subsections.map((subsection) => {
+                            const topics = subsection.topics || [];
+                            return (
+                              <li key={subsection.id} className="ctree-branch">
+                                <div className="ctree-card ctree-card--subsection">
+                                  <div className="ctree-card-top">
+                                    <List size={14} color="#F59E0B" />
+                                    <span className="ctree-type-tag ctree-type-tag--subsection">SUBSECTION</span>
+                                    <button
+                                      type="button"
+                                      className="ctree-mini-add"
+                                      onClick={() => openTopicModal(null, subsection.id)}
+                                      title="Add Topic"
+                                    >
+                                      <Plus size={12} />
+                                    </button>
+                                  </div>
+                                  <div className="ctree-card-title">{subsection.title}</div>
+                                </div>
+
+                                {topics.length > 0 && (
+                                  <ul className="ctree-children">
+                                    {topics.map((topic, tIdx) => {
+                                      const topicNum = String(tIdx + 1);
+                                      const isDone = Boolean(topic.isCompleted);
+                                      return (
+                                        <li key={topic.id} className="ctree-branch">
+                                          <div className={`ctree-card ctree-card--topic ${isDone ? 'is-completed' : ''}`}>
+                                            <div className="ctree-card-top">
+                                              <button
+                                                type="button"
+                                                className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                                                onClick={() => handleToggleTopicComplete(topic)}
+                                                title={isDone ? 'Completed (Click to undo)' : 'Mark Topic Complete'}
+                                              >
+                                                {isDone && <Check size={12} strokeWidth={3.2} />}
+                                              </button>
+                                              <span className="node-num-badge">{topicNum}</span>
+                                              <span className="ctree-type-tag">TOPIC</span>
+                                              <button
+                                                type="button"
+                                                className="ctree-mini-add"
+                                                onClick={() => openSubtopicModal(null, topic.id, null)}
+                                                title={`Add Subtopic ${topicNum}.1`}
+                                              >
+                                                <Plus size={12} />
+                                              </button>
+                                            </div>
+                                            <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{topic.title}</div>
+                                          </div>
+                                          {renderTreeSubtopics(topic.subtopics, topicNum)}
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      );
+    };
+
     return (
       <div className="curriculum-hierarchy">
         <div className="plan-header">
@@ -606,6 +969,22 @@ export function CurriculumPage() {
             </div>
           </div>
           <div className="plan-actions">
+            <div className="curriculum-view-toggle" role="group" aria-label="Curriculum View Mode">
+              <button
+                type="button"
+                className={`curriculum-view-btn ${hierarchyViewMode === 'outline' ? 'active' : ''}`}
+                onClick={() => setHierarchyViewMode('outline')}
+              >
+                <List size={13} /> Outline
+              </button>
+              <button
+                type="button"
+                className={`curriculum-view-btn ${hierarchyViewMode === 'tree' ? 'active' : ''}`}
+                onClick={() => setHierarchyViewMode('tree')}
+              >
+                <GitBranch size={13} /> Tree View
+              </button>
+            </div>
             <button type="button" onClick={() => openPlanModal(planHierarchy)} className="btn btn-secondary btn-sm" title="Edit Plan">
               <Edit2 size={13} /> Edit
             </button>
@@ -617,7 +996,7 @@ export function CurriculumPage() {
             </button>
           </div>
         </div>
-        {renderSections(planHierarchy.sections)}
+        {hierarchyViewMode === 'tree' ? renderVisualTree() : renderSections(planHierarchy.sections)}
       </div>
     );
   };

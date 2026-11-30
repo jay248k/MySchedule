@@ -38,6 +38,12 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
+import {
+  WordRichTextEditor,
+  isHtmlContent,
+  stripHtmlToText,
+  sanitizeLessonHtml,
+} from '../components/knowledge/WordRichTextEditor';
 import '../styles/pages/knowledge.css';
 
 export function KnowledgePage() {
@@ -1167,6 +1173,145 @@ export function KnowledgePage() {
     }
   };
 
+  const isLessonEditorOpen = modalMode === 'lesson' || editModalItem?.type === 'lesson';
+  if (isLessonEditorOpen) {
+    const isEditing = editModalItem?.type === 'lesson';
+    const currentTitle = isEditing ? editTitle : createTitle;
+    const setCurrentTitle = isEditing ? setEditTitle : setCreateTitle;
+    const currentContent = isEditing ? editContent : createContent;
+    const setCurrentContent = isEditing ? setEditContent : setCreateContent;
+    const currentTags = isEditing ? editTags : createTags;
+    const setCurrentTags = isEditing ? setEditTags : setCreateTags;
+    const currentPinned = isEditing ? editIsPinned : createIsPinned;
+    const setCurrentPinned = isEditing ? setEditIsPinned : setCreateIsPinned;
+    const currentNextId = isEditing ? editNextLessonId : createNextLessonId;
+    const setCurrentNextId = isEditing ? setEditNextLessonId : setCreateNextLessonId;
+    const isSaving = isEditing ? editSubmitting : submitting;
+    const availableChainTargets = isEditing
+      ? chainableItemsInFolder.filter((l) => l.id !== editModalItem.id)
+      : chainableItemsInFolder;
+
+    const handleCloseLessonEditor = () => {
+      if (isEditing) setEditModalItem(null);
+      else setModalMode(null);
+    };
+
+    const handleLessonFormSubmit = (e) => {
+      if (isEditing) {
+        handleSaveEdit(e);
+      } else {
+        handleCreateItem(e);
+      }
+    };
+
+    return (
+      <form onSubmit={handleLessonFormSubmit} className="kb-fullpage-editor">
+        {/* Sticky Full-Page Editor Topbar */}
+        <div className="kb-editor-topbar">
+          <div className="kb-editor-topbar-left">
+            <button
+              type="button"
+              onClick={handleCloseLessonEditor}
+              className="btn btn-ghost btn-sm"
+              title="Back to Knowledge Base"
+            >
+              <ArrowLeft size={16} /> Back
+            </button>
+            <div className="kb-modal-type-icon kb-modal-type-icon--lesson">
+              <BookOpen size={18} color="#3B82F6" />
+            </div>
+            <div>
+              <h2 className="kb-editor-topbar-title">
+                {isEditing ? 'Edit Knowledge Lesson' : 'Create Knowledge Lesson'}
+              </h2>
+              <p className="kb-editor-topbar-sub">
+                {currentFolder ? `Folder: ${currentFolder.title}` : 'Root Knowledge Base'} · Word Rich Text Editor
+              </p>
+            </div>
+          </div>
+
+          <div className="kb-editor-topbar-actions">
+            <button
+              type="button"
+              onClick={() => setCurrentPinned((p) => !p)}
+              className={`kb-editor-pin-toggle ${currentPinned ? 'is-pinned' : ''}`}
+              title="Pin this lesson to top of folder"
+            >
+              <Pin size={14} fill={currentPinned ? '#F59E0B' : 'none'} />
+              <span>{currentPinned ? 'Pinned' : 'Pin Lesson'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCloseLessonEditor}
+              className="btn btn-ghost btn-sm"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="btn btn-primary btn-sm"
+            >
+              <Check size={15} />
+              <span>{isSaving ? 'Saving...' : isEditing ? 'Save Lesson' : 'Create Lesson'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Title, Chain & Tags Strip */}
+        <div className="kb-editor-meta-strip">
+          <div>
+            <label className="kb-editor-field-label">Lesson Title*</label>
+            <input
+              type="text"
+              required
+              value={currentTitle}
+              onChange={(e) => setCurrentTitle(e.target.value)}
+              className="form-input"
+              placeholder="Enter lesson title..."
+            />
+          </div>
+
+          <div>
+            <label className="kb-editor-field-label">Chain to Next Lesson / Folder</label>
+            <select
+              value={currentNextId}
+              onChange={(e) => setCurrentNextId(e.target.value)}
+              className="form-input"
+            >
+              <option value="">(None - Standalone Lesson)</option>
+              {availableChainTargets.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.title} {l.type === 'folder' ? '📁' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="kb-editor-field-label">Tags (comma-separated)</label>
+            <input
+              type="text"
+              value={currentTags}
+              onChange={(e) => setCurrentTags(e.target.value)}
+              className="form-input"
+              placeholder="react, architecture, notes..."
+            />
+          </div>
+        </div>
+
+        {/* Full Word Rich Text Editor */}
+        <WordRichTextEditor
+          value={currentContent}
+          onChange={setCurrentContent}
+          placeholder="Write your lesson notes with full formatting, font colors, highlight backgrounds, tables, lists, and callouts..."
+        />
+      </form>
+    );
+  }
+
   return (
     <div className="knowledge-container">
       {/* Banner */}
@@ -1550,9 +1695,8 @@ export function KnowledgePage() {
                         </span>
                       )}
                       {(() => {
-                        const words = activeItem.content
-                          ? activeItem.content.trim().split(/\s+/).filter(Boolean).length
-                          : 0;
+                        const plain = stripHtmlToText(activeItem.content || '');
+                        const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
                         const readMins = Math.max(1, Math.ceil(words / 200));
                         return (
                           <span className="lesson-meta-chip word-count">
@@ -1582,9 +1726,16 @@ export function KnowledgePage() {
                   {/* Document Body Content */}
                   <div className="lesson-article-body">
                     {activeItem.content ? (
-                      <div className="lesson-prose-content">
-                        {activeItem.content}
-                      </div>
+                      isHtmlContent(activeItem.content) ? (
+                        <div
+                          className="lesson-prose-content lesson-rich-html"
+                          dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(activeItem.content) }}
+                        />
+                      ) : (
+                        <div className="lesson-prose-content">
+                          {activeItem.content}
+                        </div>
+                      )
                     ) : (
                       <div className="lesson-empty-content-state">
                         <BookOpen size={28} className="empty-state-icon" />
@@ -2241,6 +2392,11 @@ export function KnowledgePage() {
             {/* Content Display */}
             {activeItem.type === 'table' ? (
               renderTableContent(activeItem.content, false)
+            ) : isHtmlContent(activeItem.content) ? (
+              <div
+                className="knowledge-lesson-notes-content lesson-rich-html"
+                dangerouslySetInnerHTML={{ __html: sanitizeLessonHtml(activeItem.content) }}
+              />
             ) : (
               <div className="knowledge-lesson-notes-content">
                 {activeItem.content || 'No content notes written for this lesson.'}

@@ -1,0 +1,379 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Tag,
+  Flag,
+  Target,
+  AlertTriangle,
+  Palette,
+  Check,
+  Save,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { getTodayDateString } from '../utils/dateUtils';
+import { findScheduleConflict, timeToMinutes } from '../utils/taskUtils';
+import { CustomSelect } from '../components/common/CustomSelect';
+import '../styles/components/task-modal.css';
+import '../styles/pages/task-editor-page.css';
+
+const PRESET_COLORS = [
+  { name: 'Category Default', value: '', label: 'Default' },
+  { name: 'Emerald Green', value: '#10B981' },
+  { name: 'Sapphire Blue', value: '#1769FF' },
+  { name: 'Sky Blue', value: '#0284C7' },
+  { name: 'Violet', value: '#8B5CF6' },
+  { name: 'Purple', value: '#7C3AED' },
+  { name: 'Rose Red', value: '#F43F5E' },
+  { name: 'Crimson Red', value: '#EF4444' },
+  { name: 'Amber Orange', value: '#F59E0B' },
+  { name: 'Teal Cyan', value: '#0D9488' },
+  { name: 'Indigo', value: '#4F46E5' },
+  { name: 'Slate Gray', value: '#64748B' },
+];
+
+export function TaskEditorPage() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const location = useLocation();
+  const { addTask, updateTask, categories, goals, selectedDate, tasks } = useApp();
+
+  const stateData = location.state?.taskData || {};
+  const existingTask = useMemo(() => {
+    if (id) {
+      return tasks.find((t) => String(t.id) === String(id)) || stateData;
+    }
+    return stateData;
+  }, [id, tasks, stateData]);
+
+  const isEditing = Boolean(id || existingTask?.id);
+
+  const [title, setTitle] = useState(existingTask?.title || '');
+  const [description, setDescription] = useState(existingTask?.description || '');
+  const [date, setDate] = useState(existingTask?.date || selectedDate || getTodayDateString());
+  const [startTime, setStartTime] = useState(existingTask?.startTime || '09:00');
+  const [endTime, setEndTime] = useState(existingTask?.endTime || '10:00');
+  const [categoryId, setCategoryId] = useState(existingTask?.categoryId || categories[0]?.id || 'cat-work');
+  const [color, setColor] = useState(existingTask?.color || '');
+  const [priority, setPriority] = useState(existingTask?.priority || 'Medium');
+  const [goalId, setGoalId] = useState(existingTask?.goalId || '');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (id && existingTask?.id) {
+      setTitle(existingTask.title || '');
+      setDescription(existingTask.description || '');
+      setDate(existingTask.date || selectedDate || getTodayDateString());
+      setStartTime(existingTask.startTime || '09:00');
+      setEndTime(existingTask.endTime || '10:00');
+      setCategoryId(existingTask.categoryId || categories[0]?.id || 'cat-work');
+      setColor(existingTask.color || '');
+      setPriority(existingTask.priority || 'Medium');
+      setGoalId(existingTask.goalId || '');
+      setError('');
+    }
+  }, [id, existingTask?.id]);
+
+  const liveConflict = useMemo(() => {
+    if (!date || !startTime || !endTime) return null;
+    return findScheduleConflict({
+      date,
+      startTime,
+      endTime,
+      tasks,
+      excludeTaskId: isEditing ? (id || existingTask?.id) : null,
+    });
+  }, [date, startTime, endTime, tasks, isEditing, id, existingTask?.id]);
+
+  const currentCategory = categories.find((c) => c.id === categoryId);
+  const effectiveColor = color || currentCategory?.color || '#1769FF';
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setError('Task title is required.');
+      return;
+    }
+
+    if (startTime && endTime && timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+      setError('End time must be after start time.');
+      return;
+    }
+
+    const payload = {
+      title: title.trim(),
+      description: description.trim(),
+      date,
+      startTime,
+      endTime,
+      categoryId,
+      color: color || null,
+      priority,
+      goalId: goalId || null,
+    };
+
+    if (isEditing) {
+      updateTask(id || existingTask.id, payload);
+    } else {
+      addTask(payload);
+    }
+
+    navigate(-1);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="te-page">
+      <div className="te-unified-card">
+        {/* Card Header */}
+        <div className="te-card-header">
+          <div className="te-topbar-left">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => navigate(-1)}
+              title="Go Back"
+            >
+              <ArrowLeft size={16} /> Back
+            </button>
+            <span
+              className="te-accent-dot"
+              style={{ background: effectiveColor, boxShadow: `0 0 10px ${effectiveColor}` }}
+            />
+            <div>
+              <h1 className="te-title">{isEditing ? 'Edit Task' : 'Create New Task'}</h1>
+              <p className="te-subtitle">
+                {isEditing
+                  ? 'Update schedule, category, priority, and linked goal.'
+                  : 'Schedule a new task with time slot, priority, and goal alignment.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {error && <div className="task-modal-error">{error}</div>}
+
+        {/* 2-Column Body Inside the Same Single Card */}
+        <div className="te-grid">
+          {/* Left Column: Core Details & Accent Color */}
+          <div className="te-col">
+            <h3 className="te-section-title">Task Details</h3>
+
+            <div className="form-group task-modal-group">
+              <label className="form-label">Task Title*</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Enter task title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                autoFocus
+              />
+            </div>
+
+            <div className="form-group task-modal-group">
+              <label className="form-label">Description</label>
+              <textarea
+                className="form-textarea"
+                rows={4}
+                placeholder="Enter context, subtasks, or deliverables"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
+            <div className="task-modal-color-box">
+              <div className="task-modal-color-header">
+                <span className="task-modal-color-title">
+                  <Palette size={14} color="var(--primary-color)" />
+                  Task Color Accent
+                </span>
+
+                <div className="task-modal-color-preview">
+                  <span className="task-modal-color-name">
+                    {color ? 'Custom Color' : `Category (${currentCategory?.name || 'Default'})`}
+                  </span>
+                  <div
+                    className="task-modal-color-dot"
+                    style={{ background: effectiveColor }}
+                    title={`Current color: ${effectiveColor}`}
+                  />
+                </div>
+              </div>
+
+              <div className="task-modal-swatches">
+                {PRESET_COLORS.map((p) => {
+                  const isSelected = p.value === '' ? color === '' : color.toLowerCase() === p.value.toLowerCase();
+                  const swatchBg = p.value || currentCategory?.color || '#3B82F6';
+
+                  return (
+                    <button
+                      key={p.name}
+                      type="button"
+                      onClick={() => setColor(p.value)}
+                      title={p.name}
+                      className={`task-modal-swatch ${isSelected ? 'task-modal-swatch--selected' : ''}`}
+                      style={{
+                        background: swatchBg,
+                        ...(isSelected
+                          ? {
+                              boxShadow: `0 0 10px ${swatchBg}`,
+                              outlineColor: swatchBg,
+                            }
+                          : undefined),
+                      }}
+                    >
+                      {isSelected && <Check size={13} strokeWidth={3.5} />}
+                    </button>
+                  );
+                })}
+
+                <label title="Pick custom color" className="task-modal-custom-picker">
+                  <input
+                    type="color"
+                    value={color || currentCategory?.color || '#1769FF'}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="task-modal-custom-picker-input"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Schedule, Category, Priority & Goal */}
+          <div className="te-col">
+            <h3 className="te-section-title">Schedule &amp; Organization</h3>
+
+            <div className="te-row-2">
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Calendar size={14} className="task-modal-label-icon" />
+                  Date
+                </label>
+                <input
+                  type="date"
+                  className="form-input"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Tag size={14} className="task-modal-label-icon" />
+                  Category
+                </label>
+                <CustomSelect
+                  value={categoryId}
+                  onChange={(val) => setCategoryId(val)}
+                  options={categories.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                    color: c.color,
+                  }))}
+                  placeholder="Select category"
+                  searchPlaceholder="Search categories..."
+                  showSearch={categories.length > 5}
+                />
+              </div>
+            </div>
+
+            <div className="te-row-2">
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Clock size={14} className="task-modal-label-icon" />
+                  Start Time
+                </label>
+                <input
+                  type="time"
+                  className="form-input"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Clock size={14} className="task-modal-label-icon" />
+                  End Time
+                </label>
+                <input
+                  type="time"
+                  className="form-input"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="te-row-2">
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Flag size={14} className="task-modal-label-icon" />
+                  Priority
+                </label>
+                <CustomSelect
+                  value={priority}
+                  onChange={(val) => setPriority(val)}
+                  options={[
+                    { value: 'High', label: 'High Priority', color: '#EF4444' },
+                    { value: 'Medium', label: 'Medium Priority', color: '#F59E0B' },
+                    { value: 'Low', label: 'Low Priority', color: '#10B981' },
+                  ]}
+                  showSearch={false}
+                />
+              </div>
+
+              <div className="form-group task-modal-group">
+                <label className="form-label">
+                  <Target size={14} className="task-modal-label-icon--primary" />
+                  Linked Goal (Optional)
+                </label>
+                <CustomSelect
+                  value={goalId}
+                  onChange={(val) => setGoalId(val)}
+                  options={[
+                    { value: '', label: 'None (No Goal)' },
+                    ...goals.map((g) => ({
+                      value: g.id,
+                      label: g.title,
+                      description: g.category || 'General',
+                    })),
+                  ]}
+                  placeholder="None (no goal)"
+                  searchPlaceholder="Search goals..."
+                  showSearch={goals.length > 4}
+                  isClearable={true}
+                />
+              </div>
+            </div>
+
+            {liveConflict && (
+              <div className="task-modal-conflict">
+                <AlertTriangle size={16} className="task-modal-conflict-icon" />
+                <span>
+                  <strong>Time Conflict:</strong> "{liveConflict.title}" is already scheduled from{' '}
+                  {liveConflict.startTime} to {liveConflict.endTime}.
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Card Footer: Save & Cancel on Bottom Right */}
+        <div className="te-card-footer">
+          <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary">
+            <Save size={15} />
+            <span>{isEditing ? 'Save Changes' : 'Create Task'}</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export default TaskEditorPage;

@@ -85,6 +85,8 @@ export function HabitsReportTab() {
     {
       key: 'name',
       label: 'Habit Name',
+      width: '26%',
+      wrap: true,
       sortable: true,
       render: (val, row) => (
         <div className="habits-rep-name-cell">
@@ -99,6 +101,7 @@ export function HabitsReportTab() {
     {
       key: 'category',
       label: 'Category',
+      width: '15%',
       sortable: true,
       render: (val, row) => (
         <span
@@ -113,22 +116,9 @@ export function HabitsReportTab() {
       ),
     },
     {
-      key: 'targetTime',
-      label: 'Target Time',
-      sortable: true,
-      render: (val) => (
-        val ? (
-          <span className="habits-rep-time">
-            <Clock size={12} /> {val}
-          </span>
-        ) : (
-          <span className="habits-rep-anytime">Anytime</span>
-        )
-      ),
-    },
-    {
       key: 'currentStreak',
       label: 'Current Streak',
+      width: '14%',
       sortable: true,
       render: (val) => (
         <span className="habits-rep-streak-current">
@@ -139,6 +129,7 @@ export function HabitsReportTab() {
     {
       key: 'longestStreak',
       label: 'Best Streak',
+      width: '13%',
       sortable: true,
       render: (val) => (
         <span className="habits-rep-streak-best">
@@ -147,18 +138,9 @@ export function HabitsReportTab() {
       ),
     },
     {
-      key: 'thisMonthCompleted',
-      label: 'Month Check-Ins',
-      sortable: true,
-      render: (val) => (
-        <span className="habits-rep-checkins">
-          {val} days
-        </span>
-      ),
-    },
-    {
       key: 'monthlyRate',
-      label: 'Monthly Compliance %',
+      label: 'Compliance %',
+      width: '18%',
       sortable: true,
       render: (val, row) => (
         <div className="habits-rep-compliance-wrap">
@@ -179,12 +161,13 @@ export function HabitsReportTab() {
     },
     {
       key: 'isCompletedToday',
-      label: 'Status Today',
+      label: 'Today',
+      width: '14%',
       sortable: true,
       render: (val) => (
         val ? (
           <span className="habits-rep-status-badge habits-rep-status-badge--done">
-            ✓ Done Today
+            ✓ Done
           </span>
         ) : (
           <span className="habits-rep-status-badge habits-rep-status-badge--pending">

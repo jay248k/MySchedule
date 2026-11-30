@@ -207,29 +207,48 @@ export function downloadTemplate(type, format = 'csv') {
   URL.revokeObjectURL(url);
 }
 
-// Normalization & Validation Helper
+// Normalization & Validation Helper (with DB existence & duplicate checks)
 export function validateAndPrepareImport(type, rawRows, context = {}) {
   const { categories = [], goals = [] } = context;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const nowLocal = new Date();
+  const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
 
   const categoryMap = new Map();
+  const categoryNameById = new Map();
   categories.forEach((c) => {
-    categoryMap.set(c.name.toLowerCase().trim(), c.id);
-    categoryMap.set(c.id, c.id);
+    categoryMap.set(String(c.name || '').toLowerCase().trim(), c.id);
+    categoryMap.set(String(c.id), c.id);
+    categoryNameById.set(String(c.id), c.name);
   });
 
   const goalMap = new Map();
+  const goalTitleById = new Map();
   goals.forEach((g) => {
-    goalMap.set(g.title.toLowerCase().trim(), g.id);
-    goalMap.set(g.id, g.id);
+    goalMap.set(String(g.title || '').toLowerCase().trim(), g.id);
+    goalMap.set(String(g.id), g.id);
+    goalTitleById.set(String(g.id), g.title);
   });
 
   const validItems = [];
   const invalidItems = [];
+  const previewRows = [];
+  const seenCategoryNames = new Set();
+  const seenGoalTitles = new Set();
+
+  const isValidDateStr = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '').trim());
+  const isValidTimeStr = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || '').trim());
 
   rawRows.forEach((row, index) => {
     const rowNum = index + 1;
     const errors = [];
+    const fieldErrors = {};
+
+    const addError = (field, msg) => {
+      errors.push(msg);
+      if (field && !fieldErrors[field]) {
+        fieldErrors[field] = msg;
+      }
+    };
 
     // Clean keys: normalize standard keys
     const item = {};
@@ -239,102 +258,138 @@ export function validateAndPrepareImport(type, rawRows, context = {}) {
     });
 
     if (type === 'categories') {
-      const name = item.name || item.title || item.categoryname || '';
-      if (!name.trim()) {
-        errors.push('Category Name is required');
+      const name = String(item.name || item.title || item.categoryname || '').trim();
+      if (!name) {
+        addError('name', 'Category Name is required');
+      } else {
+        const lowerName = name.toLowerCase();
+        if (categoryMap.has(lowerName)) {
+          addError('name', `Category "${name}" already exists in DB`);
+        } else if (seenCategoryNames.has(lowerName)) {
+          addError('name', `Duplicate category "${name}" in file`);
+        }
+        seenCategoryNames.add(lowerName);
       }
 
-      let color = item.color || item.colour || '#1769FF';
-      if (!color.startsWith('#')) {
+      let color = String(item.color || item.colour || '#1769FF').trim();
+      if (color && !color.startsWith('#')) {
         color = `#${color}`;
       }
-      if (!/^#[0-9A-Fa-f]{3,8}$/.test(color)) {
-        color = '#1769FF';
+      if (color && !/^#[0-9A-Fa-f]{3,8}$/.test(color)) {
+        addError('color', `Invalid hex color "${color}"`);
       }
 
-      const icon = item.icon || 'Tag';
-      const description = item.description || item.desc || '';
+      const icon = String(item.icon || 'Tag').trim();
+      const description = String(item.description || item.desc || '').trim();
 
       const validRecord = {
-        name: name.trim(),
-        color,
+        name,
+        color: color || '#1769FF',
         icon,
-        description: description.trim() || null,
+        description: description || null,
       };
 
-      if (errors.length > 0) {
-        invalidItems.push({ rowNum, raw: row, errors });
-      } else {
-        validItems.push(validRecord);
-      }
+      const isValid = errors.length === 0;
+      if (isValid) validItems.push(validRecord);
+      else invalidItems.push({ rowNum, raw: row, errors, fieldErrors });
+
+      previewRows.push({
+        rowNum,
+        valid: isValid,
+        record: validRecord,
+        raw: row,
+        errors,
+        fieldErrors,
+      });
     } else if (type === 'goals') {
-      const title = item.title || item.name || item.goaltitle || '';
-      if (!title.trim()) {
-        errors.push('Goal Title is required');
+      const title = String(item.title || item.name || item.goaltitle || '').trim();
+      if (!title) {
+        addError('title', 'Goal Title is required');
+      } else {
+        const lowerTitle = title.toLowerCase();
+        if (goalMap.has(lowerTitle)) {
+          addError('title', `Goal "${title}" already exists in DB`);
+        } else if (seenGoalTitles.has(lowerTitle)) {
+          addError('title', `Duplicate goal "${title}" in file`);
+        }
+        seenGoalTitles.add(lowerTitle);
       }
 
-      let targetDate = item.targetdate || item.date || item.duedate || '';
+      let targetDate = String(item.targetdate || item.date || item.duedate || '').trim();
       if (!targetDate) {
-        // Default to 30 days from today
         const d = new Date();
         d.setDate(d.getDate() + 30);
-        targetDate = d.toISOString().split('T')[0];
+        targetDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      } else if (!isValidDateStr(targetDate)) {
+        addError('targetDate', `Invalid date "${targetDate}" (expected YYYY-MM-DD)`);
       }
 
       const progressVal = Number(item.progress ?? 0);
+      if (item.progress !== undefined && item.progress !== '' && (isNaN(progressVal) || progressVal < 0 || progressVal > 100)) {
+        addError('progress', 'Progress must be 0–100');
+      }
       const progress = isNaN(progressVal) ? 0 : Math.min(100, Math.max(0, Math.round(progressVal)));
 
-      let status = (item.status || '').toLowerCase().trim();
+      let status = String(item.status || '').toLowerCase().trim();
       if (!['in-progress', 'completed', 'behind'].includes(status)) {
         status = progress >= 100 ? 'completed' : 'in-progress';
       }
 
-      const category = item.category || item.categoryname || null;
-      const description = item.description || item.desc || '';
+      const rawCat = String(item.category || item.categoryname || '').trim();
+      if (rawCat && !categoryMap.has(rawCat.toLowerCase())) {
+        addError('category', `Category "${rawCat}" not found in DB`);
+      }
+
+      const description = String(item.description || item.desc || '').trim();
 
       const validRecord = {
-        title: title.trim(),
+        title,
         targetDate,
         progress,
         status,
-        category: category ? String(category).trim() : null,
-        description: description.trim() || null,
+        category: rawCat || null,
+        description: description || null,
         relatedTaskIds: [],
       };
 
-      if (errors.length > 0) {
-        invalidItems.push({ rowNum, raw: row, errors });
-      } else {
-        validItems.push(validRecord);
-      }
+      const isValid = errors.length === 0;
+      if (isValid) validItems.push(validRecord);
+      else invalidItems.push({ rowNum, raw: row, errors, fieldErrors });
+
+      previewRows.push({
+        rowNum,
+        valid: isValid,
+        record: validRecord,
+        raw: row,
+        errors,
+        fieldErrors,
+      });
     } else if (type === 'tasks') {
-      const title = item.title || item.taskname || item.name || '';
-      if (!title.trim()) {
-        errors.push('Task Title is required');
+      const title = String(item.title || item.taskname || item.name || '').trim();
+      if (!title) {
+        addError('title', 'Task Title is required');
       }
 
-      let date = item.date || item.taskdate || item.duedate || todayStr;
-      // Simple date normalization
+      let date = String(item.date || item.taskdate || item.duedate || todayStr).trim();
       if (date && date.includes('/')) {
         const parts = date.split('/');
         if (parts.length === 3) {
-          // If YYYY/MM/DD
           if (parts[0].length === 4) {
             date = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
           } else {
-            // Assume MM/DD/YYYY or DD/MM/YYYY
             date = `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
           }
         }
       }
+      if (!isValidDateStr(date)) {
+        addError('date', `Invalid date "${date}" (expected YYYY-MM-DD)`);
+      }
 
-      // Priority normalization
       let priority = 'Medium';
       const rawPriority = String(item.priority || '').toLowerCase();
       if (rawPriority.includes('hi')) priority = 'High';
       else if (rawPriority.includes('lo')) priority = 'Low';
 
-      // Status normalization
       let status = 'pending';
       const rawStatus = String(item.status || '').toLowerCase().trim();
       if (rawStatus === 'completed' || rawStatus === 'done' || rawStatus === 'true') {
@@ -345,7 +400,6 @@ export function validateAndPrepareImport(type, rawRows, context = {}) {
         status = 'overdue';
       }
 
-      // Time formatting (HH:mm)
       const formatTime = (t) => {
         if (!t) return null;
         const str = String(t).trim();
@@ -359,77 +413,101 @@ export function validateAndPrepareImport(type, rawRows, context = {}) {
       const startTime = formatTime(item.starttime || item.start || '09:00');
       const endTime = formatTime(item.endtime || item.end || '10:00');
 
-      // Resolve category
-      let categoryId = item.categoryid || null;
-      const catKey = String(item.category || item.categoryname || '').toLowerCase().trim();
-      if (!categoryId && catKey && categoryMap.has(catKey)) {
-        categoryId = categoryMap.get(catKey);
+      if (startTime && !isValidTimeStr(startTime)) {
+        addError('startTime', `Invalid start time "${startTime}" (HH:mm)`);
       }
-      if (!categoryId && categories.length > 0) {
+      if (endTime && !isValidTimeStr(endTime)) {
+        addError('endTime', `Invalid end time "${endTime}" (HH:mm)`);
+      }
+      if (startTime && endTime && isValidTimeStr(startTime) && isValidTimeStr(endTime)) {
+        const [sh, sm] = startTime.split(':').map(Number);
+        const [eh, em] = endTime.split(':').map(Number);
+        const startMins = sh * 60 + sm;
+        const endMins = eh * 60 + em;
+        if (endMins <= startMins) {
+          addError('endTime', 'End time must be after start time');
+        } else {
+          const conflict = validItems.find((existing) => {
+            if (existing.date !== date || !existing.startTime || !existing.endTime) return false;
+            const [esh, esm] = existing.startTime.split(':').map(Number);
+            const [eeh, eem] = existing.endTime.split(':').map(Number);
+            return startMins < eeh * 60 + eem && endMins > esh * 60 + esm;
+          });
+          if (conflict) {
+            addError('startTime', `Time conflict with "${conflict.title}" (${conflict.startTime}–${conflict.endTime})`);
+          }
+        }
+      }
+
+      // Resolve & validate Category against DB
+      let categoryId = item.categoryid || null;
+      const rawCat = String(item.category || item.categoryname || '').trim();
+      const catKey = rawCat.toLowerCase();
+      if (categoryId) {
+        if (!categoryMap.has(String(categoryId))) {
+          addError('category', `Category ID "${categoryId}" not found in DB`);
+        }
+      } else if (rawCat) {
+        if (categoryMap.has(catKey)) {
+          categoryId = categoryMap.get(catKey);
+        } else {
+          addError('category', `Category "${rawCat}" not found in DB`);
+        }
+      } else if (categories.length > 0) {
         categoryId = categories[0].id;
       }
 
-      // Resolve goal
+      // Resolve & validate Goal against DB
       let goalId = item.goalid || null;
-      const goalKey = String(item.goal || item.goaltitle || '').toLowerCase().trim();
-      if (!goalId && goalKey && goalMap.has(goalKey)) {
-        goalId = goalMap.get(goalKey);
+      const rawGoal = String(item.goal || item.goaltitle || '').trim();
+      const goalKey = rawGoal.toLowerCase();
+      if (goalId) {
+        if (!goalMap.has(String(goalId))) {
+          addError('goal', `Goal ID "${goalId}" not found in DB`);
+        }
+      } else if (rawGoal && rawGoal.toLowerCase() !== 'none' && rawGoal !== '-') {
+        if (goalMap.has(goalKey)) {
+          goalId = goalMap.get(goalKey);
+        } else {
+          addError('goal', `Goal "${rawGoal}" not found in DB`);
+        }
       }
 
-      const description = item.description || item.desc || '';
+      const description = String(item.description || item.desc || '').trim();
 
       const validRecord = {
-        title: title.trim(),
+        title,
         date,
         startTime,
         endTime,
         categoryId,
+        categoryDisplay: rawCat || (categoryId ? categoryNameById.get(String(categoryId)) : '') || 'Default',
         goalId,
+        goalDisplay: rawGoal || (goalId ? goalTitleById.get(String(goalId)) : '') || '—',
         priority,
         status,
-        description: description.trim() || null,
+        description: description || null,
       };
 
-      if (errors.length > 0) {
-        invalidItems.push({ rowNum, raw: row, errors });
-      } else {
-        // Check for time conflicts with already validated items in this import
-        if (startTime && endTime) {
-          const [sh, sm] = startTime.split(':').map(Number);
-          const [eh, em] = endTime.split(':').map(Number);
-          const startMins = sh * 60 + sm;
-          const endMins = eh * 60 + em;
+      const isValid = errors.length === 0;
+      if (isValid) validItems.push(validRecord);
+      else invalidItems.push({ rowNum, raw: row, errors, fieldErrors });
 
-          if (endMins > startMins) {
-            const conflict = validItems.find((existing) => {
-              if (existing.date !== date) return false;
-              if (!existing.startTime || !existing.endTime) return false;
-              const [esh, esm] = existing.startTime.split(':').map(Number);
-              const [eeh, eem] = existing.endTime.split(':').map(Number);
-              const existingStart = esh * 60 + esm;
-              const existingEnd = eeh * 60 + eem;
-              // Check overlap: start < existingEnd && end > existingStart
-              return startMins < existingEnd && endMins > existingStart;
-            });
-
-            if (conflict) {
-              errors.push(`Time conflict with "${conflict.title}" (${conflict.startTime} - ${conflict.endTime}) on same date`);
-            }
-          }
-        }
-
-        if (errors.length > 0) {
-          invalidItems.push({ rowNum, raw: row, errors });
-        } else {
-          validItems.push(validRecord);
-        }
-      }
+      previewRows.push({
+        rowNum,
+        valid: isValid,
+        record: validRecord,
+        raw: row,
+        errors,
+        fieldErrors,
+      });
     }
   });
 
   return {
     validItems,
     invalidItems,
+    previewRows,
     total: rawRows.length,
     validCount: validItems.length,
     invalidCount: invalidItems.length,

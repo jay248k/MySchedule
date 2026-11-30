@@ -61,17 +61,17 @@ export function ToastContainer() {
   return (
     <ReactToastifyContainer
       position="top-right"
-      autoClose={2200}
+      autoClose={1800}
       hideProgressBar={false}
       newestOnTop={true}
       closeOnClick
       rtl={false}
       pauseOnFocusLoss={false}
       draggable
-      pauseOnHover
+      pauseOnHover={false}
       transition={Slide}
-      theme="light"
-      limit={4}
+      theme="dark"
+      limit={1}
     />
   );
 }

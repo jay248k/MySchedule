@@ -406,8 +406,8 @@ export function Categories() {
                           data={pieData}
                           cx="50%"
                           cy="50%"
-                          innerRadius={44}
-                          outerRadius={70}
+                          innerRadius={34}
+                          outerRadius={56}
                           paddingAngle={3}
                           dataKey="total"
                         >

@@ -84,64 +84,40 @@ export function formatComprehensiveDailyReport({
     ([name, count]) => `• ${name}: ${count} work${count > 1 ? 's' : ''} (${Math.round((count / (dayTasks.length || 1)) * 100)}% of agenda)`
   );
 
-  // 4. Schedule Deviations / Mistakes
+  // 4. Schedule Deviations / Mistakes (short & sweet)
   const dayDeviations = (deviations || []).filter((d) => d.date === targetDate);
   const deviationLines = dayDeviations.map((d) => {
-    const time = d.startTime ? ` [${d.startTime}${d.endTime ? ` – ${d.endTime}` : ''}]` : '';
-    const mins = d.divertedMinutes ? ` (${d.divertedMinutes}m diverted)` : '';
-    const cause = d.rootCause ? ` (${d.rootCause})` : '';
-    const rule = d.preventionRule ? ` | Prevention Rule: ${d.preventionRule}` : '';
-    return `• Incident${time}${mins}: Diverted from "${d.plannedCommitment || 'Scheduled focus'}" to "${d.actualActivity || 'Distraction'}". Reason: ${d.reasonCategory || 'Deviation'}${cause}${rule}`;
+    const mins = d.divertedMinutes ? ` (${d.divertedMinutes}m)` : '';
+    const cause = d.rootCause ? ` — ${d.rootCause}` : '';
+    return `• ${d.reasonCategory || d.actualActivity || 'Deviation'}${mins}${cause}`;
   });
 
   const completionRate = dayTasks.length > 0 ? Math.round((doneTasks.length / dayTasks.length) * 100) : (doneTasks.length > 0 ? 100 : 0);
   const dateHeader = formattedDateStr || targetDate;
 
-  // 5. Accomplished Deliverables Bullets
+  // 5. Short & Sweet Completed Bullets
   const completedBullets = doneTasks.length > 0
     ? doneTasks.map((t) => {
-        const time = t.startTime ? ` (${t.startTime}${t.endTime ? ` – ${t.endTime}` : ''})` : '';
-        const cat = categories.find((c) => c.id === t.categoryId)?.name || 'General';
-        const prio = t.priority ? ` [Priority: ${t.priority.toUpperCase()}]` : '';
-        return `• ${t.title}${time} — ${cat}${prio}`;
+        const time = t.startTime ? ` (${t.startTime}${t.endTime ? `–${t.endTime}` : ''})` : '';
+        return `• ${t.title}${time}`;
       }).join('\n')
-    : (dayTasks.length > 0
-        ? `• No scheduled tasks marked completed yet for this date. (${pendingTasks.length} works queued in active agenda).`
-        : '• Logged routine development deliverables.');
+    : '• No tasks completed yet.';
 
-  // 6. Active Pipeline & Pending Priorities Bullets
+  // 6. Short & Sweet Pending Bullets
   const pendingBullets = pendingTasks.length > 0
     ? pendingTasks.map((t) => {
-        const time = t.startTime ? ` (${t.startTime}${t.endTime ? ` – ${t.endTime}` : ''})` : '';
-        const cat = categories.find((c) => c.id === t.categoryId)?.name || 'General';
-        const st = t.status === 'in_progress' ? ' [IN PROGRESS]' : ' [PENDING]';
-        const prio = t.priority ? ` [Priority: ${t.priority.toUpperCase()}]` : '';
-        return `• ${t.title}${time} — ${cat}${st}${prio}`;
+        const time = t.startTime ? ` (${t.startTime}${t.endTime ? `–${t.endTime}` : ''})` : '';
+        return `• ${t.title}${time}`;
       }).join('\n')
-    : (dayTasks.length > 0
-        ? '• All scheduled works for this date have been completed successfully on schedule.'
-        : '• No additional pending tasks scheduled.');
+    : '';
 
-  // 7. Impediments & Blockers text
-  const impedimentsText = deviationLines.length > 0
-    ? `Identified Schedule Divergences & Incidents (${deviationLines.length}):\n${deviationLines.join('\n')}`
-    : 'None reported. Execution tracking steadily with no critical blockers.';
-
-  // 8. Construct Comprehensive Standup Report Body
+  // 7. Short & Sweet Standup Report Body
   const sections = [
-    `📊 DAILY WORK REPORT & STANDUP SUMMARY — ${dateHeader}`,
-    `Execution Velocity: ${doneTasks.length}/${dayTasks.length} works finished (${completionRate}% velocity) | ${pendingTasks.length} pending in queue | Total Focus: ${calculatedHours} hrs.`,
-    `--------------------------------------------------------------------------------`,
-    `\n🚀 1. ACCOMPLISHED DELIVERABLES (${doneTasks.length}):\n${completedBullets}`,
-    `\n⏳ 2. ACTIVE PIPELINE & SCHEDULED PRIORITIES (${pendingTasks.length}):\n${pendingBullets}`,
-    `\n⏱️ 3. WORK TIMERS & FOCUS SESSIONS:\n${
-      sessionLines.length > 0
-        ? `${sessionLines.join('\n')}\n• Total Tracked: ${calculatedHours} hrs across ${daySessions.length} session(s).`
-        : `• Planned Focus Duration: ${calculatedHours} hrs based on scheduled agenda commitments.`
-    }`,
-    categoryLines.length > 0 ? `\n💼 4. WORKLOAD DISTRIBUTION BY CATEGORY:\n${categoryLines.join('\n')}` : null,
-    `\n⚠️ 5. IMPEDIMENTS, DEVIATIONS & BLOCKERS:\n${impedimentsText}`,
-    `\n🎯 6. NEXT ACTIONS & UPCOMING FOCUS:\n• Progress remaining scheduled commitments and deliver milestones according to priority.`,
+    `📊 Daily Summary — ${dateHeader}`,
+    `Done: ${doneTasks.length}/${dayTasks.length} (${completionRate}%) | Pending: ${pendingTasks.length} | Focus: ${calculatedHours} hrs`,
+    `\n✅ Completed (${doneTasks.length}):\n${completedBullets}`,
+    pendingBullets ? `\n⏳ Pending (${pendingTasks.length}):\n${pendingBullets}` : null,
+    deviationLines.length > 0 ? `\n⚠️ Deviations (${deviationLines.length}):\n${deviationLines.join('\n')}` : null,
   ];
 
   const autoReportText = sections.filter(Boolean).join('\n');
@@ -155,9 +131,9 @@ export function formatComprehensiveDailyReport({
     pendingCount: pendingTasks.length,
     completionRate,
     highlights: doneTasks.length > 0
-      ? `Delivered ${doneTasks.length}/${dayTasks.length} works (${completionRate}% velocity).`
-      : `Agenda in progress (${pendingTasks.length} works queued).`,
-    blockers: deviationLines.length > 0 ? `Identified ${deviationLines.length} schedule divergence(s).` : 'None. Steady progress without major impediments.',
+      ? `Completed ${doneTasks.length}/${dayTasks.length} tasks (${completionRate}%).`
+      : `${pendingTasks.length} task(s) in queue.`,
+    blockers: deviationLines.length > 0 ? `${deviationLines.length} deviation(s) logged.` : 'None.',
     mood: doneTasks.length >= Math.ceil(dayTasks.length * 0.7) && dayTasks.length > 0 ? 'fire' : 'rocket',
   };
 }

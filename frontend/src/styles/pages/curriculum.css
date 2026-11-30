@@ -437,7 +437,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid rgba(59, 130, 246, 0.55);
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
   background: transparent;
   color: #FFFFFF;
   display: inline-flex;
@@ -450,14 +450,14 @@
 }
 
 .blue-tick-btn:hover {
-  border-color: #3B82F6;
-  background: rgba(59, 130, 246, 0.15);
+  border-color: #10B981;
+  background: rgba(16, 185, 129, 0.15);
 }
 
 .blue-tick-btn.completed {
-  background: #3B82F6;
-  border-color: #3B82F6;
-  box-shadow: 0 0 8px rgba(59, 130, 246, 0.45);
+  background: #10B981;
+  border-color: #10B981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
 }
 
 .node-num-badge {
@@ -1030,4 +1030,291 @@
 
 .import-panel--flush {
   padding: 0;
+}
+
+/* ==========================================================================
+   CURRICULUM VISUAL TREE VIEW (ORG-CHART)
+   ========================================================================== */
+.curriculum-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  gap: 2px;
+}
+
+.curriculum-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.curriculum-view-btn.active {
+  background: var(--primary-color, #2563EB);
+  color: #FFFFFF;
+}
+
+.ctree-scroll {
+  position: relative;
+  overflow: hidden;
+  height: 640px;
+  padding: 24px 16px;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  cursor: grab;
+  user-select: none;
+}
+
+.ctree-scroll.is-dragging {
+  cursor: grabbing;
+}
+
+.ctree-scroll.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  border-radius: 0;
+  border: none;
+  padding: 24px;
+}
+
+.ctree-zoom-full {
+  gap: 5px;
+  padding: 0 9px;
+  font-size: 0.72rem;
+}
+
+.ctree-zoom-full.is-active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.ctree-zoom-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.ctree-zoom-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding-right: 6px;
+  border-right: 1px solid var(--border-color);
+}
+
+.ctree-zoom-btn {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ctree-zoom-btn:hover {
+  border-color: var(--primary-color);
+  background: var(--card-hover);
+}
+
+.ctree-zoom-pct {
+  min-width: 42px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctree-zoom-reset {
+  font-size: 0.72rem;
+  padding: 0 8px;
+}
+
+.ctree-root-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100%;
+}
+
+.ctree-children {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 22px 0 0 0;
+  position: relative;
+}
+
+.ctree-children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 1.5px solid var(--border-color);
+  height: 22px;
+}
+
+.ctree-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 20px 8px 0 8px;
+}
+
+.ctree-branch::before,
+.ctree-branch::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 1.5px solid var(--border-color);
+  width: 50%;
+  height: 20px;
+}
+
+.ctree-branch::after {
+  right: auto;
+  left: 50%;
+  border-left: 1.5px solid var(--border-color);
+}
+
+.ctree-branch:only-child::before,
+.ctree-branch:only-child::after {
+  display: none;
+}
+
+.ctree-branch:only-child {
+  padding-top: 0;
+}
+
+.ctree-branch:first-child::before,
+.ctree-branch:last-child::after {
+  border: 0 none;
+}
+
+.ctree-branch:last-child::before {
+  border-right: 1.5px solid var(--border-color);
+  border-radius: 0 6px 0 0;
+}
+
+.ctree-branch:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+
+.ctree-card {
+  min-width: 165px;
+  max-width: 215px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ctree-card--plan {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.ctree-card--section {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.ctree-card--subsection {
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.ctree-card.is-completed {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.ctree-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctree-type-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ctree-type-tag--plan {
+  color: #10B981;
+}
+
+.ctree-type-tag--section {
+  color: #3B82F6;
+}
+
+.ctree-type-tag--subsection {
+  color: #F59E0B;
+}
+
+.ctree-mini-add {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background: var(--page-bg);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ctree-mini-add:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.ctree-card-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
 }

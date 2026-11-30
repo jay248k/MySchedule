@@ -582,7 +582,7 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .sidebar-sub-i
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-xl);
   width: 100%;
-  max-width: 580px;
+  max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
   display: flex;
@@ -2287,7 +2287,7 @@ body.calendar-fullpage-active .page-container,
 }
 
 .gcal-week-tz-cell {
-  width: 72px;
+  width: 56px;
   flex-shrink: 0;
   border-right: 1px solid var(--border-color);
   background: var(--page-bg);
@@ -2295,7 +2295,7 @@ body.calendar-fullpage-active .page-container,
   align-items: center;
   justify-content: center;
   user-select: none;
-  padding: 10px 4px;
+  padding: 8px 4px;
 }
 
 .gcal-week-days-grid-header {
@@ -2400,16 +2400,16 @@ body.calendar-fullpage-active .page-container,
 }
 
 .gcal-all-day-label-cell {
-  width: 72px;
+  width: 56px;
   flex-shrink: 0;
   border-right: 1px solid var(--border-color);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 10px;
+  padding-right: 6px;
   user-select: none;
 }
 

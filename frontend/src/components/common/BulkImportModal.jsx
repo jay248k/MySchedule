@@ -96,40 +96,14 @@ export function BulkImportModal() {
   });
   const fileInputRef = useRef(null);
 
-  // Synchronize initial type when modal opens
+  // Redirect to dedicated full-page Bulk Import view whenever triggered
   useEffect(() => {
     if (isOpen) {
       const type = activeModal?.data?.type || 'tasks';
-      setImportType(type);
-      setInputMode('file');
-      setRawText('');
-      setFileName('');
-      setFileSize('');
-      setParsedData(null);
-      setParseError('');
-      setImportResult(null);
-      setIsSubmitting(false);
-      setImportProgress({
-        active: false,
-        current: 0,
-        total: 0,
-        percent: 0,
-        batchNum: 0,
-        totalBatches: 0,
-        statusText: '',
-      });
+      closeModal();
+      navigate(`/bulk-import?type=${type}`);
     }
-  }, [isOpen, activeModal]);
-
-  // Re-run validation if importType changes while data is present
-  useEffect(() => {
-    if (rawText.trim()) {
-      handleParseContent(rawText, importType);
-    } else {
-      setParsedData(null);
-      setParseError('');
-    }
-  }, [importType]);
+  }, [isOpen, activeModal, closeModal, navigate]);
 
   if (!isOpen) return null;
 
