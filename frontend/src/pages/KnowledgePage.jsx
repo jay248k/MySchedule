@@ -2005,7 +2005,7 @@ export function KnowledgePage() {
             /* ========================================================================= */
             /* VIEW 2: LESSON CHAIN VIEW (Sequential Curriculum Flow: A ➔ B ➔ C)         */
             /* ========================================================================= */
-            <div className="curriculum-flow-container">
+            <div className={`curriculum-flow-container ${activeItem ? 'has-preview' : ''}`}>
               {chainSequence.length === 0 ? (
                 <div className="card kb-chain-empty-card">
                   <div className="kb-chain-empty-icon">
@@ -2148,22 +2148,38 @@ export function KnowledgePage() {
                               <div className="kb-drag-drop-line kb-drag-drop-line--after" />
                             )}
                             <div className="kb-step-row-main">
-                              <span className="kb-step-drag-handle">⋮⋮</span>
-                              <div className="kb-v2-step-num">{idx + 1}</div>
+                              <span className="kb-step-drag-handle" title="Drag to reorder">⋮⋮</span>
+                              <div className="kb-chain-node-rail">
+                                <div className="kb-v2-step-num">{idx + 1}</div>
+                                {idx < chain.length - 1 && <span className="kb-chain-connector" aria-hidden="true" />}
+                              </div>
                               <div className="kb-step-title-wrap">
                                 <div className="kb-step-title-row">
+                                  <span className={`kb-step-type-icon ${lesson.type === 'folder' ? 'is-folder' : lesson.type === 'table' ? 'is-table' : 'is-lesson'}`}>
+                                    {lesson.type === 'folder' ? (
+                                      <Folder size={13} />
+                                    ) : lesson.type === 'table' ? (
+                                      <TableIcon size={13} />
+                                    ) : (
+                                      <FileText size={13} />
+                                    )}
+                                  </span>
                                   <span className="kb-step-title-text">
                                     {lesson.title}
                                   </span>
-                                  {lesson.type === 'folder' && (
-                                    <span className="curriculum-meta-pill">Folder</span>
-                                  )}
-                                  {parsedTags.map((tag, tIdx) => (
-                                    <span key={tIdx} className="curriculum-meta-pill">
-                                      #{tag}
-                                    </span>
-                                  ))}
                                 </div>
+                                {(lesson.type === 'folder' || lesson.type === 'table' || parsedTags.length > 0) && (
+                                  <div className="kb-step-meta-row">
+                                    <span className="curriculum-meta-pill">
+                                      {lesson.type === 'folder' ? 'Folder' : lesson.type === 'table' ? 'Table' : 'Lesson'}
+                                    </span>
+                                    {parsedTags.map((tag, tIdx) => (
+                                      <span key={tIdx} className="curriculum-meta-pill">
+                                        #{tag}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
@@ -2192,6 +2208,18 @@ export function KnowledgePage() {
                         );
                       })}
                     </div>
+
+                    <button
+                      type="button"
+                      className="kb-v2-pathway-foot-add"
+                      onClick={() => {
+                        const lastLesson = chain[chain.length - 1];
+                        handleOpenCreateModal('lesson', lastLesson ? lastLesson.id : null);
+                      }}
+                    >
+                      <Plus size={13} />
+                      <span>Append Step #{chain.length + 1}</span>
+                    </button>
                   </div>
                 ))
               )}

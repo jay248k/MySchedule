@@ -316,14 +316,13 @@ export function AnalyticsChartsPage() {
       const entry = byDate.get(ds);
       if (selectedScreenTimeFilter === '__total__') {
         const enteredMins = entry ? Number(entry.totalMinutes) || 0 : 0;
-        const limitMins = entry?.targetLimitMinutes ? Number(entry.targetLimitMinutes) : null;
         return {
           date: ds,
           hours: Number((enteredMins / 60).toFixed(2)),
           enteredMinutes: enteredMins,
-          limitHours: limitMins !== null ? Number((limitMins / 60).toFixed(2)) : null,
-          limitMinutes: limitMins,
-          exceededMinutes: limitMins !== null && enteredMins > limitMins ? enteredMins - limitMins : 0,
+          limitHours: null,
+          limitMinutes: null,
+          exceededMinutes: 0,
         };
       }
       const appLog = (entry?.apps || []).find(
@@ -716,7 +715,14 @@ export function AnalyticsChartsPage() {
                   className="acp-select--screentime"
                 />
                 <span className="acp-chart-header__badge acp-chart-header__badge--danger">
-                  {screenTimeReport?.totalExceededMinutes || 0}m Total Exceeded
+                  {(() => {
+                    const total = Number(screenTimeReport?.totalExceededMinutes) || 0;
+                    if (total <= 0) return '0h';
+                    const h = Math.floor(total / 60);
+                    const rem = total % 60;
+                    if (h === 0) return `${(total / 60).toFixed(1)}h`;
+                    return rem === 0 ? `${h}h` : `${h}h ${rem}m`;
+                  })()} Total Exceeded
                 </span>
                 <button
                   type="button"
@@ -787,16 +793,18 @@ export function AnalyticsChartsPage() {
                       dot={false}
                       activeDot={{ r: 5, fill: '#EC4899', stroke: '#FFFFFF', strokeWidth: 2 }}
                     />
-                    <Line
-                      type="monotone"
-                      dataKey="limitHours"
-                      name="Limit Time"
-                      stroke="#F59E0B"
-                      strokeWidth={2}
-                      strokeDasharray="5 5"
-                      dot={false}
-                      connectNulls
-                    />
+                    {selectedScreenTimeFilter !== '__total__' && (
+                      <Line
+                        type="monotone"
+                        dataKey="limitHours"
+                        name="Limit Time"
+                        stroke="#F59E0B"
+                        strokeWidth={2}
+                        strokeDasharray="5 5"
+                        dot={false}
+                        connectNulls
+                      />
+                    )}
                   </LineChart>
                 </ResponsiveContainer>
               </div>
