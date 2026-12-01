@@ -108,11 +108,14 @@ export function CurriculumPage() {
   useEffect(() => {
     if (!isTreeFullscreen) return;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setIsTreeFullscreen(false);
+      if (e.key === 'Escape') {
+        if (showSectionModal || showSubsectionModal || showTopicModal || showSubtopicModal) return;
+        setIsTreeFullscreen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isTreeFullscreen]);
+  }, [isTreeFullscreen, showSectionModal, showSubsectionModal, showTopicModal, showSubtopicModal]);
 
   // Non-passive wheel listener so mouse scroll zooms the chart instead of scrolling the page
   useEffect(() => {
@@ -760,28 +763,40 @@ export function CurriculumPage() {
             const hasChildren = Array.isArray(subtopic.children) && subtopic.children.length > 0;
             return (
               <li key={subtopic.id} className="ctree-branch">
-                <div className={`ctree-card ctree-card--subtopic ${isDone ? 'is-completed' : ''}`}>
-                  <div className="ctree-card-top">
+                <div className="ctree-node-wrap">
+                  <div className={`ctree-card ctree-card--subtopic ${isDone ? 'is-completed' : ''}`}>
+                    <div className="ctree-card-top">
+                      <button
+                        type="button"
+                        className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                        onClick={() => handleToggleSubtopicComplete(subtopic)}
+                        title={isDone ? 'Completed (Click to undo)' : 'Mark Subtopic Complete'}
+                      >
+                        {isDone && <Check size={12} strokeWidth={3.2} />}
+                      </button>
+                      <span className="node-num-badge">{code}</span>
+                      <span className="ctree-type-tag">SUBTOPIC</span>
+                      <button
+                        type="button"
+                        className="ctree-mini-add"
+                        onClick={() => openSubtopicModal(null, subtopic.topicId, subtopic.id)}
+                        title={`Add Subtopic ${code}.1`}
+                      >
+                        <Plus size={12} />
+                      </button>
+                    </div>
+                    <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{subtopic.title}</div>
+                  </div>
+                  <div className={`ctree-bottom-stem ${hasChildren ? 'has-children' : 'is-leaf'}`}>
                     <button
                       type="button"
-                      className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
-                      onClick={() => handleToggleSubtopicComplete(subtopic)}
-                      title={isDone ? 'Completed (Click to undo)' : 'Mark Subtopic Complete'}
-                    >
-                      {isDone && <Check size={12} strokeWidth={3.2} />}
-                    </button>
-                    <span className="node-num-badge">{code}</span>
-                    <span className="ctree-type-tag">SUBTOPIC</span>
-                    <button
-                      type="button"
-                      className="ctree-mini-add"
+                      className="ctree-line-add"
                       onClick={() => openSubtopicModal(null, subtopic.topicId, subtopic.id)}
                       title={`Add Subtopic ${code}.1`}
                     >
                       <Plus size={12} />
                     </button>
                   </div>
-                  <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{subtopic.title}</div>
                 </div>
                 {hasChildren && renderTreeSubtopics(subtopic.children, code)}
               </li>
@@ -847,20 +862,32 @@ export function CurriculumPage() {
               transform: `translate(${Math.round(treePan.x / treeZoom)}px, ${Math.round(treePan.y / treeZoom)}px)`,
             }}
           >
-            <div className="ctree-card ctree-card--plan">
-              <div className="ctree-card-top">
-                <BookOpen size={15} color="#10B981" />
-                <span className="ctree-type-tag ctree-type-tag--plan">PLAN</span>
+            <div className="ctree-node-wrap">
+              <div className="ctree-card ctree-card--plan">
+                <div className="ctree-card-top">
+                  <BookOpen size={15} color="#10B981" />
+                  <span className="ctree-type-tag ctree-type-tag--plan">PLAN</span>
+                  <button
+                    type="button"
+                    className="ctree-mini-add"
+                    onClick={() => openSectionModal(null, planHierarchy.id)}
+                    title="Add Section"
+                  >
+                    <Plus size={12} />
+                  </button>
+                </div>
+                <div className="ctree-card-title">{planHierarchy.title}</div>
+              </div>
+              <div className={`ctree-bottom-stem ${sections.length > 0 ? 'has-children' : 'is-leaf'}`}>
                 <button
                   type="button"
-                  className="ctree-mini-add"
+                  className="ctree-line-add"
                   onClick={() => openSectionModal(null, planHierarchy.id)}
-                  title="Add Section"
+                  title="Add Section under Plan"
                 >
                   <Plus size={12} />
                 </button>
               </div>
-              <div className="ctree-card-title">{planHierarchy.title}</div>
             </div>
 
             {sections.length > 0 && (
@@ -869,20 +896,32 @@ export function CurriculumPage() {
                   const subsections = section.subsections || [];
                   return (
                     <li key={section.id} className="ctree-branch">
-                      <div className="ctree-card ctree-card--section">
-                        <div className="ctree-card-top">
-                          <Layers size={14} color="#3B82F6" />
-                          <span className="ctree-type-tag ctree-type-tag--section">SECTION</span>
+                      <div className="ctree-node-wrap">
+                        <div className="ctree-card ctree-card--section">
+                          <div className="ctree-card-top">
+                            <Layers size={14} color="#3B82F6" />
+                            <span className="ctree-type-tag ctree-type-tag--section">SECTION</span>
+                            <button
+                              type="button"
+                              className="ctree-mini-add"
+                              onClick={() => openSubsectionModal(null, section.id)}
+                              title="Add Subsection"
+                            >
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                          <div className="ctree-card-title">{section.title}</div>
+                        </div>
+                        <div className={`ctree-bottom-stem ${subsections.length > 0 ? 'has-children' : 'is-leaf'}`}>
                           <button
                             type="button"
-                            className="ctree-mini-add"
+                            className="ctree-line-add"
                             onClick={() => openSubsectionModal(null, section.id)}
-                            title="Add Subsection"
+                            title="Add Subsection under Section"
                           >
                             <Plus size={12} />
                           </button>
                         </div>
-                        <div className="ctree-card-title">{section.title}</div>
                       </div>
 
                       {subsections.length > 0 && (
@@ -891,20 +930,32 @@ export function CurriculumPage() {
                             const topics = subsection.topics || [];
                             return (
                               <li key={subsection.id} className="ctree-branch">
-                                <div className="ctree-card ctree-card--subsection">
-                                  <div className="ctree-card-top">
-                                    <List size={14} color="#F59E0B" />
-                                    <span className="ctree-type-tag ctree-type-tag--subsection">SUBSECTION</span>
+                                <div className="ctree-node-wrap">
+                                  <div className="ctree-card ctree-card--subsection">
+                                    <div className="ctree-card-top">
+                                      <List size={14} color="#F59E0B" />
+                                      <span className="ctree-type-tag ctree-type-tag--subsection">SUBSECTION</span>
+                                      <button
+                                        type="button"
+                                        className="ctree-mini-add"
+                                        onClick={() => openTopicModal(null, subsection.id)}
+                                        title="Add Topic"
+                                      >
+                                        <Plus size={12} />
+                                      </button>
+                                    </div>
+                                    <div className="ctree-card-title">{subsection.title}</div>
+                                  </div>
+                                  <div className={`ctree-bottom-stem ${topics.length > 0 ? 'has-children' : 'is-leaf'}`}>
                                     <button
                                       type="button"
-                                      className="ctree-mini-add"
+                                      className="ctree-line-add"
                                       onClick={() => openTopicModal(null, subsection.id)}
-                                      title="Add Topic"
+                                      title="Add Topic under Subsection"
                                     >
                                       <Plus size={12} />
                                     </button>
                                   </div>
-                                  <div className="ctree-card-title">{subsection.title}</div>
                                 </div>
 
                                 {topics.length > 0 && (
@@ -912,30 +963,43 @@ export function CurriculumPage() {
                                     {topics.map((topic, tIdx) => {
                                       const topicNum = String(tIdx + 1);
                                       const isDone = Boolean(topic.isCompleted);
+                                      const hasSubtopics = Array.isArray(topic.subtopics) && topic.subtopics.length > 0;
                                       return (
                                         <li key={topic.id} className="ctree-branch">
-                                          <div className={`ctree-card ctree-card--topic ${isDone ? 'is-completed' : ''}`}>
-                                            <div className="ctree-card-top">
+                                          <div className="ctree-node-wrap">
+                                            <div className={`ctree-card ctree-card--topic ${isDone ? 'is-completed' : ''}`}>
+                                              <div className="ctree-card-top">
+                                                <button
+                                                  type="button"
+                                                  className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
+                                                  onClick={() => handleToggleTopicComplete(topic)}
+                                                  title={isDone ? 'Completed (Click to undo)' : 'Mark Topic Complete'}
+                                                >
+                                                  {isDone && <Check size={12} strokeWidth={3.2} />}
+                                                </button>
+                                                <span className="node-num-badge">{topicNum}</span>
+                                                <span className="ctree-type-tag">TOPIC</span>
+                                                <button
+                                                  type="button"
+                                                  className="ctree-mini-add"
+                                                  onClick={() => openSubtopicModal(null, topic.id, null)}
+                                                  title={`Add Subtopic ${topicNum}.1`}
+                                                >
+                                                  <Plus size={12} />
+                                                </button>
+                                              </div>
+                                              <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{topic.title}</div>
+                                            </div>
+                                            <div className={`ctree-bottom-stem ${hasSubtopics ? 'has-children' : 'is-leaf'}`}>
                                               <button
                                                 type="button"
-                                                className={`blue-tick-btn ${isDone ? 'completed' : ''}`}
-                                                onClick={() => handleToggleTopicComplete(topic)}
-                                                title={isDone ? 'Completed (Click to undo)' : 'Mark Topic Complete'}
-                                              >
-                                                {isDone && <Check size={12} strokeWidth={3.2} />}
-                                              </button>
-                                              <span className="node-num-badge">{topicNum}</span>
-                                              <span className="ctree-type-tag">TOPIC</span>
-                                              <button
-                                                type="button"
-                                                className="ctree-mini-add"
+                                                className="ctree-line-add"
                                                 onClick={() => openSubtopicModal(null, topic.id, null)}
                                                 title={`Add Subtopic ${topicNum}.1`}
                                               >
                                                 <Plus size={12} />
                                               </button>
                                             </div>
-                                            <div className={`ctree-card-title ${isDone ? 'node-title--done' : ''}`}>{topic.title}</div>
                                           </div>
                                           {renderTreeSubtopics(topic.subtopics, topicNum)}
                                         </li>

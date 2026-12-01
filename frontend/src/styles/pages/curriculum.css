@@ -759,12 +759,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 1000;
+  z-index: 20000;
   animation: fadeIn 0.2s;
 }
 
@@ -1175,17 +1176,70 @@
   align-items: flex-start;
   list-style: none;
   margin: 0;
-  padding: 22px 0 0 0;
+  padding: 0;
   position: relative;
 }
 
-.ctree-children::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  border-left: 1.5px solid var(--border-color);
-  height: 22px;
+.ctree-node-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Connector stem + centered '+' button directly under every card */
+.ctree-bottom-stem {
+  position: relative;
+  width: 2px;
+  height: 28px;
+  background: var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctree-bottom-stem.is-leaf {
+  height: 26px;
+  background: linear-gradient(to bottom, var(--border-color) 65%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.ctree-line-add {
+  position: relative;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  background: var(--card-bg);
+  color: #10B981;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ctree-node-wrap:hover .ctree-bottom-stem.is-leaf {
+  opacity: 1;
+}
+
+.ctree-node-wrap:hover .ctree-line-add {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.ctree-node-wrap:hover .ctree-line-add:hover {
+  transform: scale(1.18);
+  background: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
 }
 
 .ctree-branch {
@@ -1304,6 +1358,16 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, transform 0.16s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ctree-node-wrap:hover .ctree-mini-add {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
 }
 
 .ctree-mini-add:hover {
