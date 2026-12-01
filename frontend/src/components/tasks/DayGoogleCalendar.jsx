@@ -247,23 +247,40 @@ export function DayGoogleCalendar({
     setDragOverSlot(null);
   };
 
-  // Resize duration handlers (drag to increase/decrease duration)
-  const handleResizeStart = (e, item) => {
+  // Resize duration handlers (drag top edge for startTime, bottom edge for endTime)
+  const handleResizeStart = (e, item, edge = 'bottom') => {
     e.preventDefault();
     e.stopPropagation();
 
     const startY = e.clientY;
     const initialDuration = item.durationMins || 60;
+    const initialEndMins = item.startMins + initialDuration;
+
+    const minsToTimeStr = (mins) => {
+      const clamped = Math.max(0, Math.min(1439, mins));
+      const h = String(Math.floor(clamped / 60) % 24).padStart(2, '0');
+      const m = String(clamped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    };
+
+    const computeResize = (clientY) => {
+      const deltaY = clientY - startY;
+      const deltaMins = Math.round(((deltaY / hourHeight) * 60) / 15) * 15;
+      if (edge === 'top') {
+        const newStartMins = Math.max(0, Math.min(initialEndMins - 15, item.startMins + deltaMins));
+        const newDuration = initialEndMins - newStartMins;
+        return { newStartMins, newEndMins: initialEndMins, newDuration };
+      }
+      const newDuration = Math.max(15, Math.min(1440 - item.startMins, initialDuration + deltaMins));
+      return { newStartMins: item.startMins, newEndMins: item.startMins + newDuration, newDuration };
+    };
 
     const onMouseMove = (moveEvent) => {
-      const deltaY = moveEvent.clientY - startY;
-      const deltaMins = Math.round(((deltaY / hourHeight) * 60) / 15) * 15;
-      const newDuration = Math.max(15, Math.min(1440 - item.startMins, initialDuration + deltaMins));
-
+      const { newStartMins, newDuration } = computeResize(moveEvent.clientY);
       setResizingItem({
         id: item.id,
         isEvent: item.isEvent,
-        startMins: item.startMins,
+        startMins: newStartMins,
         initialDuration,
         currentDurationMins: newDuration,
       });
@@ -273,28 +290,21 @@ export function DayGoogleCalendar({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
 
-      const deltaY = upEvent.clientY - startY;
-      const deltaMins = Math.round(((deltaY / hourHeight) * 60) / 15) * 15;
-      const finalDuration = Math.max(15, Math.min(1440 - item.startMins, initialDuration + deltaMins));
+      const { newStartMins, newEndMins, newDuration } = computeResize(upEvent.clientY);
+      const newStartTime = minsToTimeStr(newStartMins);
+      const newEndTime = minsToTimeStr(newEndMins);
 
-      const newEndMins = item.startMins + finalDuration;
-      const newEndH = String(Math.floor(newEndMins / 60) % 24).padStart(2, '0');
-      const newEndM = String(newEndMins % 60).padStart(2, '0');
-      const newEndTime = `${newEndH}:${newEndM}`;
-
+      const patch = edge === 'top' ? { startTime: newStartTime } : { endTime: newEndTime };
       if (item.isEvent) {
-        updateEvent(item.id, { endTime: newEndTime });
+        updateEvent(item.id, patch);
       } else {
-        updateTask(item.id, { endTime: newEndTime });
+        updateTask(item.id, patch);
       }
 
       showToast({
-        type: 'info',
+        type: 'success',
         title: 'Duration Updated',
-        message: `"${item.title}" duration set to ${finalDuration} min (${formatTime(
-          item.startTime,
-          is12Hour
-        )} – ${formatTime(newEndTime, is12Hour)})`,
+        message: `${formatTime(newStartTime, is12Hour)} – ${formatTime(newEndTime, is12Hour)} (${newDuration} min)`,
       });
 
       setResizingItem(null);
@@ -476,11 +486,12 @@ export function DayGoogleCalendar({
             const isOverdue = !isEvent && effectiveStatus === 'overdue';
 
             const isBeingResized = resizingItem?.id === item.id;
+            const activeStartMins = isBeingResized ? resizingItem.startMins : item.startMins;
             const activeDuration = isBeingResized
               ? resizingItem.currentDurationMins
               : item.durationMins;
 
-            const topPos = (item.startMins / 60) * hourHeight;
+            const topPos = (activeStartMins / 60) * hourHeight;
             const blockHeight = Math.max(
               fitToScreen ? 18 : 26,
               (activeDuration / 60) * hourHeight - 2
@@ -528,6 +539,16 @@ export function DayGoogleCalendar({
                 }}
                 title={`${item.title} • ${timeDisplay} • Drag to reschedule • Click to edit`}
               >
+                {/* Top Resize Handle: Drag Up/Down to Adjust Start Time */}
+                <div
+                  className="gcal-resize-handle gcal-resize-handle--top"
+                  onMouseDown={(e) => handleResizeStart(e, item, 'top')}
+                  onClick={(e) => e.stopPropagation()}
+                  title="Drag up/down to adjust start time"
+                >
+                  <div className="gcal-resize-bar" />
+                </div>
+
                 {/* Line 1: Checkbox + Full Width Title - Perfectly Centered */}
                 <div className="gcal-block-header">
                   {!isEvent && (
@@ -578,7 +599,8 @@ export function DayGoogleCalendar({
                 {/* Bottom Resize Handle: Drag to Increase/Decrease Task Duration */}
                 <div
                   className="gcal-resize-handle"
-                  onMouseDown={(e) => handleResizeStart(e, item)}
+                  onMouseDown={(e) => handleResizeStart(e, item, 'bottom')}
+                  onClick={(e) => e.stopPropagation()}
                   title="Drag down to increase task duration, up to shorten"
                 >
                   <div className="gcal-resize-bar" />

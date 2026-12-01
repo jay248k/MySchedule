@@ -100,7 +100,7 @@
 .deviations-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 @media (max-width: 960px) {
@@ -118,12 +118,12 @@
 .deviations-kpi-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 14px;
+  border-radius: 8px;
+  padding: 7px 11px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: 2px;
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
@@ -159,23 +159,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .deviations-kpi-label {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .deviations-kpi-icon-wrap {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.deviations-kpi-icon-wrap svg {
+  width: 12px;
+  height: 12px;
 }
 
 .deviations-kpi-icon-wrap.icon-red {
@@ -205,7 +212,7 @@
 }
 
 .deviations-kpi-val {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1;
@@ -213,15 +220,18 @@
 }
 
 .deviations-kpi-unit {
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .deviations-kpi-sub {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   color: var(--text-muted);
-  margin-top: 1px;
+  margin-top: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* List Section */

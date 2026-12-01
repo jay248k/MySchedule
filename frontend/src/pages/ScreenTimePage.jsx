@@ -431,30 +431,42 @@ export function ScreenTimePage() {
       ) : (
         <div className="st-entries-list">
           {dailyEntries.map((entry) => {
-            const pctAllocated = entry.totalMinutes > 0 ? Math.min(100, Math.round((entry.allocatedMinutes / entry.totalMinutes) * 100)) : 0;
+            const totalMins = Number(entry.totalMinutes) || 0;
+            const allocatedMins = (entry.apps || []).reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
+            const cardStateClass = entry.isOverLimit
+              ? 'st-entry-card--over'
+              : entry.targetLimitMinutes
+                ? 'st-entry-card--within'
+                : '';
+
             return (
               <div
                 key={entry.id}
-                className={`card st-entry-card ${entry.isOverLimit ? 'st-entry-card--over' : ''}`}
+                className={`card st-entry-card ${cardStateClass}`}
               >
                 {/* Card Header: Date, Total Screen Time & Actions */}
                 <div className="st-entry-header">
                   <div className="st-entry-header-left">
                     <div className="st-date-badge">
-                      <Calendar size={13} />
+                      <Calendar size={12} />
                       <span>{entry.date}</span>
                     </div>
-                    <div>
+                    <div className="st-entry-summary">
                       <div className="st-total-row">
                         <span className="st-total-text">
                           Total: {formatDuration(entry.totalMinutes)}
                         </span>
                         {entry.targetLimitMinutes && (
                           <span className={`st-limit-badge ${entry.isOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
-                            {entry.isOverLimit ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
+                            {entry.isOverLimit ? <AlertTriangle size={11} /> : <CheckCircle2 size={11} />}
                             {entry.isOverLimit
                               ? `Exceeded ${formatDuration(entry.targetLimitMinutes)} limit by +${entry.exceededMinutes}m`
                               : `Within ${formatDuration(entry.targetLimitMinutes)} limit`}
+                          </span>
+                        )}
+                        {entry.apps && entry.apps.length > 0 && (
+                          <span className="st-apps-count-pill">
+                            {entry.apps.length} {entry.apps.length === 1 ? 'app' : 'apps'} • {formatDuration(allocatedMins)}
                           </span>
                         )}
                       </div>
@@ -470,7 +482,7 @@ export function ScreenTimePage() {
                       onClick={() => openAddAppModal(entry)}
                       className="st-btn-add-app"
                     >
-                      <Plus size={14} /> Add App Time
+                      <Plus size={13} /> Add App Time
                     </button>
                     <button
                       type="button"
@@ -478,7 +490,7 @@ export function ScreenTimePage() {
                       title="Edit Total Screen Time"
                       className="st-btn-edit-total"
                     >
-                      <Edit2 size={14} />
+                      <Edit2 size={13} />
                     </button>
                     <button
                       type="button"
@@ -486,10 +498,31 @@ export function ScreenTimePage() {
                       title="Delete Daily Record"
                       className="st-btn-delete-total"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 </div>
+
+                {/* Segmented Usage Breakdown Bar */}
+                {entry.apps && entry.apps.length > 0 && (totalMins > 0 || allocatedMins > 0) && (
+                  <div className="st-breakdown-bar" title="App time breakdown">
+                    {entry.apps.map((app) => {
+                      const appKey = (app.appName || '').toLowerCase();
+                      const appColor = appColorMap[appKey] || '#EC4899';
+                      const spent = Number(app.spentMinutes) || 0;
+                      const denom = Math.max(totalMins, allocatedMins, 1);
+                      const widthPct = Math.max(2, (spent / denom) * 100);
+                      return (
+                        <div
+                          key={`bar-${app.id}`}
+                          className="st-breakdown-seg"
+                          style={{ width: `${widthPct}%`, background: appColor }}
+                          title={`${app.appName}: ${formatDuration(spent)}`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Nested Apps Breakdown Under This Total */}
                 {entry.apps && entry.apps.length > 0 ? (
@@ -501,13 +534,17 @@ export function ScreenTimePage() {
                       const regLimit = appLimitMap[appKey] ?? (app.targetLimitMinutes ? Number(app.targetLimitMinutes) : null);
                       const isOverAppLimit = regLimit !== null && spent > regLimit;
                       const overByMins = isOverAppLimit ? spent - regLimit : 0;
-                      const sharePct = entry.totalMinutes > 0 ? Math.round((spent / entry.totalMinutes) * 100) : 0;
+                      const sharePct = totalMins > 0 ? Math.round((spent / totalMins) * 100) : 0;
+                      const barPct = regLimit
+                        ? Math.min(100, Math.round((spent / regLimit) * 100))
+                        : Math.min(100, sharePct);
+
                       return (
                         <div
                           key={app.id}
                           className={`st-app-card ${isOverAppLimit ? 'st-app-card--over' : ''}`}
                         >
-                          <div className="st-app-info">
+                          <div className="st-app-top">
                             <div className="st-app-title-row">
                               <span
                                 className={`st-app-dot ${isOverAppLimit ? 'st-app-dot--over' : ''}`}
@@ -516,52 +553,75 @@ export function ScreenTimePage() {
                               <span className={`st-app-name ${isOverAppLimit ? 'st-app-name--over' : ''}`}>
                                 {app.appName}
                               </span>
-                              {isOverAppLimit && (
-                                <span className="st-app-over-badge">
-                                  <AlertTriangle size={10} /> +{overByMins}m over ({formatDuration(regLimit)} limit)
-                                </span>
-                              )}
                             </div>
+                            <div className="st-app-actions">
+                              <button
+                                type="button"
+                                onClick={() => openEditAppModal(entry, app)}
+                                title="Edit App Time"
+                                className="st-icon-btn st-icon-btn--secondary"
+                              >
+                                <Edit2 size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteApp(app.id)}
+                                title="Remove App"
+                                className="st-icon-btn st-icon-btn--danger"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="st-app-stats">
                             <div className="st-app-meta">
                               <strong
-                                className={isOverAppLimit ? 'st-app-spent--over' : ''}
+                                className={`st-app-spent ${isOverAppLimit ? 'st-app-spent--over' : ''}`}
                                 style={isOverAppLimit ? undefined : { color: appColor }}
                               >
                                 {formatDuration(spent)}
-                              </strong> ({sharePct}% of total)
-                              {!isOverAppLimit && regLimit !== null && (
-                                <span className="st-app-limit">• Limit: {formatDuration(regLimit)}</span>
-                              )}
+                              </strong>
+                              <span className="st-app-share">{sharePct}% of total</span>
                             </div>
-                            {app.notes && (
-                              <div className="st-app-notes">{app.notes}</div>
-                            )}
+                            {isOverAppLimit ? (
+                              <span className="st-app-over-badge">
+                                <AlertTriangle size={10} /> +{overByMins}m over ({formatDuration(regLimit)})
+                              </span>
+                            ) : regLimit !== null ? (
+                              <span className="st-app-limit-pill">
+                                Limit {formatDuration(regLimit)}
+                              </span>
+                            ) : null}
                           </div>
-                          <div className="st-app-actions">
-                            <button
-                              type="button"
-                              onClick={() => openEditAppModal(entry, app)}
-                              title="Edit App Time"
-                              className="st-icon-btn st-icon-btn--secondary"
-                            >
-                              <Edit2 size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteApp(app.id)}
-                              title="Remove App"
-                              className="st-icon-btn st-icon-btn--danger"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+
+                          <div className="st-app-progress-track">
+                            <div
+                              className="st-app-progress-fill"
+                              style={{
+                                width: `${barPct}%`,
+                                background: isOverAppLimit ? '#EF4444' : appColor,
+                              }}
+                            />
                           </div>
+
+                          {app.notes && (
+                            <div className="st-app-notes">{app.notes}</div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
                 ) : (
                   <div className="st-no-apps">
-                    No apps added under this total yet. Click &quot;+ Add App Time&quot; above to break down which apps used this time.
+                    <span>No apps added under this total yet.</span>
+                    <button
+                      type="button"
+                      onClick={() => openAddAppModal(entry)}
+                      className="st-no-apps-link"
+                    >
+                      + Add App Time
+                    </button>
                   </div>
                 )}
               </div>

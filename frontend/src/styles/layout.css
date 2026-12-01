@@ -2505,6 +2505,11 @@ body.calendar-fullpage-active .page-container,
   transition: opacity 0.15s ease;
 }
 
+.gcal-resize-handle--top {
+  top: 0;
+  bottom: auto;
+}
+
 .gcal-task-block:hover .gcal-resize-handle {
   opacity: 1;
 }

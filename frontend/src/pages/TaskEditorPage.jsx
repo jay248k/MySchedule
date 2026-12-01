@@ -141,14 +141,7 @@ export function TaskEditorPage() {
               className="te-accent-dot"
               style={{ background: effectiveColor, boxShadow: `0 0 10px ${effectiveColor}` }}
             />
-            <div>
-              <h1 className="te-title">{isEditing ? 'Edit Task' : 'Create New Task'}</h1>
-              <p className="te-subtitle">
-                {isEditing
-                  ? 'Update schedule, category, priority, and linked goal.'
-                  : 'Schedule a new task with time slot, priority, and goal alignment.'}
-              </p>
-            </div>
+            <h1 className="te-title">{isEditing ? 'Edit Task' : 'Create New Task'}</h1>
           </div>
         </div>
 
@@ -363,11 +356,11 @@ export function TaskEditorPage() {
 
         {/* Card Footer: Save & Cancel on Bottom Right */}
         <div className="te-card-footer">
-          <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigate(-1)}>
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary">
-            <Save size={15} />
+          <button type="submit" className="btn btn-primary btn-sm">
+            <Save size={14} />
             <span>{isEditing ? 'Save Changes' : 'Create Task'}</span>
           </button>
         </div>

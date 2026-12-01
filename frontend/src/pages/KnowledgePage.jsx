@@ -44,6 +44,7 @@ import {
   stripHtmlToText,
   sanitizeLessonHtml,
 } from '../components/knowledge/WordRichTextEditor';
+import { FolderTreeChart } from '../components/knowledge/FolderTreeChart';
 import '../styles/pages/knowledge.css';
 
 export function KnowledgePage() {
@@ -1423,6 +1424,13 @@ export function KnowledgePage() {
             >
               <GitBranch size={13} /> Chain View
             </button>
+            <button
+              onClick={() => setViewMode('tree')}
+              title="Visual Folder Structure Chart View"
+              className={`knowledge-view-btn ${viewMode === 'tree' ? 'active' : ''}`}
+            >
+              <Layers size={13} /> Chart View
+            </button>
           </div>
 
           {viewMode === 'chain' && (
@@ -1833,8 +1841,22 @@ export function KnowledgePage() {
             </button>
           )}
 
-          {/* Empty State */}
-          {currentItems.length === 0 ? (
+          {/* Chart View (Full Recursive Folder & Lesson Structure) */}
+          {viewMode === 'tree' ? (
+            <FolderTreeChart
+              items={items}
+              currentFolder={currentFolder}
+              activeItem={activeItem}
+              onSelectFolder={(folder) => handleOpenFolder(folder)}
+              onSelectItem={(item) => setActiveItem(item)}
+              onCreateInFolder={(folder) => {
+                if (folder && (!currentFolder || folder.id !== currentFolder.id)) {
+                  handleOpenFolder(folder);
+                }
+                setModalMode('folder');
+              }}
+            />
+          ) : currentItems.length === 0 ? (
             <div className="knowledge-empty-card card">
               <Folder size={36} color="var(--primary-color)" className="knowledge-empty-icon" />
               <h3 className="knowledge-empty-title">
