@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const router = express.Router();
 const curriculumImportController = require('../controllers/curriculumImportController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
 // Configure multer for file upload (in memory)
 const upload = multer({
@@ -25,7 +25,7 @@ const upload = multer({
   },
 });
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 // Import curriculum from Excel/CSV
 router.post('/import', upload.single('file'), curriculumImportController.importCurriculum);

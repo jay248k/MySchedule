@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const thoughtController = require('../controllers/thoughtController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', thoughtController.getThoughts);
 router.get('/:id', thoughtController.getThoughtById);

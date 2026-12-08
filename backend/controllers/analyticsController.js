@@ -14,13 +14,10 @@ const cacheManager = require('../utils/cacheManager');
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Build a user-scoped where clause mirroring existing controller conventions.
+ * Build strict user-scoped where clause.
  */
 function buildUserWhere(req, base = {}) {
-  if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-    return { ...base, [Op.or]: [{ userId: req.userId }, { userId: null }] };
-  }
-  return base;
+  return { ...base, userId: req.userId };
 }
 
 function isDateStr(value) {
@@ -559,8 +556,8 @@ exports.upsertScreenTime = async (req, res, next) => {
  */
 exports.getScreenTimeLimits = async (req, res, next) => {
   try {
-    const userId = req.userId || null;
-    const where = userId ? { [Op.or]: [{ userId }, { userId: null }] } : {};
+    const userId = req.userId;
+    const where = { userId };
     const limits = await ScreenTimeLimit.findAll({ where, order: [['appName', 'ASC']] });
     res.json({ success: true, data: limits });
   } catch (err) {

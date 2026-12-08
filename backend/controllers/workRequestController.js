@@ -13,7 +13,7 @@ exports.getAllRequests = async (req, res, next) => {
       where.date = date;
     }
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const requests = await WorkRequest.findAll({

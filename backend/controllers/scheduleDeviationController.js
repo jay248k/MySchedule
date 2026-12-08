@@ -18,7 +18,7 @@ exports.getAllDeviations = async (req, res, next) => {
       where.date = date;
     }
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const deviations = await ScheduleDeviation.findAll({
@@ -155,7 +155,7 @@ exports.updateDeviation = async (req, res, next) => {
     const { id } = req.params;
     const where = { id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const deviation = await ScheduleDeviation.findOne({ where });
 
@@ -213,7 +213,7 @@ exports.deleteDeviation = async (req, res, next) => {
     const { id } = req.params;
     const where = { id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const deviation = await ScheduleDeviation.findOne({ where });
 

@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const planController = require('../controllers/planController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', planController.getAllPlans);
 router.get('/template', (req, res) => res.json({ success: true, message: 'Template endpoint' }));

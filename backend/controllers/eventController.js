@@ -17,7 +17,7 @@ exports.getAllEvents = async (req, res, next) => {
     }
 
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const events = await Event.findAll({
@@ -39,7 +39,7 @@ exports.getEventById = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const event = await Event.findOne({
@@ -100,7 +100,7 @@ exports.updateEvent = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const event = await Event.findOne({ where });
     if (!event) {
@@ -152,7 +152,7 @@ exports.deleteEvent = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const event = await Event.findOne({ where });
     if (!event) {

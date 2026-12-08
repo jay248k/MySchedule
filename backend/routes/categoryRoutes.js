@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const categoryController = require('../controllers/categoryController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', categoryController.getAllCategories);
 router.post('/bulk', categoryController.bulkCreateCategories);

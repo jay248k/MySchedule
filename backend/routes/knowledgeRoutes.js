@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const knowledgeController = require('../controllers/knowledgeController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', knowledgeController.getKnowledgeItems);
 router.get('/:id', knowledgeController.getKnowledgeItemById);

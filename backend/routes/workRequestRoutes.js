@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const requestController = require('../controllers/workRequestController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', requestController.getAllRequests);
 router.get('/:id', requestController.getRequestById);

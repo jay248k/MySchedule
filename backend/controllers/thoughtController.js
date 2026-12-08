@@ -3,10 +3,7 @@ const { Op } = require('sequelize');
 
 exports.getThoughts = async (req, res, next) => {
   try {
-    const where = {};
-    if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
-    }
+    const where = { userId: req.userId };
     const { category, search, page = 1, limit = 50 } = req.query;
     if (category && category !== 'All') {
       where.category = category;

@@ -72,7 +72,7 @@ exports.createSection = async (req, res, next) => {
     // Verify plan exists and user has access
     const planWhere = { id: planId };
     if (req.userId) {
-      planWhere[Op.or] = [{ userId: req.userId }, { userId: null }];
+      planWhere.userId = req.userId;
     }
     const plan = await Plan.findOne({ where: planWhere });
     if (!plan) {
@@ -195,7 +195,7 @@ exports.reorderSections = async (req, res, next) => {
     // Verify plan access
     const planWhere = { id: planId };
     if (req.userId) {
-      planWhere[Op.or] = [{ userId: req.userId }, { userId: null }];
+      planWhere.userId = req.userId;
     }
     const plan = await Plan.findOne({ where: planWhere });
     if (!plan) {

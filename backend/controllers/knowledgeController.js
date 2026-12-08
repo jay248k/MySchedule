@@ -6,10 +6,7 @@ const getModels = () => require('../models');
 
 exports.getKnowledgeItems = async (req, res, next) => {
   try {
-    const where = {};
-    if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
-    }
+    const where = { userId: req.userId };
 
     const { parentId, type, search, subtopicId } = req.query;
 
@@ -83,7 +80,7 @@ exports.createKnowledgeItem = async (req, res, next) => {
     let finalLessonOrder = lessonOrder;
     if (itemType === 'lesson' && subtopicId && (!finalLessonOrder || finalLessonOrder < 1)) {
       const maxOrder = await KnowledgeItem.max('lessonOrder', {
-        where: { subtopicId, type: 'lesson', [Op.or]: [{ userId: req.userId }, { userId: null }] },
+        where: { subtopicId, type: 'lesson', userId: req.userId },
       });
       finalLessonOrder = (maxOrder || 0) + 1;
     }

@@ -15,16 +15,13 @@ const {
 } = require('../models');
 
 /**
- * Build optional user filter matching existing controller conventions.
+ * Build strict user-scoped filter.
  */
 function buildUserWhere(req, base = {}) {
-  if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-    return {
-      ...base,
-      [Op.or]: [{ userId: req.userId }, { userId: null }],
-    };
-  }
-  return base;
+  return {
+    ...base,
+    userId: req.userId,
+  };
 }
 
 /**
@@ -33,9 +30,7 @@ function buildUserWhere(req, base = {}) {
  */
 exports.getBootstrapData = async (req, res, next) => {
   try {
-    const userWhere = req.userId
-      ? { [Op.or]: [{ userId: req.userId }, { userId: null }] }
-      : {};
+    const userWhere = { userId: req.userId };
 
     const [
       tasks,

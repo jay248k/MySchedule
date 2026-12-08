@@ -4,18 +4,11 @@ const { Op } = require('sequelize');
 // GET /api/work-sessions/active
 exports.getActiveWorkSession = async (req, res, next) => {
   try {
-    const userId = req.userId || null;
-    let active = null;
-
-    if (userId) {
-      active = await ActiveWorkSession.findOne({ where: { userId } });
-    }
-    if (!active) {
-      active = await ActiveWorkSession.findByPk('default') || await ActiveWorkSession.findOne({ where: { isRunning: true } });
-    }
+    const userId = req.userId;
+    const active = await ActiveWorkSession.findOne({ where: { userId } });
 
     const latestSession = await WorkSession.findOne({
-      where: userId ? { [Op.or]: [{ userId }, { userId: null }] } : {},
+      where: { userId },
       order: [['createdAt', 'DESC']],
       attributes: ['id'],
       raw: true,
@@ -36,8 +29,8 @@ exports.getActiveWorkSession = async (req, res, next) => {
 // POST /api/work-sessions/active
 exports.setActiveWorkSession = async (req, res, next) => {
   try {
-    const userId = req.userId || null;
-    const sessionKey = userId ? String(userId) : 'default';
+    const userId = req.userId;
+    const sessionKey = String(userId);
 
     const {
       isRunning,
@@ -53,13 +46,9 @@ exports.setActiveWorkSession = async (req, res, next) => {
       lastPauseRemarks,
     } = req.body || {};
 
-    let active = null;
-    if (userId) {
-      active = await ActiveWorkSession.findOne({ where: { userId } });
-    }
-    if (!active) {
-      active = await ActiveWorkSession.findByPk(sessionKey) || await ActiveWorkSession.findByPk('default');
-    }
+    let active =
+      (await ActiveWorkSession.findOne({ where: { userId } })) ||
+      (await ActiveWorkSession.findByPk(sessionKey));
 
     const payload = {
       id: sessionKey,
@@ -96,7 +85,7 @@ exports.setActiveWorkSession = async (req, res, next) => {
 // DELETE /api/work-sessions/active
 exports.clearActiveWorkSession = async (req, res, next) => {
   try {
-    const userId = req.userId || null;
+    const userId = req.userId;
     const clearPayload = {
       isRunning: false,
       status: 'idle',
@@ -106,10 +95,7 @@ exports.clearActiveWorkSession = async (req, res, next) => {
       lastPausedTimestamp: null,
     };
 
-    if (userId) {
-      await ActiveWorkSession.update(clearPayload, { where: { userId } });
-    }
-    await ActiveWorkSession.update(clearPayload, { where: { id: 'default' } });
+    await ActiveWorkSession.update(clearPayload, { where: { userId } });
 
     res.json({
       success: true,
@@ -130,7 +116,7 @@ exports.getAllWorkSessions = async (req, res, next) => {
       where.date = date;
     }
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const limit = req.query.limit || req.query.take ? parseInt(req.query.limit || req.query.take, 10) : undefined;
@@ -274,7 +260,7 @@ exports.updateWorkSession = async (req, res, next) => {
     const { id } = req.params;
     const where = { id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const session = await WorkSession.findOne({ where });
 
@@ -325,7 +311,7 @@ exports.deleteWorkSession = async (req, res, next) => {
     const { id } = req.params;
     const where = { id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const session = await WorkSession.findOne({ where });
 

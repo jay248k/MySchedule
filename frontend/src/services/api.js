@@ -17,9 +17,8 @@ const resolveApiBaseUrl = () => {
     }
   }
   const envUrl = import.meta.env.VITE_API_URL;
-  // If env URL is pointing to suspended Render, fallback to local backend
-  if (envUrl && !envUrl.includes('onrender.com')) {
-    return envUrl;
+  if (envUrl) {
+    return envUrl.replace(/\/+$/, '');
   }
   return 'http://localhost:5000/api';
 };

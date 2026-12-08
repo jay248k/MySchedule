@@ -101,10 +101,7 @@ function calculateHabitStreaks(logs = [], todayStr) {
 // 1. GET ALL HABITS (with individual calendar logs & calculated streaks)
 exports.getHabits = async (req, res, next) => {
   try {
-    const where = { isArchived: false };
-    if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
-    }
+    const where = { isArchived: false, userId: req.userId };
 
     const { category, search, includeArchived } = req.query;
     if (category && category !== 'All') {
@@ -400,10 +397,7 @@ function getPrevDateStr(dateStr) {
 // 7. HABITS COMPREHENSIVE REPORT ANALYTICS (Optimized with cached streaks + aggregated queries)
 exports.getHabitsReport = async (req, res, next) => {
   try {
-    const where = { isArchived: false };
-    if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
-    }
+    const where = { isArchived: false, userId: req.userId };
 
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

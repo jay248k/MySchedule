@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const eventController = require('../controllers/eventController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', eventController.getAllEvents);
 router.get('/:id', eventController.getEventById);

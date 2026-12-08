@@ -1,8 +1,10 @@
 const express = require('express');
 const dashboardController = require('../controllers/dashboardController');
 const analyticsController = require('../controllers/analyticsController');
+const { authenticateUser } = require('../middleware/auth');
 
 const router = express.Router();
+router.use(authenticateUser);
 
 // Existing routes
 router.get('/bootstrap', dashboardController.getBootstrapData);

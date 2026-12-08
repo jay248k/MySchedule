@@ -1,10 +1,10 @@
 const express = require('express');
 const screenTimeController = require('../controllers/screenTimeController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', screenTimeController.getDailyScreenTimes);
 router.get('/apps/list', screenTimeController.getDynamicApps);

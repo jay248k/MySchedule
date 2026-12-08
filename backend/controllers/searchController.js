@@ -21,10 +21,8 @@ exports.searchAll = async (req, res, next) => {
     const query = q.trim();
     const userId = req.userId;
 
-    // Define search scopes for each model (only if they have userId)
-    const baseWhere = (userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true')
-      ? { userId }
-      : {};
+    // Define search scopes for each model strictly by userId
+    const baseWhere = { userId };
 
     const [tasks, knowledge, thoughts, goals, categories, events, reports, workSessions, deviations, requests] = await Promise.all([
       Task.findAll({ where: { ...baseWhere, [Op.or]: [{ title: { [Op.iLike]: `%${query}%` } }, { description: { [Op.iLike]: `%${query}%` } }] }, limit: 10 }),

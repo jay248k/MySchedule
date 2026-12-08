@@ -12,7 +12,7 @@ exports.getAllReports = async (req, res, next) => {
 
     const where = {};
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const limit = req.query.limit || req.query.take ? parseInt(req.query.limit || req.query.take, 10) : undefined;
@@ -42,7 +42,7 @@ exports.getReportByDate = async (req, res, next) => {
     const { date } = req.params;
     const where = { date };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const report = await DailyReport.findOne({ where });

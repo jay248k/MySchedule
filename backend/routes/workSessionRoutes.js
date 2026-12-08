@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const workSessionController = require('../controllers/workSessionController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', workSessionController.getAllWorkSessions);
 router.get('/active', workSessionController.getActiveWorkSession);

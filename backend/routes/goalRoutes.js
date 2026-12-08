@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const goalController = require('../controllers/goalController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 router.get('/', goalController.getAllGoals);
 router.post('/bulk', goalController.bulkCreateGoals);

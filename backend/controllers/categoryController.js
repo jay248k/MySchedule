@@ -11,7 +11,7 @@ exports.getAllCategories = async (req, res, next) => {
     }
 
     const where = req.userId
-      ? { [Op.or]: [{ userId: null }, { userId: req.userId }] }
+      ? { userId: req.userId }
       : {};
 
     const categories = await Category.findAll({
@@ -134,7 +134,7 @@ exports.updateCategory = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const category = await Category.findOne({ where });
     if (!category) {
@@ -185,7 +185,7 @@ exports.deleteCategory = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const category = await Category.findOne({ where });
     if (!category) {

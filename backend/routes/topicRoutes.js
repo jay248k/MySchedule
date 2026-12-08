@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const topicController = require('../controllers/topicController');
-const { optionalAuth } = require('../middleware/auth');
+const { authenticateUser } = require('../middleware/auth');
 
-router.use(optionalAuth);
+router.use(authenticateUser);
 
 // Subsections
 router.get('/subsection/section/:sectionId', topicController.getSubsectionsBySection);

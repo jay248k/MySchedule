@@ -11,7 +11,7 @@ exports.getAllPlans = async (req, res, next) => {
     }
 
     const where = req.userId
-      ? { [Op.or]: [{ userId: req.userId }, { userId: null }] }
+      ? { userId: req.userId }
       : {};
 
     const { categoryId, goalId, status } = req.query;
@@ -43,7 +43,7 @@ exports.getPlanById = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const plan = await Plan.findOne({
@@ -133,7 +133,7 @@ exports.createPlan = async (req, res, next) => {
     if (goalId) where.goalId = goalId;
     else if (categoryId) where.categoryId = categoryId;
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const duplicate = await Plan.findOne({ where });
@@ -213,7 +213,7 @@ exports.updatePlan = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const plan = await Plan.findOne({ where });
@@ -238,7 +238,7 @@ exports.updatePlan = async (req, res, next) => {
       if (goalId || plan.goalId) dupWhere.goalId = goalId || plan.goalId;
       else if (categoryId || plan.categoryId) dupWhere.categoryId = categoryId || plan.categoryId;
       if (req.userId) {
-        dupWhere[Op.or] = [{ userId: req.userId }, { userId: null }];
+        dupWhere.userId = req.userId;
       }
 
       const duplicate = await Plan.findOne({ where: dupWhere });
@@ -287,7 +287,7 @@ exports.deletePlan = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const plan = await Plan.findOne({ where });
@@ -307,7 +307,7 @@ exports.getPlanProgress = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const plan = await Plan.findOne({

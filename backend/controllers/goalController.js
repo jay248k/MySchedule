@@ -12,7 +12,7 @@ exports.getAllGoals = async (req, res, next) => {
 
     const where = {};
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     // Pagination support
@@ -38,7 +38,7 @@ exports.getGoalById = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const goal = await Goal.findOne({
@@ -158,7 +158,7 @@ exports.updateGoal = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const goal = await Goal.findOne({ where });
     if (!goal) {
@@ -214,7 +214,7 @@ exports.deleteGoal = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const goal = await Goal.findOne({ where });
     if (!goal) {

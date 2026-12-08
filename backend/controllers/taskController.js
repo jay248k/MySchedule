@@ -29,7 +29,7 @@ exports.getAllTasks = async (req, res, next) => {
     }
 
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
 
     const limit = req.query.limit || req.query.take ? parseInt(req.query.limit || req.query.take, 10) : undefined;
@@ -359,7 +359,7 @@ exports.updateTask = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const task = await Task.findOne({ where });
     if (!task) {
@@ -472,7 +472,7 @@ exports.toggleTaskComplete = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const task = await Task.findOne({ where });
     if (!task) {
@@ -502,7 +502,7 @@ exports.deleteTask = async (req, res, next) => {
   try {
     const where = { id: req.params.id };
     if (req.userId) {
-      where[Op.or] = [{ userId: req.userId }, { userId: null }];
+      where.userId = req.userId;
     }
     const task = await Task.findOne({ where });
     if (!task) {

@@ -3,10 +3,7 @@ const { DailyScreenTime, ScreenTimeLog, ScreenTimeLimit } = require('../models')
 const cacheManager = require('../utils/cacheManager');
 
 function buildUserWhere(req, base = {}) {
-  if (req.userId && process.env.ISOLATE_USER_KNOWLEDGE === 'true') {
-    return { ...base, [Op.or]: [{ userId: req.userId }, { userId: null }] };
-  }
-  return base;
+  return { ...base, userId: req.userId };
 }
 
 function formatDailyEntry(entry) {
@@ -281,8 +278,8 @@ exports.deleteAppScreenTime = async (req, res, next) => {
  */
 exports.getDynamicApps = async (req, res, next) => {
   try {
-    const userId = req.userId || null;
-    const where = userId ? { [Op.or]: [{ userId }, { userId: null }] } : {};
+    const userId = req.userId;
+    const where = { userId };
     const apps = await ScreenTimeLimit.findAll({
       where: { ...where, isActive: true },
       order: [['appName', 'ASC']],
