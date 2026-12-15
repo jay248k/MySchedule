@@ -1,4 +1,5 @@
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 const {
   Task,
   Category,
@@ -30,6 +31,12 @@ function buildUserWhere(req, base = {}) {
  */
 exports.getBootstrapData = async (req, res, next) => {
   try {
+    const cacheKey = `dashboard_bootstrap_${req.userId}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ success: true, data: cached, fromCache: true });
+    }
+
     const userWhere = { userId: req.userId };
 
     const [
@@ -56,20 +63,24 @@ exports.getBootstrapData = async (req, res, next) => {
       Setting.findOne({ where: userWhere, raw: true }).catch(() => null),
     ]);
 
+    const data = {
+      tasks,
+      categories,
+      goals,
+      events,
+      workSessions,
+      deviations,
+      requests,
+      reports,
+      activeWorkSession,
+      settings: settingRow,
+    };
+
+    cacheManager.set(cacheKey, data, 300);
+
     res.json({
       success: true,
-      data: {
-        tasks,
-        categories,
-        goals,
-        events,
-        workSessions,
-        deviations,
-        requests,
-        reports,
-        activeWorkSession,
-        settings: settingRow,
-      },
+      data,
     });
   } catch (err) {
     next(err);
@@ -87,6 +98,12 @@ exports.getDashboardSummary = async (req, res, next) => {
       now.getDate()
     ).padStart(2, '0')}`;
     const activeDate = req.query.date || todayStr;
+
+    const cacheKey = `dashboard_summary_${req.userId}_${activeDate}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ success: true, data: cached, fromCache: true });
+    }
 
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setDate(now.getDate() - 7);
@@ -170,36 +187,40 @@ exports.getDashboardSummary = async (req, res, next) => {
       completed: allRequests.filter((r) => r.status === 'completed').length,
     };
 
+    const summaryData = {
+      date: activeDate,
+      events: {
+        todayCount: todayEventsCount,
+        upcoming: upcomingEvents,
+      },
+      knowledge: {
+        folders: folderCount,
+        lessons: lessonCount,
+        recentLessons,
+      },
+      thoughts: {
+        total: totalThoughts,
+        featured: featuredThought,
+      },
+      dailyReport: {
+        submittedToday: Boolean(todayReport),
+        totalSubmitted: totalReports,
+        report: todayReport
+          ? { id: todayReport.id, title: todayReport.title, hoursLogged: todayReport.hoursLogged }
+          : null,
+      },
+      deviations: {
+        today: todayDeviationsCount,
+        last7Days: recentDeviationsCount,
+      },
+      requests: requestStats,
+    };
+
+    cacheManager.set(cacheKey, summaryData, 300);
+
     res.json({
       success: true,
-      data: {
-        date: activeDate,
-        events: {
-          todayCount: todayEventsCount,
-          upcoming: upcomingEvents,
-        },
-        knowledge: {
-          folders: folderCount,
-          lessons: lessonCount,
-          recentLessons,
-        },
-        thoughts: {
-          total: totalThoughts,
-          featured: featuredThought,
-        },
-        dailyReport: {
-          submittedToday: Boolean(todayReport),
-          totalSubmitted: totalReports,
-          report: todayReport
-            ? { id: todayReport.id, title: todayReport.title, hoursLogged: todayReport.hoursLogged }
-            : null,
-        },
-        deviations: {
-          today: todayDeviationsCount,
-          last7Days: recentDeviationsCount,
-        },
-        requests: requestStats,
-      },
+      data: summaryData,
     });
   } catch (err) {
     next(err);

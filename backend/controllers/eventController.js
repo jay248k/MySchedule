@@ -1,8 +1,15 @@
 const { Event, Category } = require('../models');
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 
 exports.getAllEvents = async (req, res, next) => {
   try {
+    const cacheKey = `events_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const { date, startDate, endDate, categoryId } = req.query;
     const where = {};
 
@@ -29,7 +36,9 @@ exports.getAllEvents = async (req, res, next) => {
       ],
     });
 
-    res.json({ success: true, count: events.length, data: events });
+    const payload = { success: true, count: events.length, data: events };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }

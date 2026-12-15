@@ -451,7 +451,7 @@ export function AppProvider({ children }) {
       });
     } catch { }
 
-    // 3. Fast 2-second active timer sync while tab is visible (fallback)
+    // 3. Fallback active timer sync every 15s while tab is visible (SSE handles instant push)
     const activeTimerSyncInterval = setInterval(async () => {
       if (document.visibilityState !== 'visible' || isFetchingRef.current) return;
       try {
@@ -465,18 +465,18 @@ export function AppProvider({ children }) {
           }
         }
       } catch { }
-    }, 2000);
+    }, 15000);
 
-    // 3. Full background auto-sync every 10s while tab is visible so mobile changes appear automatically
+    // 4. Fallback background auto-sync every 60s while tab is visible (SSE handles instant push)
     const syncInterval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         fetchAllData({ silent: true });
       }
-    }, 10000);
+    }, 60000);
 
-    // 4. Immediate sync when returning to the browser tab or focusing the window
+    // 5. Sync when returning to the browser tab or focusing the window (debounced 15s)
     const handleFocusOrVisible = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastSyncAttemptRef.current > 500) {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncAttemptRef.current > 15000) {
         fetchAllData({ silent: true });
       }
     };

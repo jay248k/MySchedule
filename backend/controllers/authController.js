@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { User, UserSession, Category } = require('../models');
-const { JWT_SECRET } = require('../middleware/auth');
+const { JWT_SECRET, invalidateAuthCache } = require('../middleware/auth');
 
 const AVATAR_COLORS = [
   '#1769FF', // Electric Royal
@@ -318,6 +318,7 @@ exports.logout = async (req, res, next) => {
     if (req.session) {
       req.session.deletedAt = new Date();
       await req.session.save();
+      invalidateAuthCache(req.session.id, req.userId);
     }
     res.clearCookie('myschedule_auth_token');
     return res.json({

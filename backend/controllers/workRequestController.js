@@ -1,8 +1,15 @@
 const { WorkRequest, Task, Category } = require('../models');
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 
 exports.getAllRequests = async (req, res, next) => {
   try {
+    const cacheKey = `work_requests_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const where = {};
     const { status, date } = req.query;
 
@@ -27,11 +34,13 @@ exports.getAllRequests = async (req, res, next) => {
       }] : [],
     });
 
-    res.json({
+    const payload = {
       success: true,
       count: requests.length,
       data: requests,
-    });
+    };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }

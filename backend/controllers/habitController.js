@@ -1,6 +1,7 @@
 const { Habit, HabitLog } = require('../models');
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
+const cacheManager = require('../utils/cacheManager');
 
 /**
  * Calculates current streak and all-time best streak for a habit.
@@ -101,6 +102,12 @@ function calculateHabitStreaks(logs = [], todayStr) {
 // 1. GET ALL HABITS (with individual calendar logs & calculated streaks)
 exports.getHabits = async (req, res, next) => {
   try {
+    const cacheKey = `habits_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const where = { isArchived: false, userId: req.userId };
 
     const { category, search, includeArchived } = req.query;
@@ -144,11 +151,13 @@ exports.getHabits = async (req, res, next) => {
       };
     });
 
-    res.json({
+    const payload = {
       success: true,
       count: enrichedHabits.length,
       data: enrichedHabits,
-    });
+    };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }

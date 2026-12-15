@@ -9,6 +9,7 @@ const morgan = require('morgan');
 const { sequelize } = require('./config/database');
 const { optimizeDatabase } = require('./config/optimizeDatabase');
 const db = require('./models');
+const cacheManager = require('./utils/cacheManager');
 
 // Import routes
 const healthRoutes = require('./routes/healthRoutes');
@@ -93,6 +94,14 @@ app.use((req, res, next) => {
       apiPath.startsWith('/api') &&
       !apiPath.startsWith('/api/auth')
     ) {
+      cacheManager.invalidateDashboard(req.userId);
+      if (apiPath.startsWith('/api/tasks')) cacheManager.invalidateTasks(req.userId);
+      else if (apiPath.startsWith('/api/work-sessions')) cacheManager.invalidateWorkSessions(req.userId);
+      else if (apiPath.startsWith('/api/habits')) cacheManager.invalidateHabits(req.userId);
+      else if (apiPath.startsWith('/api/events')) cacheManager.invalidateEvents(req.userId);
+      else if (apiPath.startsWith('/api/deviations')) cacheManager.invalidateDeviations(req.userId);
+      else if (apiPath.startsWith('/api/requests')) cacheManager.invalidateWorkRequests(req.userId);
+      else if (apiPath.startsWith('/api/knowledge')) cacheManager.invalidateKnowledge(req.userId);
       broadcastSync({ method: req.method, path: apiPath, ts: Date.now() });
     }
   });
@@ -258,6 +267,44 @@ if (!process.env.VERCEL) {
         console.log(`📡 Environment: ${process.env.NODE_ENV || 'development'}`);
         console.log(`🐘 Database: Neon Serverless PostgreSQL`);
         console.log(`==================================================\n`);
+
+        // Non-blocking background cache warm-up so first browser request is instant
+        setImmediate(async () => {
+          try {
+            const activeSessions = await db.UserSession.findAll({
+              where: { deletedAt: null },
+              attributes: ['userId'],
+              group: ['userId'],
+              raw: true,
+            });
+            for (const s of activeSessions) {
+              if (!s.userId) continue;
+              const userWhere = { userId: s.userId };
+              const [
+                tasks, categories, goals, events, workSessions,
+                deviations, requests, reports, activeWorkSession, settingRow,
+              ] = await Promise.all([
+                db.Task.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
+                db.Category.findAll({ where: userWhere, raw: true }).catch(() => []),
+                db.Goal.findAll({ where: userWhere, raw: true }).catch(() => []),
+                db.Event.findAll({ where: userWhere, order: [['date', 'ASC']], raw: true }).catch(() => []),
+                db.WorkSession.findAll({ where: userWhere, order: [['createdAt', 'DESC']], raw: true }).catch(() => []),
+                db.ScheduleDeviation.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
+                db.WorkRequest.findAll({ where: userWhere, order: [['createdAt', 'DESC']], raw: true }).catch(() => []),
+                db.DailyReport.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
+                db.ActiveWorkSession.findOne({ where: userWhere, order: [['updatedAt', 'DESC']], raw: true }).catch(() => null),
+                db.Setting.findOne({ where: userWhere, raw: true }).catch(() => null),
+              ]);
+              cacheManager.set(`dashboard_bootstrap_${s.userId}`, {
+                tasks, categories, goals, events, workSessions,
+                deviations, requests, reports, activeWorkSession, settings: settingRow,
+              }, 300);
+            }
+            console.log(`⚡ Warmed bootstrap cache for ${activeSessions.length} active user(s).`);
+          } catch (warmErr) {
+            // non-fatal
+          }
+        });
       });
     } catch (error) {
       console.error('❌ Failed to start local server:', error);

@@ -1,18 +1,28 @@
 const jwt = require('jsonwebtoken');
 const { User, UserSession } = require('../models');
+const cacheManager = require('../utils/cacheManager');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'myschedule_neon_super_secret_jwt_key_2026';
+const AUTH_CACHE_TTL_SEC = 300;
+const HEARTBEAT_INTERVAL_MS = 60 * 1000;
+const lastHeartbeatMap = new Map();
+
+function invalidateAuthCache(sessionId, userId) {
+  if (sessionId) {
+    cacheManager.del(`auth_session_${sessionId}`);
+    lastHeartbeatMap.delete(sessionId);
+  }
+  if (userId) {
+    cacheManager.del(`auth_user_${userId}`);
+  }
+}
 
 /**
  * Strict token & session authentication middleware (authenticateUser)
  *
- * 1. Extracts Bearer <token> from Authorization header.
- * 2. Verifies token with jwt.verify().
- * 3. Validates session existence in UserSession table (where deletedAt IS NULL) if sessionId is present.
- * 4. Updates session activeDate timestamp (heartbeat).
- * 5. Loads User from database.
- * 6. Checks if user is Inactive -> rejects with 401.
- * 7. Attaches req.user, req.userId, req.session to request.
+ * Uses short-TTL in-memory caching for User and UserSession and throttled
+ * non-blocking heartbeat updates so authenticated requests don't pay
+ * 3 sequential DB round-trips per call.
  */
 const authenticateUser = async (req, res, next) => {
   try {
@@ -35,27 +45,50 @@ const authenticateUser = async (req, res, next) => {
       });
     }
 
-    // Check active session if sessionId is present in token payload
-    let session = null;
-    if (decoded.sessionId) {
-      session = await UserSession.findOne({
-        where: { id: decoded.sessionId, deletedAt: null },
-      });
+    const sessionCacheKey = decoded.sessionId ? `auth_session_${decoded.sessionId}` : null;
+    const userCacheKey = `auth_user_${decoded.id}`;
 
-      if (!session) {
-        return res.status(401).json({
-          success: false,
-          message: 'Session has been invalidated or expired. Please sign in again.',
-        });
+    let session = sessionCacheKey ? cacheManager.get(sessionCacheKey) : null;
+    let user = cacheManager.get(userCacheKey);
+
+    const needSession = Boolean(decoded.sessionId && !session);
+    const needUser = !user;
+
+    if (needSession || needUser) {
+      const [fetchedSession, fetchedUser] = await Promise.all([
+        needSession
+          ? UserSession.findOne({ where: { id: decoded.sessionId, deletedAt: null } })
+          : Promise.resolve(session),
+        needUser
+          ? User.findByPk(decoded.id)
+          : Promise.resolve(user),
+      ]);
+      session = fetchedSession;
+      user = fetchedUser;
+
+      if (needSession && session) {
+        cacheManager.set(sessionCacheKey, session, AUTH_CACHE_TTL_SEC);
       }
-
-      // Update session heartbeat
-      session.activeDate = new Date();
-      await session.save().catch(() => {});
+      if (needUser && user) {
+        cacheManager.set(userCacheKey, user, AUTH_CACHE_TTL_SEC);
+      }
     }
 
-    // Load user
-    const user = await User.findByPk(decoded.id);
+    if (decoded.sessionId && !session) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session has been invalidated or expired. Please sign in again.',
+      });
+    }
+
+    if (session) {
+      const now = Date.now();
+      const lastBeat = lastHeartbeatMap.get(session.id) || 0;
+      if (now - lastBeat > HEARTBEAT_INTERVAL_MS) {
+        lastHeartbeatMap.set(session.id, now);
+        UserSession.update({ activeDate: new Date() }, { where: { id: session.id } }).catch(() => {});
+      }
+    }
 
     if (!user) {
       return res.status(401).json({
@@ -111,5 +144,6 @@ module.exports = {
   authenticateUser,
   authRequired: authenticateUser, // Backward compatibility alias
   optionalAuth,
+  invalidateAuthCache,
   JWT_SECRET,
 };

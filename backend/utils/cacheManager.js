@@ -77,6 +77,27 @@ class CacheManager {
   invalidateWorkRequests(userId) {
     this.delPattern('work_requests_');
   }
+
+  invalidateHabits(userId) {
+    this.delPattern('habits_');
+  }
+
+  invalidateEvents(userId) {
+    this.delPattern('events_');
+  }
+
+  invalidateKnowledge(userId) {
+    this.delPattern('knowledge_');
+  }
+
+  invalidateDashboard(userId) {
+    if (userId) {
+      this.del(`dashboard_bootstrap_${userId}`);
+      this.delPattern(`dashboard_summary_${userId}_`);
+    } else {
+      this.delPattern('dashboard_');
+    }
+  }
 }
 
 const cacheManager = new CacheManager();

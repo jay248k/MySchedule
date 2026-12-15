@@ -1,26 +1,36 @@
 const { WorkSession, ActiveWorkSession, Task, Category } = require('../models');
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 
 // GET /api/work-sessions/active
 exports.getActiveWorkSession = async (req, res, next) => {
   try {
     const userId = req.userId;
-    const active = await ActiveWorkSession.findOne({ where: { userId } });
+    const cacheKey = `work_sessions_active_${userId}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
 
-    const latestSession = await WorkSession.findOne({
-      where: { userId },
-      order: [['createdAt', 'DESC']],
-      attributes: ['id'],
-      raw: true,
-    }).catch(() => null);
+    const [active, latestSession] = await Promise.all([
+      ActiveWorkSession.findOne({ where: { userId }, raw: true }),
+      WorkSession.findOne({
+        where: { userId },
+        order: [['createdAt', 'DESC']],
+        attributes: ['id'],
+        raw: true,
+      }).catch(() => null),
+    ]);
 
-    res.json({
+    const payload = {
       success: true,
-      data: active ? active.toJSON() : null,
+      data: active || null,
       meta: {
         latestSessionId: latestSession ? latestSession.id : null,
       },
-    });
+    };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }
@@ -109,6 +119,12 @@ exports.clearActiveWorkSession = async (req, res, next) => {
 
 exports.getAllWorkSessions = async (req, res, next) => {
   try {
+    const cacheKey = `work_sessions_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const where = {};
     const { date } = req.query;
 
@@ -121,6 +137,7 @@ exports.getAllWorkSessions = async (req, res, next) => {
 
     const limit = req.query.limit || req.query.take ? parseInt(req.query.limit || req.query.take, 10) : undefined;
     const offset = req.query.offset || req.query.skip ? parseInt(req.query.offset || req.query.skip, 10) : undefined;
+    const hasPagination = (limit !== undefined && !isNaN(limit)) || (offset !== undefined && !isNaN(offset));
 
     const findOptions = {
       where,
@@ -133,18 +150,27 @@ exports.getAllWorkSessions = async (req, res, next) => {
       }] : [],
       ...(limit !== undefined && !isNaN(limit) && { limit }),
       ...(offset !== undefined && !isNaN(offset) && { offset }),
-      distinct: true, // Required for accurate count with includes
     };
 
-    // Use findAndCountAll for single query with pagination count
-    const { count: total, rows: sessions } = await WorkSession.findAndCountAll(findOptions);
+    let total;
+    let sessions;
+    if (hasPagination) {
+      const result = await WorkSession.findAndCountAll({ ...findOptions, distinct: true });
+      total = result.count;
+      sessions = result.rows;
+    } else {
+      sessions = await WorkSession.findAll(findOptions);
+      total = sessions.length;
+    }
 
-    res.json({
+    const payload = {
       success: true,
       count: sessions.length,
       total,
       data: sessions,
-    });
+    };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }

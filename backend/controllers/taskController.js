@@ -1,8 +1,15 @@
 const { Task, Category, Goal } = require('../models');
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 
 exports.getAllTasks = async (req, res, next) => {
   try {
+    const cacheKey = `tasks_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const { date, startDate, endDate, categoryId, goalId, status, priority } = req.query;
     const where = {};
 
@@ -34,6 +41,7 @@ exports.getAllTasks = async (req, res, next) => {
 
     const limit = req.query.limit || req.query.take ? parseInt(req.query.limit || req.query.take, 10) : undefined;
     const offset = req.query.offset || req.query.skip ? parseInt(req.query.offset || req.query.skip, 10) : undefined;
+    const hasPagination = (limit !== undefined && !isNaN(limit)) || (offset !== undefined && !isNaN(offset));
 
     const findOptions = {
       where,
@@ -47,13 +55,22 @@ exports.getAllTasks = async (req, res, next) => {
       ],
       ...(limit !== undefined && !isNaN(limit) && { limit }),
       ...(offset !== undefined && !isNaN(offset) && { offset }),
-      distinct: true, // Required for accurate count with includes
     };
 
-    // Use findAndCountAll for single query with pagination count
-    const { count: total, rows: tasks } = await Task.findAndCountAll(findOptions);
+    let total;
+    let tasks;
+    if (hasPagination) {
+      const result = await Task.findAndCountAll({ ...findOptions, distinct: true });
+      total = result.count;
+      tasks = result.rows;
+    } else {
+      tasks = await Task.findAll(findOptions);
+      total = tasks.length;
+    }
 
-    res.json({ success: true, count: tasks.length, total, data: tasks });
+    const payload = { success: true, count: tasks.length, total, data: tasks };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }
