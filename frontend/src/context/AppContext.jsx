@@ -106,7 +106,14 @@ export function AppProvider({ children }) {
   const lastStartedWorkSessionAtRef = useRef(0);
   const isSessionTransitioningRef = useRef(false);
   const isRolloverProcessingRef = useRef(false);
+  const serverClockOffsetRef = useRef(0);
   const [masterTimerTicker, setMasterTimerTicker] = useState(() => Date.now());
+
+  const syncServerClock = useCallback((meta) => {
+    if (meta && typeof meta.serverTime === 'number' && !isNaN(meta.serverTime)) {
+      serverClockOffsetRef.current = meta.serverTime - Date.now();
+    }
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -121,7 +128,8 @@ export function AppProvider({ children }) {
     }
     const todayStr = getTodayDateString();
     const sessionDate = activeWorkSession.date || todayStr;
-    const elapsedSinceStart = Math.max(0, Math.floor((masterTimerTicker - Number(activeWorkSession.startTimestamp)) / 1000));
+    const authoritativeNow = masterTimerTicker + serverClockOffsetRef.current;
+    const elapsedSinceStart = Math.max(0, Math.floor((authoritativeNow - Number(activeWorkSession.startTimestamp)) / 1000));
 
     // Cap overnight runaway session
     if (sessionDate !== todayStr && elapsedSinceStart > 16 * 3600) {
@@ -227,9 +235,9 @@ export function AppProvider({ children }) {
     activeWorkSessionRef.current = activeWorkSession;
   }, [activeWorkSession]);
 
-  const applyActiveSessionPayload = useCallback((s) => {
-    const recentlyStopped = Date.now() - lastStoppedWorkSessionAtRef.current < 6000;
-    const recentlyStarted = Date.now() - lastStartedWorkSessionAtRef.current < 6000;
+  const applyActiveSessionPayload = useCallback((s, { force = false } = {}) => {
+    const recentlyStopped = !force && Date.now() - lastStoppedWorkSessionAtRef.current < 2500;
+    const recentlyStarted = !force && Date.now() - lastStartedWorkSessionAtRef.current < 2500;
 
     if (s && s.isRunning && !recentlyStopped) {
       const syncedActive = {
@@ -257,12 +265,9 @@ export function AppProvider({ children }) {
       return true;
     } else if ((!s || !s.isRunning) && !recentlyStopped && !recentlyStarted) {
       const wasRunning = Boolean(activeWorkSessionRef.current?.isRunning);
-      if (wasRunning) {
-        storageService.saveActiveWorkSession(null);
-        setActiveWorkSession(null);
-        return 'stopped';
-      }
-      return false;
+      storageService.saveActiveWorkSession(null);
+      setActiveWorkSession(null);
+      return wasRunning ? 'stopped' : false;
     }
     return false;
   }, []);
@@ -286,6 +291,7 @@ export function AppProvider({ children }) {
       // Fast path: 1 single HTTP roundtrip via /dashboard/bootstrap
       const bootRes = await api.getBootstrap().catch(() => null);
       if (bootRes?.data && typeof bootRes.data === 'object') {
+        syncServerClock(bootRes.meta);
         const b = bootRes.data;
         tasksRes = { data: b.tasks };
         categoriesRes = { data: b.categories };
@@ -295,7 +301,7 @@ export function AppProvider({ children }) {
         deviationsRes = { data: b.deviations };
         requestsRes = { data: b.requests };
         reportsRes = { data: b.reports };
-        activeSessionRes = { data: b.activeWorkSession };
+        activeSessionRes = { success: true, data: b.activeWorkSession, meta: bootRes.meta };
         settingsRes = { data: b.settings };
       } else {
         [tasksRes, categoriesRes, goalsRes, eventsRes, workSessionsRes, deviationsRes, requestsRes, reportsRes, activeSessionRes, settingsRes] = await Promise.all([
@@ -310,6 +316,9 @@ export function AppProvider({ children }) {
           api.getActiveWorkSession().catch(() => null),
           api.getSettings().catch(() => null),
         ]);
+        if (activeSessionRes?.meta) {
+          syncServerClock(activeSessionRes.meta);
+        }
       }
 
       if (tasksRes?.data && Array.isArray(tasksRes.data)) {
@@ -410,7 +419,9 @@ export function AppProvider({ children }) {
 
       // Synchronize Live Active Work Session with Mobile & Backend
       if (activeSessionRes && activeSessionRes.success !== false) {
-        applyActiveSessionPayload(activeSessionRes.data);
+        applyActiveSessionPayload(activeSessionRes.data, {
+          force: Boolean(options.showToastNotification || options.force),
+        });
       }
 
       setLastSyncedAt(Date.now());
@@ -444,56 +455,27 @@ export function AppProvider({ children }) {
 
     // 2. Real-time Server-Sent Events (SSE): instant push sync whenever any API mutates backend data
     let eventSource = null;
+    let hasConnectedOnce = false;
     try {
       eventSource = new EventSource(`${API_BASE_URL}/sync/stream`);
+      eventSource.addEventListener('connected', () => {
+        if (hasConnectedOnce) {
+          // Reconnected after disconnect -> re-fetch authoritative state
+          fetchAllData({ silent: true, force: true });
+        }
+        hasConnectedOnce = true;
+      });
       eventSource.addEventListener('sync', () => {
-        fetchAllData({ silent: true });
+        fetchAllData({ silent: true, force: true });
       });
     } catch { }
-
-    // 3. Fallback active timer sync every 15s while tab is visible (SSE handles instant push)
-    const activeTimerSyncInterval = setInterval(async () => {
-      if (document.visibilityState !== 'visible' || isFetchingRef.current) return;
-      try {
-        const res = await api.getActiveWorkSession();
-        if (res && res.success !== false) {
-          const outcome = applyActiveSessionPayload(res.data);
-          const remoteLatestId = res.meta?.latestSessionId || null;
-          const hasNewSession = Boolean(remoteLatestId && remoteLatestId !== latestServerSessionIdRef.current);
-          if (outcome === 'stopped' || hasNewSession) {
-            fetchAllData({ silent: true });
-          }
-        }
-      } catch { }
-    }, 15000);
-
-    // 4. Fallback background auto-sync every 60s while tab is visible (SSE handles instant push)
-    const syncInterval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        fetchAllData({ silent: true });
-      }
-    }, 60000);
-
-    // 5. Sync when returning to the browser tab or focusing the window (debounced 15s)
-    const handleFocusOrVisible = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastSyncAttemptRef.current > 15000) {
-        fetchAllData({ silent: true });
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleFocusOrVisible);
-    window.addEventListener('focus', handleFocusOrVisible);
 
     return () => {
       if (eventSource) {
         eventSource.close();
       }
-      clearInterval(activeTimerSyncInterval);
-      clearInterval(syncInterval);
-      document.removeEventListener('visibilitychange', handleFocusOrVisible);
-      window.removeEventListener('focus', handleFocusOrVisible);
     };
-  }, [fetchAllData, authUser, applyActiveSessionPayload]);
+  }, [fetchAllData, authUser]);
 
 
   // Confirmation Modal
@@ -1570,12 +1552,11 @@ export function AppProvider({ children }) {
   }, [masterTimerTicker, activeWorkSession, executeMidnightSessionRollover]);
 
   // Work Session Handlers (Start, Stop with Reason & Auto-Gap Chaining)
-  const startWorkSession = useCallback((task = null) => {
+  const startWorkSession = useCallback(async (task = null) => {
     if (isSessionTransitioningRef.current) return;
     isSessionTransitioningRef.current = true;
     lastStartedWorkSessionAtRef.current = Date.now();
     lastStoppedWorkSessionAtRef.current = 0;
-    setTimeout(() => { isSessionTransitioningRef.current = false; }, 800);
 
     const today = getTodayDateString();
     const existingChain = workChains[today] || {
@@ -1647,14 +1628,32 @@ export function AppProvider({ children }) {
     };
     setActiveWorkSession(newActive);
     storageService.saveActiveWorkSession(newActive);
-    api.setActiveWorkSession(newActive).catch(() => { });
+
+    try {
+      const res = await api.setActiveWorkSession(newActive);
+      if (res?.meta) syncServerClock(res.meta);
+      if (res?.data && res.data.isRunning) {
+        const synced = {
+          ...newActive,
+          startTimestamp: Number(res.data.startTimestamp) || nowTimestamp,
+          startTime: res.data.startTime || nowTimeStr,
+          baseAccumulatedSeconds: Number(res.data.baseAccumulatedSeconds) || baseSeconds,
+        };
+        setActiveWorkSession(synced);
+        storageService.saveActiveWorkSession(synced);
+      }
+    } catch {
+      // keep optimistic local state if offline
+    } finally {
+      isSessionTransitioningRef.current = false;
+    }
 
     showToast({
       type: 'success',
       title: existingChain.status === 'paused' ? 'Work Resumed' : 'Work Timer Started',
       message: task?.title ? `Focusing on: "${task.title}"` : 'Live session timer is tracking.',
     });
-  }, [workChains, workSessions, activeWorkSession, showToast]);
+  }, [workChains, workSessions, activeWorkSession, showToast, syncServerClock]);
 
   const requestStopWorkSession = useCallback(() => {
     setIsStopModalOpen(true);
@@ -1869,7 +1868,6 @@ export function AppProvider({ children }) {
       setActiveWorkSession(null);
       storageService.saveActiveWorkSession(null);
       setIsStopModalOpen(false);
-      api.clearActiveWorkSession().catch(() => { });
 
       // Save locally to historical workSessions
       setWorkSessions((prev) => {
@@ -1878,9 +1876,11 @@ export function AppProvider({ children }) {
         return updated;
       });
 
-      // Persist to backend
+      // Persist to backend atomically (createWorkSession also clears ActiveWorkSession in DB transaction)
       try {
         const res = await api.createWorkSession(sessionPayload);
+        await api.clearActiveWorkSession().catch(() => {});
+        if (res?.meta) syncServerClock(res.meta);
         const fresh = await api.getWorkSessions();
         if (fresh?.data && Array.isArray(fresh.data)) {
           setWorkSessions(fresh.data);
@@ -1891,6 +1891,7 @@ export function AppProvider({ children }) {
           );
         }
       } catch (err) {
+        await api.clearActiveWorkSession().catch(() => {});
         console.warn('Saved work session locally:', err);
       }
 

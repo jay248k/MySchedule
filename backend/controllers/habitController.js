@@ -406,6 +406,12 @@ function getPrevDateStr(dateStr) {
 // 7. HABITS COMPREHENSIVE REPORT ANALYTICS (Optimized with cached streaks + aggregated queries)
 exports.getHabitsReport = async (req, res, next) => {
   try {
+    const cacheKey = `habits_report_${req.userId || 'public'}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ success: true, data: cached, fromCache: true });
+    }
+
     const where = { isArchived: false, userId: req.userId };
 
     const now = new Date();
@@ -421,45 +427,34 @@ exports.getHabitsReport = async (req, res, next) => {
       order: [['createdAt', 'ASC']],
     });
 
-    // 2. Aggregated queries for totals (single queries instead of N+1)
+    // 2. Aggregated queries for totals in parallel (instead of sequential N+1)
     const habitIds = habits.map(h => h.id);
-
-    // Total completed all-time per habit
-    const allTimeCounts = await HabitLog.findAll({
-      where: {
-        habitId: { [Op.in]: habitIds },
-        completed: true,
-      },
-      attributes: ['habitId', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
-      group: ['habitId'],
-      raw: true,
-    });
-    const allTimeMap = Object.fromEntries(allTimeCounts.map(r => [r.habitId, parseInt(r.count)]));
-
-    // This month completed per habit
     const monthStart = `${monthPrefix}-01`;
-    const monthCounts = await HabitLog.findAll({
-      where: {
-        habitId: { [Op.in]: habitIds },
-        completed: true,
-        date: { [Op.gte]: monthStart, [Op.lte]: todayStr },
-      },
-      attributes: ['habitId', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
-      group: ['habitId'],
-      raw: true,
-    });
-    const monthMap = Object.fromEntries(monthCounts.map(r => [r.habitId, parseInt(r.count)]));
 
-    // Check if completed today per habit
-    const todayCounts = await HabitLog.findAll({
-      where: {
-        habitId: { [Op.in]: habitIds },
-        completed: true,
-        date: todayStr,
-      },
-      attributes: ['habitId'],
-      raw: true,
-    });
+    const [allTimeCounts, monthCounts, todayCounts] = habitIds.length === 0
+      ? [[], [], []]
+      : await Promise.all([
+          HabitLog.findAll({
+            where: { habitId: { [Op.in]: habitIds }, completed: true },
+            attributes: ['habitId', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
+            group: ['habitId'],
+            raw: true,
+          }),
+          HabitLog.findAll({
+            where: { habitId: { [Op.in]: habitIds }, completed: true, date: { [Op.gte]: monthStart, [Op.lte]: todayStr } },
+            attributes: ['habitId', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
+            group: ['habitId'],
+            raw: true,
+          }),
+          HabitLog.findAll({
+            where: { habitId: { [Op.in]: habitIds }, completed: true, date: todayStr },
+            attributes: ['habitId'],
+            raw: true,
+          }),
+        ]);
+
+    const allTimeMap = Object.fromEntries(allTimeCounts.map(r => [r.habitId, parseInt(r.count)]));
+    const monthMap = Object.fromEntries(monthCounts.map(r => [r.habitId, parseInt(r.count)]));
     const todaySet = new Set(todayCounts.map(r => r.habitId));
 
     let totalCheckinsAllTime = 0;
@@ -516,21 +511,24 @@ exports.getHabitsReport = async (req, res, next) => {
       ? Math.min(100, Math.round((totalCheckinsThisMonth / totalPossibleThisMonth) * 100))
       : 0;
 
+    const reportData = {
+      summary: {
+        totalHabits: habits.length,
+        overallMonthlyCompliance,
+        maxCurrentStreak,
+        maxBestStreak,
+        totalCheckinsThisMonth,
+        totalCheckinsAllTime,
+        todayDate: todayStr,
+      },
+      habits: habitSummaries,
+      categories: Object.values(categoryBreakdown),
+    };
+    cacheManager.set(cacheKey, reportData, 300);
+
     res.json({
       success: true,
-      data: {
-        summary: {
-          totalHabits: habits.length,
-          overallMonthlyCompliance,
-          maxCurrentStreak,
-          maxBestStreak,
-          totalCheckinsThisMonth,
-          totalCheckinsAllTime,
-          todayDate: todayStr,
-        },
-        habits: habitSummaries,
-        categories: Object.values(categoryBreakdown),
-      },
+      data: reportData,
     });
   } catch (error) {
     next(error);

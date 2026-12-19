@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, ListTodo, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatTime, formatDate, getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
@@ -65,6 +65,7 @@ export function DayGoogleCalendar({
   const [draggingTaskId, setDraggingTaskId] = useState(null);
   const [dragOverSlot, setDragOverSlot] = useState(null); // { hour: number, minute: number }
   const [resizingItem, setResizingItem] = useState(null); // { id, isEvent, startMins, initialDuration, currentDurationMins }
+  const [isAllDayModalOpen, setIsAllDayModalOpen] = useState(false);
   const [currentTimeMinutes, setCurrentTimeMinutes] = useState(() => {
     const d = new Date();
     return d.getHours() * 60 + d.getMinutes();
@@ -365,35 +366,31 @@ export function DayGoogleCalendar({
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => openModal('task', { date: selectedDate })}
-          >
-            <Plus size={15} /> Add Task
-          </button>
+          <div className="gcal-header-actions">
+            {allDayTasks.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm gcal-allday-trigger-btn"
+                onClick={() => setIsAllDayModalOpen(true)}
+                title="View all-day tasks list"
+              >
+                <ListTodo size={15} />
+                <span>All-day Tasks</span>
+                <span className="gcal-allday-count">{allDayTasks.length}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => openModal('task', { date: selectedDate })}
+            >
+              <Plus size={15} /> Add Task
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* 2. All-Day Row (if any all-day items exist) */}
-      {allDayTasks.length > 0 && (
-        <div className="gcal-allday-row">
-          <span className="gcal-allday-label">
-            All-day:
-          </span>
-          {allDayTasks.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => (item.isEvent ? openModal('event', item) : openModal('task', item))}
-              className={`gcal-allday-chip ${item.isEvent ? 'gcal-allday-chip--event' : ''}`}
-            >
-              <span>{item.title}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* 3. Main Hourly Grid Canvas */}
+      {/* 2. Main Hourly Grid Canvas */}
       <div className={`gcal-day-scroll-canvas ${fitToScreen ? 'no-scroll' : ''}`} ref={scrollRef}>
         {/* Time Axis Column */}
         <div className="gcal-time-axis" style={{ height: `${totalGridHeight}px` }}>
@@ -610,6 +607,109 @@ export function DayGoogleCalendar({
           })}
         </div>
       </div>
+
+      {/* All-Day Tasks SM Modal */}
+      {isAllDayModalOpen && (
+        <div className="modal-backdrop" onClick={() => setIsAllDayModalOpen(false)}>
+          <div
+            className="modal-card gcal-allday-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div className="gcal-allday-modal-title-wrap">
+                <ListTodo size={18} className="gcal-allday-modal-icon" />
+                <h3 className="modal-title">All-day Tasks ({allDayTasks.length})</h3>
+              </div>
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={() => setIsAllDayModalOpen(false)}
+                aria-label="Close all-day tasks modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="modal-body gcal-allday-modal-body">
+              {allDayTasks.length === 0 ? (
+                <p className="gcal-allday-empty">No all-day tasks for this date.</p>
+              ) : (
+                <div className="gcal-allday-list">
+                  {allDayTasks.map((item) => {
+                    const effectiveStatus = !item.isEvent ? getEffectiveStatus(item) : null;
+                    const isCompleted = effectiveStatus === 'completed';
+                    const cat = categories.find((c) => c.id === item.categoryId);
+
+                    return (
+                      <div
+                        key={item.id}
+                        className={`gcal-allday-list-item ${isCompleted ? 'is-completed' : ''}`}
+                        onClick={() => {
+                          setIsAllDayModalOpen(false);
+                          openModal(item.isEvent ? 'event' : 'task', item);
+                        }}
+                      >
+                        {!item.isEvent && (
+                          <button
+                            type="button"
+                            className={`gcal-allday-check ${isCompleted ? 'is-checked' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleTaskComplete(item.id);
+                            }}
+                            title={isCompleted ? 'Mark incomplete' : 'Mark complete'}
+                          >
+                            {isCompleted && <Check size={12} strokeWidth={3} />}
+                          </button>
+                        )}
+                        <div className="gcal-allday-item-info">
+                          <span className="gcal-allday-item-title">{item.title}</span>
+                          <div className="gcal-allday-item-meta">
+                            {item.isEvent ? (
+                              <span className="gcal-allday-badge gcal-allday-badge--event">Event</span>
+                            ) : (
+                              <>
+                                {cat?.name && (
+                                  <span className="gcal-allday-badge">{cat.name}</span>
+                                )}
+                                {item.priority && (
+                                  <span className={`gcal-allday-badge gcal-allday-badge--${String(item.priority).toLowerCase()}`}>
+                                    {item.priority}
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setIsAllDayModalOpen(false)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => {
+                  setIsAllDayModalOpen(false);
+                  openModal('task', { date: selectedDate });
+                }}
+              >
+                <Plus size={14} /> Add Task
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

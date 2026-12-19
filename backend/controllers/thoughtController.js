@@ -1,8 +1,15 @@
 const { Thought } = require('../models');
 const { Op } = require('sequelize');
+const cacheManager = require('../utils/cacheManager');
 
 exports.getThoughts = async (req, res, next) => {
   try {
+    const cacheKey = `thoughts_${req.userId || 'public'}_${JSON.stringify(req.query)}`;
+    const cached = cacheManager.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, fromCache: true });
+    }
+
     const where = { userId: req.userId };
     const { category, search, page = 1, limit = 50 } = req.query;
     if (category && category !== 'All') {
@@ -29,14 +36,16 @@ exports.getThoughts = async (req, res, next) => {
       offset,
     });
 
-    res.json({
+    const payload = {
       success: true,
       count: thoughts.length,
       total,
       page: pageNum,
       totalPages: Math.ceil(total / limitNum),
       data: thoughts,
-    });
+    };
+    cacheManager.set(cacheKey, payload, 300);
+    res.json(payload);
   } catch (error) {
     next(error);
   }

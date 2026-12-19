@@ -71,6 +71,7 @@ app.use(
     origin: '*',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 86400,
   })
 );
 app.use(express.json());
@@ -102,6 +103,7 @@ app.use((req, res, next) => {
       else if (apiPath.startsWith('/api/deviations')) cacheManager.invalidateDeviations(req.userId);
       else if (apiPath.startsWith('/api/requests')) cacheManager.invalidateWorkRequests(req.userId);
       else if (apiPath.startsWith('/api/knowledge')) cacheManager.invalidateKnowledge(req.userId);
+      else if (apiPath.startsWith('/api/thoughts')) cacheManager.delPattern('thoughts_');
       broadcastSync({ method: req.method, path: apiPath, ts: Date.now() });
     }
   });

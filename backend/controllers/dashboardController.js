@@ -31,13 +31,28 @@ function buildUserWhere(req, base = {}) {
  */
 exports.getBootstrapData = async (req, res, next) => {
   try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
     const cacheKey = `dashboard_bootstrap_${req.userId}`;
     const cached = cacheManager.get(cacheKey);
-    if (cached) {
-      return res.json({ success: true, data: cached, fromCache: true });
-    }
-
     const userWhere = { userId: req.userId };
+
+    if (cached) {
+      // Always fetch authoritative activeWorkSession fresh from DB so timer state is never stale
+      const freshActive = await ActiveWorkSession.findOne({
+        where: { [Op.or]: [{ userId: req.userId }, { id: String(req.userId) }] },
+        order: [['updatedAt', 'DESC']],
+        raw: true,
+      }).catch(() => null);
+      return res.json({
+        success: true,
+        data: { ...cached, activeWorkSession: freshActive },
+        meta: { serverTime: Date.now() },
+        fromCache: true,
+      });
+    }
 
     const [
       tasks,
@@ -59,7 +74,11 @@ exports.getBootstrapData = async (req, res, next) => {
       ScheduleDeviation.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
       WorkRequest.findAll({ where: userWhere, order: [['createdAt', 'DESC']], raw: true }).catch(() => []),
       DailyReport.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
-      ActiveWorkSession.findOne({ where: userWhere, order: [['updatedAt', 'DESC']], raw: true }).catch(() => null),
+      ActiveWorkSession.findOne({
+        where: { [Op.or]: [{ userId: req.userId }, { id: String(req.userId) }] },
+        order: [['updatedAt', 'DESC']],
+        raw: true,
+      }).catch(() => null),
       Setting.findOne({ where: userWhere, raw: true }).catch(() => null),
     ]);
 
@@ -81,6 +100,7 @@ exports.getBootstrapData = async (req, res, next) => {
     res.json({
       success: true,
       data,
+      meta: { serverTime: Date.now() },
     });
   } catch (err) {
     next(err);

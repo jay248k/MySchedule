@@ -296,7 +296,7 @@ exports.getImportTemplate = async (req, res, next) => {
  */
 exports.rebuildChains = async (req, res, next) => {
   try {
-    const { models } = getModels();
+    const models = getModels();
     const LessonChainService = require('../services/lessonChainService');
     const chainService = new LessonChainService(models);
 
@@ -395,7 +395,7 @@ exports.rebuildChains = async (req, res, next) => {
  */
 exports.validateChains = async (req, res, next) => {
   try {
-    const { models } = getModels();
+    const models = getModels();
     const LessonChainService = require('../services/lessonChainService');
     const chainService = new LessonChainService(models);
 
@@ -418,7 +418,7 @@ exports.validateChains = async (req, res, next) => {
  */
 exports.repairChains = async (req, res, next) => {
   try {
-    const { models } = getModels();
+    const models = getModels();
     const LessonChainService = require('../services/lessonChainService');
     const chainService = new LessonChainService(models);
 

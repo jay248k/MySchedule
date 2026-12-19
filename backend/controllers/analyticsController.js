@@ -184,8 +184,11 @@ exports.getCharts = async (req, res, next) => {
         const existing = categoryDistribution.find((item) => item.categoryId === catId);
         if (existing) existing.taskCount += 1;
         else categoryDistribution.push({ categoryId: catId, category: c.name, color: c.color, taskCount: 1 });
-      } else if (catId) {
-        categoryDistribution.push({ categoryId: catId, category: catId, color: '#94A3B8', taskCount: 1 });
+      } else {
+        // Group tasks with missing or deleted categoryId under a single 'Uncategorized' entry
+        const existing = categoryDistribution.find((item) => item.categoryId === 'uncategorized');
+        if (existing) existing.taskCount += 1;
+        else categoryDistribution.push({ categoryId: 'uncategorized', category: 'Uncategorized', color: '#94A3B8', taskCount: 1 });
       }
     });
 

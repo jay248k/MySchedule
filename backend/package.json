@@ -12,7 +12,10 @@
     "seed": "node seeders/seedRunner.js",
     "seed:clean": "node seeders/seedRunner.js --clean",
     "seed:undo": "node seeders/seedRunner.js --undo",
-    "test:db": "node -e \"require('./config/database').testConnection()\""
+    "test:db": "node -e \"require('./config/database').testConnection()\"",
+    "test:api": "node tests/api.test.js",
+    "test:performance": "node tests/performance.test.js",
+    "report:pdf": "node scripts/generateApiReportPdf.js"
   },
   "keywords": [
     "express",

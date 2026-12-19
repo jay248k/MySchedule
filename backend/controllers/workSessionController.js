@@ -1,19 +1,33 @@
-const { WorkSession, ActiveWorkSession, Task, Category } = require('../models');
+const { WorkSession, ActiveWorkSession, Task, Category, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const cacheManager = require('../utils/cacheManager');
 
-// GET /api/work-sessions/active
+function setNoCacheHeaders(res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+}
+
+function invalidateUserTimerCaches(userId) {
+  cacheManager.invalidateWorkSessions(userId);
+  cacheManager.invalidateDashboard(userId);
+  if (userId) {
+    cacheManager.del(`work_sessions_active_${userId}`);
+  }
+}
+
+// GET /api/work-sessions/active (NEVER cached - always authoritative DB state)
 exports.getActiveWorkSession = async (req, res, next) => {
   try {
+    setNoCacheHeaders(res);
     const userId = req.userId;
-    const cacheKey = `work_sessions_active_${userId}`;
-    const cached = cacheManager.get(cacheKey);
-    if (cached) {
-      return res.json({ ...cached, fromCache: true });
-    }
 
     const [active, latestSession] = await Promise.all([
-      ActiveWorkSession.findOne({ where: { userId }, raw: true }),
+      ActiveWorkSession.findOne({
+        where: { [Op.or]: [{ userId }, { id: String(userId) }] },
+        order: [['updatedAt', 'DESC']],
+        raw: true,
+      }),
       WorkSession.findOne({
         where: { userId },
         order: [['createdAt', 'DESC']],
@@ -22,15 +36,14 @@ exports.getActiveWorkSession = async (req, res, next) => {
       }).catch(() => null),
     ]);
 
-    const payload = {
+    res.json({
       success: true,
       data: active || null,
       meta: {
         latestSessionId: latestSession ? latestSession.id : null,
+        serverTime: Date.now(),
       },
-    };
-    cacheManager.set(cacheKey, payload, 300);
-    res.json(payload);
+    });
   } catch (error) {
     next(error);
   }
@@ -39,8 +52,10 @@ exports.getActiveWorkSession = async (req, res, next) => {
 // POST /api/work-sessions/active
 exports.setActiveWorkSession = async (req, res, next) => {
   try {
+    setNoCacheHeaders(res);
     const userId = req.userId;
     const sessionKey = String(userId);
+    const serverNow = Date.now();
 
     const {
       isRunning,
@@ -56,36 +71,66 @@ exports.setActiveWorkSession = async (req, res, next) => {
       lastPauseRemarks,
     } = req.body || {};
 
-    let active =
-      (await ActiveWorkSession.findOne({ where: { userId } })) ||
-      (await ActiveWorkSession.findByPk(sessionKey));
+    const runningBool = Boolean(isRunning);
 
-    const payload = {
-      id: sessionKey,
-      userId,
-      isRunning: Boolean(isRunning),
-      startTimestamp: startTimestamp ? Number(startTimestamp) : null,
-      startTime: startTime || null,
-      date: date || null,
-      taskId: taskId || null,
-      taskTitle: taskTitle || null,
-      baseAccumulatedSeconds: Number(baseAccumulatedSeconds) || 0,
-      status: status || (isRunning ? 'running' : 'idle'),
-      lastPausedTimestamp: lastPausedTimestamp ? Number(lastPausedTimestamp) : null,
-      lastPauseReason: lastPauseReason || null,
-      lastPauseRemarks: lastPauseRemarks || null,
-    };
+    const active = await sequelize.transaction(async (t) => {
+      // Find existing row for this user (including any legacy 'default' row owned by this user)
+      const existingRows = await ActiveWorkSession.findAll({
+        where: { [Op.or]: [{ userId }, { id: sessionKey }] },
+        order: [['updatedAt', 'DESC']],
+        transaction: t,
+      });
 
-    if (active) {
-      await active.update(payload);
-    } else {
-      active = await ActiveWorkSession.create(payload);
-    }
+      const primary = existingRows.find((r) => r.id === sessionKey) || existingRows[0] || null;
+
+      // Remove any duplicate rows for this user so strictly 1 authoritative row exists
+      const duplicateIds = existingRows
+        .filter((r) => r.id !== sessionKey)
+        .map((r) => r.id);
+      if (duplicateIds.length > 0) {
+        await ActiveWorkSession.destroy({
+          where: { id: duplicateIds },
+          transaction: t,
+        });
+      }
+
+      // Use authoritative server timestamp on start/resume so Web & Mobile never suffer clock skew
+      const authoritativeStartTs = runningBool
+        ? (primary?.isRunning && primary?.startTimestamp ? Number(primary.startTimestamp) : serverNow)
+        : (startTimestamp ? Number(startTimestamp) : null);
+
+      const payload = {
+        id: sessionKey,
+        userId,
+        isRunning: runningBool,
+        startTimestamp: authoritativeStartTs,
+        startTime: startTime || (runningBool ? new Date(authoritativeStartTs).toISOString() : null),
+        date: date || null,
+        taskId: taskId || null,
+        taskTitle: taskTitle || null,
+        baseAccumulatedSeconds: Number(baseAccumulatedSeconds) || 0,
+        status: status || (runningBool ? 'running' : 'stopped'),
+        lastPausedTimestamp: lastPausedTimestamp ? Number(lastPausedTimestamp) : null,
+        lastPauseReason: lastPauseReason || null,
+        lastPauseRemarks: lastPauseRemarks || null,
+      };
+
+      if (primary && primary.id === sessionKey) {
+        await primary.update(payload, { transaction: t });
+        return primary;
+      }
+
+      const [upserted] = await ActiveWorkSession.upsert(payload, { transaction: t, returning: true });
+      return upserted || (await ActiveWorkSession.findByPk(sessionKey, { transaction: t }));
+    });
+
+    invalidateUserTimerCaches(userId);
 
     res.json({
       success: true,
       message: 'Active work session synchronized',
-      data: active.toJSON(),
+      data: active ? active.toJSON() : null,
+      meta: { serverTime: Date.now() },
     });
   } catch (error) {
     next(error);
@@ -95,22 +140,32 @@ exports.setActiveWorkSession = async (req, res, next) => {
 // DELETE /api/work-sessions/active
 exports.clearActiveWorkSession = async (req, res, next) => {
   try {
+    setNoCacheHeaders(res);
     const userId = req.userId;
+    const sessionKey = String(userId);
     const clearPayload = {
       isRunning: false,
-      status: 'idle',
+      status: 'stopped',
       startTimestamp: null,
       startTime: null,
       baseAccumulatedSeconds: 0,
       lastPausedTimestamp: null,
     };
 
-    await ActiveWorkSession.update(clearPayload, { where: { userId } });
+    await sequelize.transaction(async (t) => {
+      await ActiveWorkSession.update(clearPayload, {
+        where: { [Op.or]: [{ userId }, { id: sessionKey }] },
+        transaction: t,
+      });
+    });
+
+    invalidateUserTimerCaches(userId);
 
     res.json({
       success: true,
       message: 'Active work session cleared',
       data: null,
+      meta: { serverTime: Date.now() },
     });
   } catch (error) {
     next(error);
@@ -240,41 +295,48 @@ exports.createWorkSession = async (req, res, next) => {
       resolvedTaskId = String(taskId).trim();
     }
 
-    const newSession = await WorkSession.create({
-      id: sessionId,
-      date,
-      startTime,
-      endTime: endTime || null,
-      durationSeconds: Number(durationSeconds) || 0,
-      stopReason: stopReason || 'Finished Work',
-      notes: notes || '',
-      taskId: resolvedTaskId,
-      taskTitle: taskTitle || null,
-      userId,
-    });
+    const newSession = await sequelize.transaction(async (t) => {
+      const created = await WorkSession.create(
+        {
+          id: sessionId,
+          date,
+          startTime,
+          endTime: endTime || null,
+          durationSeconds: Number(durationSeconds) || 0,
+          stopReason: stopReason || 'Finished Work',
+          notes: notes || '',
+          taskId: resolvedTaskId,
+          taskTitle: taskTitle || null,
+          userId,
+        },
+        { transaction: t }
+      );
 
-    // Auto-clear active session when a work session is logged/completed
-    try {
+      // Atomically clear active session when a work session is logged/completed
       const clearPayload = {
         isRunning: false,
-        status: 'idle',
+        status: 'stopped',
         startTimestamp: null,
         startTime: null,
         baseAccumulatedSeconds: 0,
         lastPausedTimestamp: null,
       };
       if (userId) {
-        await ActiveWorkSession.update(clearPayload, { where: { userId } });
+        await ActiveWorkSession.update(clearPayload, {
+          where: { [Op.or]: [{ userId }, { id: String(userId) }] },
+          transaction: t,
+        });
       }
-      await ActiveWorkSession.update(clearPayload, { where: { id: 'default' } });
-    } catch (clearErr) {
-      // non-blocking
-    }
+      return created;
+    });
+
+    invalidateUserTimerCaches(userId);
 
     res.status(201).json({
       success: true,
       message: 'Work session recorded successfully',
       data: newSession,
+      meta: { serverTime: Date.now() },
     });
   } catch (error) {
     next(error);
@@ -322,6 +384,8 @@ exports.updateWorkSession = async (req, res, next) => {
       ...(session.userId === null && req.userId ? { userId: req.userId } : {}),
     });
 
+    invalidateUserTimerCaches(req.userId);
+
     res.json({
       success: true,
       message: 'Work session updated successfully',
@@ -346,6 +410,7 @@ exports.deleteWorkSession = async (req, res, next) => {
     }
 
     await session.destroy();
+    invalidateUserTimerCaches(req.userId);
 
     res.json({
       success: true,

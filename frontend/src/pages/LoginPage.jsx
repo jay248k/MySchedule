@@ -149,8 +149,8 @@ export function LoginPage() {
       <div className="login-page-card">
         {/* Compact Brand Header */}
         <div className="login-page-brand">
-          <div className="login-page-logo-box">
-            <Calendar size={18} color="#FFFFFF" />
+          <div className="login-page-logo-box" style={{ overflow: 'hidden', padding: 0 }}>
+            <img src="/logo.png" alt="MySchedule" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
           <div>
             <h1 className="login-page-title">
