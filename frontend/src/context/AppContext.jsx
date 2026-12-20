@@ -1,5 +1,6 @@
 import { toast } from 'react-toastify';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { queryClient } from '../lib/queryClient';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
   setTasks,
@@ -288,8 +289,12 @@ export function AppProvider({ children }) {
     try {
       let tasksRes, categoriesRes, goalsRes, eventsRes, workSessionsRes, deviationsRes, requestsRes, reportsRes, activeSessionRes, settingsRes;
 
+      if (options.force) {
+        queryClient.invalidateQueries();
+      }
+
       // Fast path: 1 single HTTP roundtrip via /dashboard/bootstrap
-      const bootRes = await api.getBootstrap().catch(() => null);
+      const bootRes = await api.getBootstrap({ force: Boolean(options.force) }).catch(() => null);
       if (bootRes?.data && typeof bootRes.data === 'object') {
         syncServerClock(bootRes.meta);
         const b = bootRes.data;
@@ -1637,6 +1642,9 @@ export function AppProvider({ children }) {
           ...newActive,
           startTimestamp: Number(res.data.startTimestamp) || nowTimestamp,
           startTime: res.data.startTime || nowTimeStr,
+          date: res.data.date || today,
+          taskId: res.data.taskId || null,
+          taskTitle: res.data.taskTitle || '',
           baseAccumulatedSeconds: Number(res.data.baseAccumulatedSeconds) || baseSeconds,
         };
         setActiveWorkSession(synced);
@@ -1669,15 +1677,15 @@ export function AppProvider({ children }) {
       isSessionTransitioningRef.current = true;
       lastStoppedWorkSessionAtRef.current = Date.now();
       lastStartedWorkSessionAtRef.current = 0;
-      setTimeout(() => { isSessionTransitioningRef.current = false; }, 800);
 
       if (!activeWorkSession) {
         setIsStopModalOpen(false);
+        isSessionTransitioningRef.current = false;
         return;
       }
 
       const now = new Date();
-      const endTimestamp = Date.now();
+      const endTimestamp = Date.now() + serverClockOffsetRef.current;
       const todayStr = getTodayDateString();
       const sessionDate = activeWorkSession.date || todayStr;
       const endTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1893,6 +1901,8 @@ export function AppProvider({ children }) {
       } catch (err) {
         await api.clearActiveWorkSession().catch(() => {});
         console.warn('Saved work session locally:', err);
+      } finally {
+        isSessionTransitioningRef.current = false;
       }
 
       const durMinutes = Math.floor(segmentSeconds / 60);

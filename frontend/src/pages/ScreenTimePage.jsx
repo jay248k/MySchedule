@@ -274,10 +274,28 @@ export function ScreenTimePage() {
       } else {
         parsedSpent = Math.max(0, parseInt(str, 10) || 0);
       }
+
+      const trimmedAppName = appForm.appName.trim();
+      const totalMinsLimit = Number(appModalTarget.totalMinutes) || 0;
+      const otherAppsMins = (appModalTarget.apps || [])
+        .filter((a) => (a.appName || '').trim().toLowerCase() !== trimmedAppName.toLowerCase())
+        .reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
+
+      if (otherAppsMins + parsedSpent > totalMinsLimit) {
+        const remaining = Math.max(0, totalMinsLimit - otherAppsMins);
+        showToast({
+          type: 'warning',
+          title: 'Exceeds Total Screen Time',
+          message: `Total apps time (${formatDuration(otherAppsMins + parsedSpent)}) cannot exceed daily total (${formatDuration(totalMinsLimit)}). Remaining: ${formatDuration(remaining)}.`,
+        });
+        setSavingApp(false);
+        return;
+      }
+
       const res = await api.addAppUnderDailyScreenTime({
         dailyScreenTimeId: appModalTarget.id,
         date: appModalTarget.date,
-        appName: appForm.appName.trim(),
+        appName: trimmedAppName,
         spentMinutes: parsedSpent,
         notes: appForm.notes,
       });

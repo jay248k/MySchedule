@@ -213,7 +213,7 @@ export const api = {
   search: (q) => apiClient.get('/search', { params: { q } }),
 
   // Dashboard Aggregated Summary & Fast Bootstrap
-  getBootstrap: () => apiClient.get('/dashboard/bootstrap', { params: { _t: Date.now() } }),
+  getBootstrap: (options = {}) => apiClient.get('/dashboard/bootstrap', { params: { _t: Date.now(), ...(options?.force ? { force: 1 } : {}) } }),
   getDashboardSummary: (date) => apiClient.get('/dashboard/summary', { params: { date } }),
   getAnalyticsCharts: (params = {}) => apiClient.get('/dashboard/analytics/charts', { params }),
   getScreenTimeReport: (date, params = {}) => apiClient.get(`/dashboard/analytics/screen-time/${date}`, { params }),

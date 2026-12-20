@@ -70,7 +70,6 @@ export function ToastContainer() {
       draggable
       pauseOnHover={false}
       transition={Slide}
-      theme="dark"
       limit={1}
     />
   );

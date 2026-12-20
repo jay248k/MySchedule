@@ -263,10 +263,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .archive-modern-card {
+  height: 310px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -489,10 +490,33 @@ html.dark-mode .archive-modern-card:hover {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
   background: var(--page-bg);
   border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 10px 12px;
+}
+
+.archive-accomplishments-box::-webkit-scrollbar {
+  width: 5px;
+}
+
+.archive-accomplishments-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.archive-accomplishments-box::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
+}
+
+.archive-accomplishments-box::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
 }
 
 [data-theme='dark'] .archive-accomplishments-box,
@@ -557,6 +581,7 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .archive-accom
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
   font-size: 0.73rem;
   font-weight: 600;
   color: #EF4444;
@@ -569,6 +594,7 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .archive-accom
 /* Footer & Inspect Button */
 .archive-card-footer {
   margin-top: auto;
+  flex-shrink: 0;
   border-top: 1px solid var(--border-color);
   padding-top: 10px;
   display: flex;

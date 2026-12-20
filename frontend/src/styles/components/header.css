@@ -184,8 +184,17 @@
   transform-origin: center;
 }
 
+@keyframes headerSyncSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .header-sync-icon--spinning {
-  animation: spin 0.8s linear infinite;
+  animation: headerSyncSpin 0.8s linear infinite;
 }
 
 .header-sync-dot {

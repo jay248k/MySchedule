@@ -380,8 +380,8 @@ export function Header() {
         <button
           type="button"
           className={`btn-icon header-sync-btn ${isSyncing ? 'header-sync-btn--syncing' : ''}`}
-          onClick={() => fetchAllData({ showToastNotification: true })}
-          title={isSyncing ? 'Syncing cloud data from mobile...' : 'Live Cloud Sync: Reload all APIs without page reload'}
+          onClick={() => fetchAllData({ showToastNotification: true, force: true })}
+          title={isSyncing ? 'Hard reloading all APIs...' : 'Hard Reload: Force-refresh all APIs & clear caches'}
           id="btn-header-sync-rotate"
         >
           <RotateCw

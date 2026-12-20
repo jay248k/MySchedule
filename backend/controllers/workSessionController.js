@@ -94,10 +94,13 @@ exports.setActiveWorkSession = async (req, res, next) => {
         });
       }
 
+      // If a session is already running for this user, return it idempotently without overwriting its start timestamp or metadata
+      if (runningBool && primary && primary.isRunning && primary.startTimestamp) {
+        return primary;
+      }
+
       // Use authoritative server timestamp on start/resume so Web & Mobile never suffer clock skew
-      const authoritativeStartTs = runningBool
-        ? (primary?.isRunning && primary?.startTimestamp ? Number(primary.startTimestamp) : serverNow)
-        : (startTimestamp ? Number(startTimestamp) : null);
+      const authoritativeStartTs = runningBool ? serverNow : (startTimestamp ? Number(startTimestamp) : null);
 
       const payload = {
         id: sessionKey,
@@ -290,6 +293,18 @@ exports.createWorkSession = async (req, res, next) => {
 
     const sessionId = id || `session-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const userId = req.userId || req.body.userId || null;
+
+    if (id) {
+      const existing = await WorkSession.findOne({ where: { id: sessionId } });
+      if (existing) {
+        return res.status(200).json({
+          success: true,
+          message: 'Work session already recorded',
+          data: existing,
+          meta: { serverTime: Date.now() },
+        });
+      }
+    }
     let resolvedTaskId = null;
     if (taskId && String(taskId).trim() !== '' && taskId !== 'none') {
       resolvedTaskId = String(taskId).trim();

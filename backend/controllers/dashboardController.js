@@ -35,8 +35,9 @@ exports.getBootstrapData = async (req, res, next) => {
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
 
+    const forceRefresh = req.query.force === '1' || req.query.force === 'true';
     const cacheKey = `dashboard_bootstrap_${req.userId}`;
-    const cached = cacheManager.get(cacheKey);
+    const cached = forceRefresh ? null : cacheManager.get(cacheKey);
     const userWhere = { userId: req.userId };
 
     if (cached) {
