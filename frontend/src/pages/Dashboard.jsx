@@ -372,19 +372,31 @@ export function Dashboard() {
     return days;
   }, []);
 
-  // Map completed tasks count per date (using filteredHeatmapTasks with normalized date)
-  const completedTaskCountsByDate = useMemo(() => {
-    const counts = {};
+  // Map total & completed tasks count per date (using filteredHeatmapTasks with normalized date)
+  const dailyTaskStatsByDate = useMemo(() => {
+    const stats = {};
     filteredHeatmapTasks.forEach((t) => {
-      if (t.date && (t.status === 'completed' || t.completedAt)) {
+      if (t.date) {
         const dStr = typeof t.date === 'string' ? t.date.split('T')[0] : '';
         if (dStr) {
-          counts[dStr] = (counts[dStr] || 0) + 1;
+          if (!stats[dStr]) stats[dStr] = { total: 0, completed: 0 };
+          stats[dStr].total += 1;
+          if (t.status === 'completed' || t.completedAt) {
+            stats[dStr].completed += 1;
+          }
         }
       }
     });
-    return counts;
+    return stats;
   }, [filteredHeatmapTasks]);
+
+  const completedTaskCountsByDate = useMemo(() => {
+    const counts = {};
+    Object.entries(dailyTaskStatsByDate).forEach(([dStr, st]) => {
+      if (st.completed > 0) counts[dStr] = st.completed;
+    });
+    return counts;
+  }, [dailyTaskStatsByDate]);
 
   // Overall heatmap streak and totals
   const heatmapStats = useMemo(() => {
@@ -469,9 +481,13 @@ export function Dashboard() {
     if (selectedHeatmapDay) {
       const found = heatmapDays.find((d) => d.dateStr === selectedHeatmapDay);
       if (found) {
+        const st = dailyTaskStatsByDate[found.dateStr] || { total: 0, completed: 0 };
+        const pct = st.total > 0 ? Math.round((st.completed / st.total) * 100) : null;
         return {
           ...found,
-          count: completedTaskCountsByDate[found.dateStr] || 0,
+          count: st.completed,
+          total: st.total,
+          pct,
           dayName: found.date.toLocaleDateString('en-US', { weekday: 'long' }),
           formattedDate: found.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
           isSelected: true,
@@ -480,16 +496,20 @@ export function Dashboard() {
     }
     const todayMatch = heatmapDays.find((d) => d.dateStr === todayStr);
     if (todayMatch) {
+      const st = dailyTaskStatsByDate[todayMatch.dateStr] || { total: 0, completed: 0 };
+      const pct = st.total > 0 ? Math.round((st.completed / st.total) * 100) : null;
       return {
         ...todayMatch,
-        count: completedTaskCountsByDate[todayMatch.dateStr] || 0,
+        count: st.completed,
+        total: st.total,
+        pct,
         dayName: todayMatch.date.toLocaleDateString('en-US', { weekday: 'long' }),
         formattedDate: todayMatch.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
         isToday: true,
       };
     }
     return null;
-  }, [hoveredDay, selectedHeatmapDay, heatmapDays, completedTaskCountsByDate, todayStr]);
+  }, [hoveredDay, selectedHeatmapDay, heatmapDays, dailyTaskStatsByDate, todayStr]);
 
   return (
     <motion.div
@@ -921,28 +941,27 @@ export function Dashboard() {
 
             {/* Legend */}
             <div className="dash-heatmap-card__legend">
-              <span>Less</span>
-              <span
-                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l0"
-                title="0 tasks"
-              />
-              <span
-                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l1"
-                title="1 task"
-              />
-              <span
-                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l2"
-                title="2 tasks"
-              />
-              <span
-                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l3"
-                title="3 tasks"
-              />
-              <span
-                className="dash-heatmap-card__legend-cell dash-heatmap-card__legend-cell--l4"
-                title="4+ tasks"
-              />
-              <span>More</span>
+              <span className="dash-heatmap-card__legend-title">Range:</span>
+              <span className="dash-heatmap-card__legend-pill" title="90% or more completed">
+                <span className="dash-heatmap-card__legend-dot dash-heatmap-card__legend-dot--90" />
+                <span>≥ 90%</span>
+              </span>
+              <span className="dash-heatmap-card__legend-pill" title="75% to 89% completed">
+                <span className="dash-heatmap-card__legend-dot dash-heatmap-card__legend-dot--75" />
+                <span>75% - 89%</span>
+              </span>
+              <span className="dash-heatmap-card__legend-pill" title="60% to 74% completed">
+                <span className="dash-heatmap-card__legend-dot dash-heatmap-card__legend-dot--60" />
+                <span>60% - 74%</span>
+              </span>
+              <span className="dash-heatmap-card__legend-pill" title="Below 60% completed">
+                <span className="dash-heatmap-card__legend-dot dash-heatmap-card__legend-dot--low" />
+                <span>&lt; 60%</span>
+              </span>
+              <span className="dash-heatmap-card__legend-pill" title="No tasks on this day">
+                <span className="dash-heatmap-card__legend-dot dash-heatmap-card__legend-dot--none" />
+                <span>No Data</span>
+              </span>
             </div>
           </div>
         </div>
@@ -991,22 +1010,25 @@ export function Dashboard() {
                     className="dash-heatmap-card__week-col"
                   >
                     {weekDays.map((day) => {
-                      const count = completedTaskCountsByDate[day.dateStr] || 0;
+                      const st = dailyTaskStatsByDate[day.dateStr] || { total: 0, completed: 0 };
+                      const count = st.completed;
+                      const total = st.total;
+                      const pct = total > 0 ? Math.round((count / total) * 100) : null;
                       const isTodayDate = day.dateStr === todayStr;
                       const isSelected = selectedHeatmapDay === day.dateStr;
                       const isMonthMatch = selectedHeatmapMonth === null || day.month === selectedHeatmapMonth;
 
                       const levelClass = day.isFuture
                         ? 'dash-heatmap-card__cell--future'
-                        : count >= 4
-                          ? 'dash-heatmap-card__cell--l4'
-                          : count === 3
-                            ? 'dash-heatmap-card__cell--l3'
-                            : count === 2
-                              ? 'dash-heatmap-card__cell--l2'
-                              : count === 1
-                                ? 'dash-heatmap-card__cell--l1'
-                                : '';
+                        : pct === null
+                          ? ''
+                          : pct >= 90
+                            ? 'dash-heatmap-card__cell--pct-90'
+                            : pct >= 75
+                              ? 'dash-heatmap-card__cell--pct-75'
+                              : pct >= 60
+                                ? 'dash-heatmap-card__cell--pct-60'
+                                : 'dash-heatmap-card__cell--pct-low';
 
                       return (
                         <div
@@ -1027,10 +1049,14 @@ export function Dashboard() {
                               dayName,
                               formattedDate,
                               count,
+                              total,
+                              pct,
                             });
                             setHoveredDay({
                               ...day,
                               count,
+                              total,
+                              pct,
                               dayName,
                               formattedDate: day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
                             });
@@ -1092,12 +1118,12 @@ export function Dashboard() {
               <div className="dash-heatmap-inspector__status-row">
                 {activeInspectionDay?.isFuture ? (
                   <span className="dash-heatmap-inspector__status-muted">Upcoming date (future)</span>
-                ) : activeInspectionDay?.count > 0 ? (
+                ) : activeInspectionDay?.total > 0 ? (
                   <span className="dash-heatmap-inspector__status-active">
-                    ✓ {activeInspectionDay.count} {activeInspectionDay.count === 1 ? 'task' : 'tasks'} completed on this day
+                    ✓ {activeInspectionDay.count} / {activeInspectionDay.total} {activeInspectionDay.total === 1 ? 'task' : 'tasks'} completed ({activeInspectionDay.pct}%)
                   </span>
                 ) : (
-                  <span className="dash-heatmap-inspector__status-muted">No completed tasks recorded on this date</span>
+                  <span className="dash-heatmap-inspector__status-muted">No tasks recorded on this date</span>
                 )}
               </div>
             </div>
@@ -1143,11 +1169,11 @@ export function Dashboard() {
               )}
             </div>
             <div
-              className={`dash-heatmap-tooltip__count ${heatmapTooltip.count > 0 ? 'dash-heatmap-tooltip__count--active' : ''}`}
+              className={`dash-heatmap-tooltip__count ${heatmapTooltip.total > 0 ? 'dash-heatmap-tooltip__count--active' : ''}`}
             >
-              {heatmapTooltip.count > 0
-                ? `✓ ${heatmapTooltip.count} ${heatmapTooltip.count === 1 ? 'task' : 'tasks'} completed`
-                : '0 tasks completed'}
+              {heatmapTooltip.total > 0
+                ? `${heatmapTooltip.count} / ${heatmapTooltip.total} completed (${heatmapTooltip.pct}%)`
+                : 'No Data (0 tasks)'}
             </div>
           </div>
         )}
