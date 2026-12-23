@@ -13,8 +13,8 @@ export function GoalModal() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [targetDate, setTargetDate] = useState(getTodayDateString(14));
-  const [progress, setProgress] = useState(0);
+  const [startDate, setStartDate] = useState('');
+  const [targetDate, setTargetDate] = useState('');
   const [category, setCategory] = useState('General');
   const [selectedTaskIds, setSelectedTaskIds] = useState([]);
   const [error, setError] = useState('');
@@ -23,8 +23,8 @@ export function GoalModal() {
     if (activeModal?.type === 'goal') {
       setTitle(initialData.title || '');
       setDescription(initialData.description || '');
-      setTargetDate(initialData.targetDate || getTodayDateString(14));
-      setProgress(initialData.progress !== undefined ? initialData.progress : 0);
+      setStartDate(initialData.startDate || '');
+      setTargetDate(initialData.targetDate || '');
       setCategory(initialData.category || 'General');
       setSelectedTaskIds(initialData.relatedTaskIds || []);
       setError('');
@@ -49,21 +49,12 @@ export function GoalModal() {
       setError('Goal title cannot exceed 255 characters.');
       return;
     }
-    if (!targetDate) {
-      setError('Please select a target completion date.');
-      return;
-    }
-    const p = Number(progress);
-    if (isNaN(p) || p < 0 || p > 100) {
-      setError('Progress percentage must be between 0 and 100.');
-      return;
-    }
 
     const payload = {
       title: title.trim(),
       description: description.trim(),
-      targetDate,
-      progress: p,
+      startDate: startDate || null,
+      targetDate: targetDate || null,
       category,
       relatedTaskIds: selectedTaskIds,
     };
@@ -97,7 +88,7 @@ export function GoalModal() {
 
             <div className="form-group">
               <label className="form-label">
-                Goal Title*
+                Goal Title<span className="required-star">*</span>
               </label>
               <input
                 type="text"
@@ -124,6 +115,19 @@ export function GoalModal() {
               <div className="form-group">
                 <label className="form-label">
                   <Calendar size={14} className="goal-modal-label-icon" />
+                  Starting Date
+                </label>
+                <input
+                  type="date"
+                  className="form-input"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">
+                  <Calendar size={14} className="goal-modal-label-icon" />
                   Target Date
                 </label>
                 <input
@@ -133,33 +137,15 @@ export function GoalModal() {
                   onChange={(e) => setTargetDate(e.target.value)}
                 />
               </div>
-
-              <div className="form-group">
-                <label className="form-label">Category</label>
-                <CustomSelect
-                  value={category}
-                  onChange={(val) => setCategory(val)}
-                  options={['Study', 'Work', 'Health', 'Learning', 'Development', 'Personal', 'General']}
-                  showSearch={false}
-                />
-              </div>
             </div>
 
             <div className="form-group">
-              <div className="goal-modal-progress-header">
-                <label className="form-label">Progress: {progress}%</label>
-                <span className="goal-modal-progress-status">
-                  {progress === 100 ? 'Completed' : 'In Progress'}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="5"
-                value={progress}
-                onChange={(e) => setProgress(e.target.value)}
-                className="goal-modal-range"
+              <label className="form-label">Category</label>
+              <CustomSelect
+                value={category}
+                onChange={(val) => setCategory(val)}
+                options={['Study', 'Work', 'Health', 'Learning', 'Development', 'Personal', 'General']}
+                showSearch={false}
               />
             </div>
 
@@ -186,11 +172,11 @@ export function GoalModal() {
             </div>
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn btn-secondary" onClick={closeModal}>
+          <div className="modal-footer goal-modal-footer">
+            <button type="button" className="btn btn-secondary goal-modal-btn" onClick={closeModal}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary goal-modal-btn">
               {isEditing ? 'Save Changes' : 'Create Goal'}
             </button>
           </div>

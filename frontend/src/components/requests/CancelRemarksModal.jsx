@@ -60,7 +60,7 @@ export default function CancelRemarksModal({ isOpen, onClose, onConfirm, request
         <form onSubmit={handleSubmit} className="cancel-remarks-form">
           <div className="cancel-remarks-field">
             <label className="cancel-remarks-label">
-              Why are you cancelling this?* <span className="cancel-remarks-mandatory">(Mandatory)</span>
+              Why are you cancelling this?<span className="required-star">*</span> <span className="cancel-remarks-mandatory">(Mandatory)</span>
             </label>
             <textarea
               autoFocus

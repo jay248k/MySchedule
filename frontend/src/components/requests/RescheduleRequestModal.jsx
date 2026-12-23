@@ -65,7 +65,8 @@ export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, req
         <form onSubmit={handleSubmit} className="reschedule-modal-form">
           <div className="reschedule-modal-field">
             <label className="reschedule-modal-label">
-              New Date*             </label>
+              New Date<span className="required-star">*</span>
+            </label>
             <input
               type="date"
               required
@@ -78,7 +79,8 @@ export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, req
           <div className="reschedule-modal-time-grid">
             <div>
               <label className="reschedule-modal-label">
-                Start Time*               </label>
+                Start Time<span className="required-star">*</span>
+              </label>
               <input
                 type="time"
                 required
@@ -89,7 +91,8 @@ export default function RescheduleRequestModal({ isOpen, onClose, onConfirm, req
             </div>
             <div>
               <label className="reschedule-modal-label">
-                End Time*               </label>
+                End Time<span className="required-star">*</span>
+              </label>
               <input
                 type="time"
                 required

@@ -123,7 +123,7 @@ export default function SubmitRequestModal({ isOpen, onClose }) {
           {/* Work Title */}
           <div className="submit-request-field">
             <label className="submit-request-label">
-              Work / Task Title*
+              Work / Task Title<span className="required-star">*</span>
             </label>
             <input
               type="text"
@@ -142,7 +142,7 @@ export default function SubmitRequestModal({ isOpen, onClose }) {
           <div className="submit-request-datetime-grid">
             <div>
               <label className="submit-request-label">
-                Missed Date
+                Missed Date<span className="required-star">*</span>
               </label>
               <input
                 type="date"
@@ -154,7 +154,7 @@ export default function SubmitRequestModal({ isOpen, onClose }) {
             </div>
             <div>
               <label className="submit-request-label">
-                Start Time
+                Start Time<span className="required-star">*</span>
               </label>
               <input
                 type="time"
@@ -166,7 +166,7 @@ export default function SubmitRequestModal({ isOpen, onClose }) {
             </div>
             <div>
               <label className="submit-request-label">
-                End Time
+                End Time<span className="required-star">*</span>
               </label>
               <input
                 type="time"
@@ -181,7 +181,7 @@ export default function SubmitRequestModal({ isOpen, onClose }) {
           {/* Mandatory Reason */}
           <div className="submit-request-field--reason">
             <label className="submit-request-label">
-              Reason For Missing / Request* <span className="submit-request-mandatory">(Mandatory)</span>
+              Reason For Missing / Request<span className="required-star">*</span> <span className="submit-request-mandatory">(Mandatory)</span>
             </label>
             <textarea
               required

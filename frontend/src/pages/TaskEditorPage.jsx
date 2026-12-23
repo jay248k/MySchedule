@@ -154,7 +154,7 @@ export function TaskEditorPage() {
             <h3 className="te-section-title">Task Details</h3>
 
             <div className="form-group task-modal-group">
-              <label className="form-label">Task Title*</label>
+              <label className="form-label">Task Title<span className="required-star">*</span></label>
               <input
                 type="text"
                 className="form-input"

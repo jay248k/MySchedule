@@ -108,7 +108,7 @@ export function StopReasonModal() {
           <div>
             <label className="stop-reason-label">
               <MessageSquare size={14} color="#EF4444" />
-              <span>Remarks*:</span>
+              <span>Remarks<span className="required-star">*</span>:</span>
             </label>
             <textarea
               rows={3}

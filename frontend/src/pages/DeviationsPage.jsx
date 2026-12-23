@@ -702,7 +702,7 @@ export function DeviationsPage() {
                   <div>
                     <label className="deviation-label-with-icon">
                       <Calendar size={13} color="var(--primary-color)" />
-                      Date
+                      Date<span className="required-star">*</span>
                     </label>
                     <input
                       type="date"
@@ -716,7 +716,7 @@ export function DeviationsPage() {
                   <div>
                     <label className="deviation-label-with-icon">
                       <Clock size={13} color="var(--primary-color)" />
-                      Start Time
+                      Start Time<span className="required-star">*</span>
                     </label>
                     <input
                       type="time"
@@ -730,7 +730,7 @@ export function DeviationsPage() {
                   <div>
                     <label className="deviation-label-with-icon">
                       <Clock size={13} color="var(--primary-color)" />
-                      End Time
+                      End Time<span className="required-star">*</span>
                     </label>
                     <input
                       type="time"
@@ -759,7 +759,7 @@ export function DeviationsPage() {
                 <div className="deviation-compare-planned">
                   <label className="flex items-center gap-2 text-xs font-extrabold text-blue-400">
                     <Target size={15} />
-                    <span>What I Was Supposed To Do (Planned):</span>
+                    <span>What I Was Supposed To Do (Planned)<span className="required-star">*</span>:</span>
                   </label>
                   <input
                     type="text"
@@ -778,7 +778,7 @@ export function DeviationsPage() {
                 <div className="deviation-compare-actual">
                   <label className="flex items-center gap-2 text-xs font-extrabold text-amber-500">
                     <AlertTriangle size={15} />
-                    <span>What I Actually Did Instead (The Mistake):</span>
+                    <span>What I Actually Did Instead (The Mistake)<span className="required-star">*</span>:</span>
                   </label>
                   <input
                     type="text"
@@ -949,7 +949,7 @@ export function DeviationsPage() {
                 <div>
                   <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                     <Calendar size={13} color="var(--primary-color)" />
-                    <span>New Rescheduled Date</span>
+                    <span>New Rescheduled Date<span className="required-star">*</span></span>
                   </label>
                   <input
                     type="date"
@@ -964,7 +964,7 @@ export function DeviationsPage() {
                   <div>
                     <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                       <Clock size={13} color="var(--primary-color)" />
-                      <span>New Start Time</span>
+                      <span>New Start Time<span className="required-star">*</span></span>
                     </label>
                     <input
                       type="time"
@@ -977,7 +977,7 @@ export function DeviationsPage() {
                   <div>
                     <label className="deviation-label-with-icon deviation-label-with-icon--sm">
                       <Clock size={13} color="var(--primary-color)" />
-                      <span>New End Time</span>
+                      <span>New End Time<span className="required-star">*</span></span>
                     </label>
                     <input
                       type="time"

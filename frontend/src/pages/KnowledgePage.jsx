@@ -1264,7 +1264,7 @@ export function KnowledgePage() {
         {/* Title, Chain & Tags Strip */}
         <div className="kb-editor-meta-strip">
           <div>
-            <label className="kb-editor-field-label">Lesson Title*</label>
+            <label className="kb-editor-field-label">Lesson Title<span className="required-star">*</span></label>
             <input
               type="text"
               required
@@ -2519,8 +2519,9 @@ export function KnowledgePage() {
               <div className="modal-body flex flex-col gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-secondary mb-1">
-                    {modalMode === 'folder' ? 'Folder Name*' : modalMode === 'table' ? 'Table Name*' : 'Lesson Title*'}
-                                      </label>
+                    {modalMode === 'folder' ? 'Folder Name' : modalMode === 'table' ? 'Table Name' : 'Lesson Title'}
+                    {modalMode !== 'table' && <span className="required-star">*</span>}
+                  </label>
                   <input
                     type="text"
                     required={modalMode !== 'table'}
@@ -2540,7 +2541,7 @@ export function KnowledgePage() {
                 {modalMode === 'lesson' && (
                   <div>
                     <label className="block text-xs font-bold text-secondary mb-1">
-                      Lesson Content / Notes *
+                      Lesson Content / Notes <span className="required-star">*</span>
                     </label>
                     <textarea
                       rows={7}
@@ -2828,11 +2829,12 @@ export function KnowledgePage() {
                 <div>
                   <label className="block text-xs font-bold text-secondary mb-1">
                     {editModalItem.type === 'folder'
-                      ? 'Folder Name*'
+                      ? 'Folder Name'
                       : editModalItem.type === 'table'
-                      ? 'Table Name*'
-                      : 'Lesson Title*'}
-                                      </label>
+                      ? 'Table Name'
+                      : 'Lesson Title'}
+                    {editModalItem.type !== 'table' && <span className="required-star">*</span>}
+                  </label>
                   <input
                     type="text"
                     required={editModalItem.type !== 'table'}

@@ -592,9 +592,15 @@ html.dark-mode .modal-overlay,
   max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   animation: modalCardSpringIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-card::-webkit-scrollbar {
+  display: none;
 }
 
 .modal-header {

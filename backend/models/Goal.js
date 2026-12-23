@@ -17,9 +17,13 @@ module.exports = (sequelize) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      startDate: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       targetDate: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
       progress: {
         type: DataTypes.INTEGER,

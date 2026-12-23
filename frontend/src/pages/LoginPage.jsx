@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Calendar,
   ArrowRight,
-  Briefcase,
 } from 'lucide-react';
 import '../styles/pages/login-page.css';
 
@@ -28,7 +27,6 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [title, setTitle] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,7 +94,6 @@ export function LoginPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        title: title.trim() || undefined,
       });
       setIsSubmitting(false);
 
@@ -197,53 +194,31 @@ export function LoginPage() {
         {/* Form Fields */}
         <form onSubmit={handleSubmit} className="login-page-form">
           {activeTab === 'signup' && (
-            <>
-              <div>
-                <label className="login-page-label">
-                  Full Name
-                </label>
-                <div className="login-page-input-wrap">
-                  <User
-                    size={15}
-                    color="#64748B"
-                    className="login-page-input-icon"
-                  />
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter name"
-                    required
-                    className="login-page-input"
-                  />
-                </div>
+            <div>
+              <label className="login-page-label">
+                Full Name<span className="required-star">*</span>
+              </label>
+              <div className="login-page-input-wrap">
+                <User
+                  size={15}
+                  color="#64748B"
+                  className="login-page-input-icon"
+                />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter name"
+                  required
+                  className="login-page-input"
+                />
               </div>
-
-              <div>
-                <label className="login-page-label">
-                  Role (Optional)
-                </label>
-                <div className="login-page-input-wrap">
-                  <Briefcase
-                    size={15}
-                    color="#64748B"
-                    className="login-page-input-icon"
-                  />
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Enter role"
-                    className="login-page-input"
-                  />
-                </div>
-              </div>
-            </>
+            </div>
           )}
 
           <div>
             <label className="login-page-label">
-              Email Address
+              Email Address<span className="required-star">*</span>
             </label>
             <div className="login-page-input-wrap">
               <Mail
@@ -268,7 +243,7 @@ export function LoginPage() {
 
           <div>
             <label className="login-page-label">
-              Password
+              Password<span className="required-star">*</span>
             </label>
             <div className="login-page-input-wrap">
               <Lock

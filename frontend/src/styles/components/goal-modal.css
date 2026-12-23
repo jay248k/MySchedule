@@ -33,12 +33,18 @@
 .goal-modal-tasks-list {
   max-height: 140px;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.goal-modal-tasks-list::-webkit-scrollbar {
+  display: none;
 }
 
 .goal-modal-task-item {
@@ -61,4 +67,16 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.goal-modal-footer {
+  padding: 18px 24px;
+  gap: 14px;
+  justify-content: flex-end;
+}
+
+.goal-modal-btn {
+  min-width: 116px;
+  padding: 10px 20px;
+  justify-content: center;
 }

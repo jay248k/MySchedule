@@ -772,7 +772,7 @@ export function HabitsPage() {
               {/* Habit Name */}
               <div className="form-group">
                 <label className="form-label">
-                  Habit Name*
+                  Habit Name<span className="required-star">*</span>
                 </label>
                 <input
                   type="text"

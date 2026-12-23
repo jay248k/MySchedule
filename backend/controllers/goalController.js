@@ -56,16 +56,13 @@ exports.getGoalById = async (req, res, next) => {
 
 exports.createGoal = async (req, res, next) => {
   try {
-    const { id, title, description, targetDate, progress, status, category, relatedTaskIds } = req.body;
+    const { id, title, description, startDate, targetDate, progress, status, category, relatedTaskIds } = req.body;
 
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, message: 'Goal title is required' });
     }
     if (title.trim().length > 255) {
       return res.status(400).json({ success: false, message: 'Goal title cannot exceed 255 characters' });
-    }
-    if (!targetDate) {
-      return res.status(400).json({ success: false, message: 'Target date is required' });
     }
 
     let validProgress = 0;
@@ -81,7 +78,8 @@ exports.createGoal = async (req, res, next) => {
       id: id || undefined,
       title: title.trim(),
       description: description ? description.trim() : null,
-      targetDate,
+      startDate: startDate || null,
+      targetDate: targetDate || null,
       progress: validProgress,
       status: status || (validProgress >= 100 ? 'completed' : 'in-progress'),
       category: category || null,
@@ -125,6 +123,7 @@ exports.bulkCreateGoals = async (req, res, next) => {
         id: item.id || undefined,
         title: item.title.trim(),
         description: item.description ? item.description.trim() : null,
+        startDate: item.startDate || null,
         targetDate: item.targetDate || today,
         progress: validProgress,
         status: status,
@@ -165,7 +164,7 @@ exports.updateGoal = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Goal not found' });
     }
 
-    const { title, description, targetDate, progress, status, category, relatedTaskIds } = req.body;
+    const { title, description, startDate, targetDate, progress, status, category, relatedTaskIds } = req.body;
 
     let finalTitle = goal.title;
     if (title !== undefined) {
@@ -191,6 +190,7 @@ exports.updateGoal = async (req, res, next) => {
     await goal.update({
       title: finalTitle,
       description: description !== undefined ? (description ? description.trim() : null) : goal.description,
+      startDate: startDate !== undefined ? (startDate || null) : goal.startDate,
       targetDate: targetDate !== undefined ? targetDate : goal.targetDate,
       progress: finalProgress,
       status: status !== undefined ? status : (finalProgress >= 100 ? 'completed' : goal.status),

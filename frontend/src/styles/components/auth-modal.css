@@ -168,10 +168,12 @@
 
 .auth-modal-input-icon {
   position: absolute;
-  left: 12px;
+  left: 13px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted, #64748b);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .auth-modal-input-icon--error {
@@ -180,7 +182,7 @@
 
 .auth-modal-input {
   width: 100%;
-  padding: 11px 14px 11px 40px;
+  padding: 11px 14px 11px 40px !important;
   border-radius: 10px;
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
   background: var(--input-bg, rgba(0, 0, 0, 0.2));
@@ -192,7 +194,7 @@
 }
 
 .auth-modal-input--password {
-  padding: 11px 40px 11px 40px;
+  padding: 11px 40px 11px 40px !important;
 }
 
 .auth-modal-input--error {

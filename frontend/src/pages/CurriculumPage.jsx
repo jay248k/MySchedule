@@ -1263,7 +1263,7 @@ export function CurriculumPage() {
             </div>
             <form onSubmit={handlePlanSubmit}>
               <div className="form-group">
-                <label>Title *</label>
+                <label>Title<span className="required-star">*</span></label>
                 <input type="text" value={planForm.title} onChange={e => setPlanForm({...planForm, title: e.target.value})} required />
               </div>
               <div className="form-group">
@@ -1375,7 +1375,7 @@ export function CurriculumPage() {
             <form onSubmit={handleSectionSubmit}>
               <input type="hidden" value={sectionForm.planId || selectedPlan?.id} onChange={e => setSectionForm({...sectionForm, planId: e.target.value})} />
               <div className="form-group">
-                <label>Title *</label>
+                <label>Title<span className="required-star">*</span></label>
                 <input type="text" value={sectionForm.title} onChange={e => setSectionForm({...sectionForm, title: e.target.value})} required />
               </div>
               <div className="form-group">
@@ -1404,7 +1404,7 @@ export function CurriculumPage() {
             </div>
             <form onSubmit={handleSubsectionSubmit}>
               <div className="form-group">
-                <label>Title *</label>
+                <label>Title<span className="required-star">*</span></label>
                 <input type="text" value={subsectionForm.title} onChange={e => setSubsectionForm({...subsectionForm, title: e.target.value})} required />
               </div>
               <div className="form-group">
@@ -1413,7 +1413,7 @@ export function CurriculumPage() {
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Section ID *</label>
+                  <label>Section ID<span className="required-star">*</span></label>
                   <input type="text" value={subsectionForm.sectionId} onChange={e => setSubsectionForm({...subsectionForm, sectionId: e.target.value})} required />
                 </div>
                 <div className="form-group">
@@ -1439,7 +1439,7 @@ export function CurriculumPage() {
             </div>
             <form onSubmit={handleTopicSubmit}>
               <div className="form-group">
-                <label>Title *</label>
+                <label>Title<span className="required-star">*</span></label>
                 <input type="text" value={topicForm.title} onChange={e => setTopicForm({...topicForm, title: e.target.value})} required />
               </div>
               <div className="form-group">
@@ -1448,7 +1448,7 @@ export function CurriculumPage() {
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Subsection ID *</label>
+                  <label>Subsection ID<span className="required-star">*</span></label>
                   <input type="text" value={topicForm.subsectionId} onChange={e => setTopicForm({...topicForm, subsectionId: e.target.value})} required />
                 </div>
                 <div className="form-group">
@@ -1474,7 +1474,7 @@ export function CurriculumPage() {
             </div>
             <form onSubmit={handleSubtopicSubmit}>
               <div className="form-group">
-                <label>Title *</label>
+                <label>Title<span className="required-star">*</span></label>
                 <input type="text" value={subtopicForm.title} onChange={e => setSubtopicForm({...subtopicForm, title: e.target.value})} required />
               </div>
               <div className="form-group">
@@ -1483,7 +1483,7 @@ export function CurriculumPage() {
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Topic ID *</label>
+                  <label>Topic ID<span className="required-star">*</span></label>
                   <input type="text" value={subtopicForm.topicId} onChange={e => setSubtopicForm({...subtopicForm, topicId: e.target.value})} required />
                 </div>
                 <div className="form-group">

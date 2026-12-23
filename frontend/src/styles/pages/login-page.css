@@ -135,14 +135,16 @@
 
 .login-page-input-icon {
   position: absolute;
-  left: 11px;
+  left: 13px;
   top: 50%;
   transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .login-page-input {
   width: 100%;
-  padding: 9px 12px 9px 34px;
+  padding: 10px 12px 10px 38px !important;
   background-color: #070D18;
   border: 1px solid #334155;
   border-radius: 8px;
@@ -154,7 +156,7 @@
 }
 
 .login-page-input--password {
-  padding: 9px 36px 9px 34px;
+  padding: 10px 38px 10px 38px !important;
 }
 
 .login-page-input--error {

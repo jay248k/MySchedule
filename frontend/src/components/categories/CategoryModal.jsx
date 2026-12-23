@@ -93,7 +93,7 @@ export function CategoryModal() {
 
             <div className="form-group">
               <label className="form-label">
-                Category Name*
+                Category Name<span className="required-star">*</span>
               </label>
               <input
                 type="text"

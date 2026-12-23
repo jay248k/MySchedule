@@ -93,7 +93,7 @@ export function EventModal() {
 
             <div className="form-group">
               <label className="form-label">
-                Event Title*
+                Event Title<span className="required-star">*</span>
               </label>
               <input
                 type="text"
@@ -122,7 +122,7 @@ export function EventModal() {
               <div className="form-group">
                 <label className="form-label">
                   <Calendar size={14} className="event-modal-label-icon" />
-                  Date
+                  Date<span className="required-star">*</span>
                 </label>
                 <input
                   type="date"

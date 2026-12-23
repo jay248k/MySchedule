@@ -780,7 +780,7 @@ export function WorkTracker() {
                                   <div>
                                     <label className="wt-modal-label">
                                       <Calendar size={13} className="wt-icon-primary" />
-                                      <span>Date:</span>
+                                      <span>Date<span className="required-star">*</span>:</span>
                                     </label>
                                     <input
                                       type="date"
@@ -795,7 +795,7 @@ export function WorkTracker() {
                                     <div>
                                       <label className="wt-modal-label">
                                         <Clock size={13} className="wt-icon-emerald" />
-                                        <span>Start Time:</span>
+                                        <span>Start Time<span className="required-star">*</span>:</span>
                                       </label>
                                       <input
                                         type="time"
@@ -808,7 +808,7 @@ export function WorkTracker() {
                                     <div>
                                       <label className="wt-modal-label">
                                         <Clock size={13} className="wt-icon-amber" />
-                                        <span>End Time:</span>
+                                        <span>End Time<span className="required-star">*</span>:</span>
                                       </label>
                                       <input
                                         type="time"
@@ -823,7 +823,7 @@ export function WorkTracker() {
                                   <div>
                                     <label className="wt-modal-label">
                                       <Timer size={13} className="wt-icon-emerald" />
-                                      <span>Duration (Minutes):</span>
+                                      <span>Duration (Minutes)<span className="required-star">*</span>:</span>
                                     </label>
                                     <input
                                       type="number"
@@ -971,7 +971,7 @@ export function WorkTracker() {
                                   <div>
                                     <label className="wt-modal-label">
                                       <Coffee size={13} className="wt-icon-amber" />
-                                      <span>Stop Reason:</span>
+                                      <span>Stop Reason<span className="required-star">*</span>:</span>
                                     </label>
 
                                     {/* Quick Presets */}

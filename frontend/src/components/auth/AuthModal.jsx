@@ -236,7 +236,7 @@ export function AuthModal() {
           {authModalTab === 'signup' && (
             <div>
               <label className="auth-modal-label">
-                Full Name*
+                Full Name<span className="required-star">*</span>
               </label>
               <div className="auth-modal-input-wrap">
                 <User
@@ -258,7 +258,7 @@ export function AuthModal() {
           {/* Email Address */}
           <div>
             <label className="auth-modal-label">
-              Email Address*
+              Email Address<span className="required-star">*</span>
             </label>
             <div className="auth-modal-input-wrap">
               <Mail
@@ -305,7 +305,7 @@ export function AuthModal() {
           <div>
             <div className="auth-modal-label-row">
               <label className="auth-modal-label--inline">
-                Password*
+                Password<span className="required-star">*</span>
               </label>
               {authModalTab === 'signup' && (
                 <span className="auth-modal-hint">min 6 characters</span>
