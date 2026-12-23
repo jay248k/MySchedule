@@ -19,9 +19,10 @@ const resolveApiBaseUrl = () => {
   }
   const envUrl = import.meta.env.VITE_API_URL;
   if (envUrl) {
-    return envUrl.replace(/\/+$/, '');
+    const clean = envUrl.trim().replace(/\/+$/, '');
+    return clean.endsWith('/api') ? clean : `${clean}/api`;
   }
-  return 'http://localhost:5000/api';
+  return 'https://myschedule-ieyv.onrender.com/api';
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();
