@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { cookieUtils, purgeLegacyLocalStorage } from '../utils/cookieUtils';
+import { enqueueKeyedMutation, getMutationKeyFromUrl } from '../utils/mutationQueue';
 
 // Smart Base URL resolver: prioritize local development server on port 5000
 const resolveApiBaseUrl = () => {
@@ -78,6 +79,14 @@ apiClient.interceptors.response.use(
     return Promise.reject(customError);
   }
 );
+
+// Automatically queue all mutating API calls (POST, PUT, PATCH, DELETE) per resource key
+// so rapid repeated clicks never execute out of order or race on the backend.
+['post', 'put', 'patch', 'delete'].forEach((method) => {
+  const original = apiClient[method].bind(apiClient);
+  apiClient[method] = (url, ...args) =>
+    enqueueKeyedMutation(getMutationKeyFromUrl(url), () => original(url, ...args));
+});
 
 /**
  * Modular API service using Axios

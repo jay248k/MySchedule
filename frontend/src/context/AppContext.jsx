@@ -52,6 +52,7 @@ import { applyThemeToDocument } from '../utils/themeUtils';
 import { storageService } from '../services/storageService';
 import { api, API_BASE_URL } from '../services/api';
 import { purgeLegacyLocalStorage } from '../utils/cookieUtils';
+import { enqueueKeyedMutation } from '../utils/mutationQueue';
 
 const AppContext = createContext(null);
 
@@ -713,7 +714,7 @@ export function AppProvider({ children }) {
         message: 'Changes saved successfully.',
       });
       try {
-        await api.updateTask(taskId, updates);
+        await enqueueKeyedMutation(`task:${taskId}`, () => api.updateTask(taskId, updates));
       } catch (err) {
         const errorMsg = err?.response?.data?.message;
         if (errorMsg) {
@@ -775,12 +776,10 @@ export function AppProvider({ children }) {
         message: `"${target?.title || 'Task'}"`,
       });
 
-      // 3. Asynchronous backend persistence
-      try {
-        await api.toggleTaskComplete(taskId);
-      } catch (err) {
+      // 3. Sequential keyed backend persistence
+      enqueueKeyedMutation(`task:${taskId}`, () => api.toggleTaskComplete(taskId)).catch((err) => {
         console.warn('Backend task toggle failed:', err);
-      }
+      });
     },
     [tasks, dispatch, showToast]
   );
@@ -788,15 +787,15 @@ export function AppProvider({ children }) {
   const moveTaskSlot = useCallback(
     async (payload) => {
       dispatch(moveTaskSlotAction(payload));
-      try {
-        await api.updateTask(payload.taskId, {
+      enqueueKeyedMutation(`task:${payload.taskId}`, () =>
+        api.updateTask(payload.taskId, {
           date: payload.newDate,
           startTime: payload.newStartTime,
           endTime: payload.newEndTime,
-        });
-      } catch (err) {
+        })
+      ).catch((err) => {
         console.warn('Backend move task failed:', err);
-      }
+      });
     },
     [dispatch]
   );
@@ -878,11 +877,9 @@ export function AppProvider({ children }) {
   const updateGoal = useCallback(
     async (goalId, updates) => {
       dispatch(updateGoalAction({ id: goalId, ...updates }));
-      try {
-        await api.updateGoal(goalId, updates);
-      } catch (err) {
+      enqueueKeyedMutation(`goal:${goalId}`, () => api.updateGoal(goalId, updates)).catch((err) => {
         console.warn('Backend goal update failed:', err);
-      }
+      });
       showToast({
         type: 'info',
         title: 'Goal Updated',

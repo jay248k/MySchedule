@@ -71,7 +71,7 @@ export function formatComprehensiveDailyReport({
     }, 0);
     calculatedHours = Number(Math.min(8.0, Math.max(1.0, est)).toFixed(1));
   } else {
-    calculatedHours = 7.0;
+    calculatedHours = 0;
   }
 
   // 3. Category Distribution
@@ -95,32 +95,45 @@ export function formatComprehensiveDailyReport({
   const completionRate = dayTasks.length > 0 ? Math.round((doneTasks.length / dayTasks.length) * 100) : (doneTasks.length > 0 ? 100 : 0);
   const dateHeader = formattedDateStr || targetDate;
 
-  // 5. Short & Sweet Completed Bullets
-  const completedBullets = doneTasks.length > 0
-    ? doneTasks.map((t) => {
-        const time = t.startTime ? ` (${t.startTime}${t.endTime ? `–${t.endTime}` : ''})` : '';
-        return `• ${t.title}${time}`;
-      }).join('\n')
-    : '• No tasks completed yet.';
+  const formatTaskLine = (t) => {
+    const cat = categories.find((c) => c.id === t.categoryId)?.name;
+    const catSuffix = cat ? ` [${cat}]` : '';
+    const time = t.startTime ? ` (${t.startTime}${t.endTime ? `–${t.endTime}` : ''})` : '';
+    return `• ${t.title}${time}${catSuffix}`;
+  };
 
-  // 6. Short & Sweet Pending Bullets
+  // 5. Completed & Pending Bullets
+  const completedBullets = dayTasks.length === 0
+    ? '• No tasks for today.'
+    : doneTasks.length > 0
+      ? doneTasks.map(formatTaskLine).join('\n')
+      : '• No tasks completed yet.';
+
   const pendingBullets = pendingTasks.length > 0
-    ? pendingTasks.map((t) => {
-        const time = t.startTime ? ` (${t.startTime}${t.endTime ? `–${t.endTime}` : ''})` : '';
-        return `• ${t.title}${time}`;
-      }).join('\n')
+    ? pendingTasks.map(formatTaskLine).join('\n')
     : '';
 
-  // 7. Short & Sweet Standup Report Body
-  const sections = [
-    `📊 Daily Summary — ${dateHeader}`,
-    `Done: ${doneTasks.length}/${dayTasks.length} (${completionRate}%) | Pending: ${pendingTasks.length} | Focus: ${calculatedHours} hrs`,
-    `\n✅ Completed (${doneTasks.length}):\n${completedBullets}`,
-    pendingBullets ? `\n⏳ Pending (${pendingTasks.length}):\n${pendingBullets}` : null,
-    deviationLines.length > 0 ? `\n⚠️ Deviations (${deviationLines.length}):\n${deviationLines.join('\n')}` : null,
-  ];
-
-  const autoReportText = sections.filter(Boolean).join('\n');
+  // 6. Build Structured Daily Report Body
+  let autoReportText = '';
+  if (dayTasks.length === 0) {
+    const noTaskSections = [
+      `📊 Daily Work Report — ${dateHeader}`,
+      `No tasks scheduled for today.`,
+      sessionLines.length > 0 ? `\n⏱️ Work Timer (${calculatedHours} hrs):\n${sessionLines.join('\n')}` : null,
+      deviationLines.length > 0 ? `\n⚠️ Deviations (${deviationLines.length}):\n${deviationLines.join('\n')}` : null,
+    ];
+    autoReportText = noTaskSections.filter(Boolean).join('\n');
+  } else {
+    const sections = [
+      `📊 Daily Summary — ${dateHeader}`,
+      `Done: ${doneTasks.length}/${dayTasks.length} (${completionRate}%) | Pending: ${pendingTasks.length} | Focus: ${calculatedHours} hrs`,
+      `\n✅ Completed (${doneTasks.length}):\n${completedBullets}`,
+      pendingBullets ? `\n⏳ Pending (${pendingTasks.length}):\n${pendingBullets}` : null,
+      sessionLines.length > 0 ? `\n⏱️ Work Timer (${calculatedHours} hrs):\n${sessionLines.join('\n')}` : null,
+      deviationLines.length > 0 ? `\n⚠️ Deviations (${deviationLines.length}):\n${deviationLines.join('\n')}` : null,
+    ];
+    autoReportText = sections.filter(Boolean).join('\n');
+  }
 
   return {
     autoReportText,
@@ -130,9 +143,11 @@ export function formatComprehensiveDailyReport({
     totalCount: dayTasks.length,
     pendingCount: pendingTasks.length,
     completionRate,
-    highlights: doneTasks.length > 0
-      ? `Completed ${doneTasks.length}/${dayTasks.length} tasks (${completionRate}%).`
-      : `${pendingTasks.length} task(s) in queue.`,
+    highlights: dayTasks.length === 0
+      ? 'No tasks for today.'
+      : doneTasks.length > 0
+        ? `Completed ${doneTasks.length}/${dayTasks.length} tasks (${completionRate}%).`
+        : `${pendingTasks.length} task(s) in queue.`,
     blockers: deviationLines.length > 0 ? `${deviationLines.length} deviation(s) logged.` : 'None.',
     mood: doneTasks.length >= Math.ceil(dayTasks.length * 0.7) && dayTasks.length > 0 ? 'fire' : 'rocket',
   };

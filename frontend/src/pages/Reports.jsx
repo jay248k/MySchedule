@@ -457,6 +457,7 @@ export function Reports() {
       title: 'Daily Report Saved',
       message: `Report for ${formattedSelectedDay} saved successfully!`,
     });
+    navigate('/archive');
   };
 
   // Auto-Generate & Submit Today's Work Report with Work Timers and Completed Works
@@ -483,7 +484,9 @@ export function Reports() {
       ? (currentLiveWorkSeconds || 0) / 3600 : 0;
     const totalWorkHours = (totalTimerHours + activeSessionHours).toFixed(1);
 
-    const enhancedMessage = `✅ Completed: ${doneTasks.length} | ⏳ Pending: ${pendingTasks.length} | ⏱️ Work Timer: ${totalWorkHours} hrs`;
+    const enhancedMessage = dayTasks.length === 0
+      ? (Number(totalWorkHours) > 0 ? `No tasks for today | ⏱️ Work Timer: ${totalWorkHours} hrs` : 'No tasks for today.')
+      : `✅ Completed: ${doneTasks.length} | ⏳ Pending: ${pendingTasks.length} | ⏱️ Work Timer: ${totalWorkHours} hrs`;
 
     setReportingTime(nowTimeStr);
     setDailyReportText(generated.autoReportText);
@@ -512,7 +515,9 @@ export function Reports() {
       showToast({
         type: 'success',
         title: 'Report Auto-Generated & Submitted! 🚀',
-        message: `Submitted report for ${formatDate(targetDate)} — ${doneTasks.length}/${dayTasks.length} done | ${totalWorkHours} hrs tracked`,
+        message: dayTasks.length === 0
+          ? `Submitted report for ${formatDate(targetDate)} — No tasks for today`
+          : `Submitted report for ${formatDate(targetDate)} — ${doneTasks.length}/${dayTasks.length} done | ${totalWorkHours} hrs tracked`,
       });
     } else {
       showToast({

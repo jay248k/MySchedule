@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { enqueueKeyedMutation } from '../utils/mutationQueue';
 import * as XLSX from 'xlsx';
 import {
   BookOpen,
@@ -502,9 +503,10 @@ export function CurriculumPage() {
       return sub;
     });
 
-  const handleToggleTopicComplete = async (topic) => {
+  const handleToggleTopicComplete = (topic) => {
     const nextVal = !topic.isCompleted;
     const prevHierarchy = planHierarchy;
+    const planId = selectedPlan?.id;
     setPlanHierarchy((prev) =>
       prev
         ? {
@@ -527,18 +529,25 @@ export function CurriculumPage() {
           }
         : prev
     );
-    try {
-      await api.toggleTopicComplete(topic.id, nextVal);
-      fetchPlanHierarchy(selectedPlan.id, { silent: true });
-    } catch (err) {
-      setPlanHierarchy(prevHierarchy);
-      showToast({ type: 'danger', title: 'Error', message: err.message });
-    }
+    enqueueKeyedMutation(
+      `curriculum:${planId || 'plan'}`,
+      () => api.toggleTopicComplete(topic.id, nextVal),
+      {
+        onSettled: () => {
+          if (planId) fetchPlanHierarchy(planId, { silent: true });
+        },
+        onError: (err) => {
+          setPlanHierarchy(prevHierarchy);
+          showToast({ type: 'danger', title: 'Error', message: err.message });
+        },
+      }
+    ).catch(() => {});
   };
 
-  const handleToggleSubtopicComplete = async (subtopic) => {
+  const handleToggleSubtopicComplete = (subtopic) => {
     const nextVal = !subtopic.isCompleted;
     const prevHierarchy = planHierarchy;
+    const planId = selectedPlan?.id;
     setPlanHierarchy((prev) =>
       prev
         ? {
@@ -558,13 +567,19 @@ export function CurriculumPage() {
           }
         : prev
     );
-    try {
-      await api.toggleSubtopicComplete(subtopic.id, nextVal);
-      fetchPlanHierarchy(selectedPlan.id, { silent: true });
-    } catch (err) {
-      setPlanHierarchy(prevHierarchy);
-      showToast({ type: 'danger', title: 'Error', message: err.message });
-    }
+    enqueueKeyedMutation(
+      `curriculum:${planId || 'plan'}`,
+      () => api.toggleSubtopicComplete(subtopic.id, nextVal),
+      {
+        onSettled: () => {
+          if (planId) fetchPlanHierarchy(planId, { silent: true });
+        },
+        onError: (err) => {
+          setPlanHierarchy(prevHierarchy);
+          showToast({ type: 'danger', title: 'Error', message: err.message });
+        },
+      }
+    ).catch(() => {});
   };
 
   const handleDeleteSubtopic = async (subtopicId) => {

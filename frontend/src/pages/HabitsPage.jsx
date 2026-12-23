@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { enqueueKeyedMutation } from '../utils/mutationQueue';
 import {
   Flame,
   Plus,
@@ -265,7 +266,7 @@ export function HabitsPage() {
   };
 
   // Toggle single date for a habit
-  const handleToggleDate = async (habitId, dateStr) => {
+  const handleToggleDate = (habitId, dateStr) => {
     // Optimistic UI update
     setHabits((prev) =>
       prev.map((h) => {
@@ -289,18 +290,23 @@ export function HabitsPage() {
       })
     );
 
-    try {
-      const res = await api.toggleHabitDate(habitId, { date: dateStr, today: todayDateStr });
-      if (res?.data) {
-        // Sync with exact backend recalculated streaks
-        setHabits((prev) =>
-          prev.map((h) => (h.id === habitId ? { ...h, ...res.data } : h))
-        );
+    enqueueKeyedMutation(
+      `habit:${habitId}`,
+      () => api.toggleHabitDate(habitId, { date: dateStr, today: todayDateStr }),
+      {
+        onSettled: (res) => {
+          if (res?.data) {
+            setHabits((prev) =>
+              prev.map((h) => (h.id === habitId ? { ...h, ...res.data } : h))
+            );
+          }
+        },
+        onError: () => {
+          showToast({ type: 'danger', title: 'Error', message: 'Failed to update habit date.' });
+          fetchHabits();
+        },
       }
-    } catch (err) {
-      showToast({ type: 'danger', title: 'Error', message: 'Failed to update habit date.' });
-      fetchHabits(); // Rollback
-    }
+    ).catch(() => {});
   };
 
   // Open Add Modal
