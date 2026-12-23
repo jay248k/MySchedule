@@ -10,6 +10,7 @@
     "migrate:undo": "sequelize-cli db:migrate:undo",
     "migrate:undo:all": "sequelize-cli db:migrate:undo:all",
     "seed": "node seeders/seedRunner.js",
+    "seed:generate": "node scripts/generateSystemSeeder.js",
     "seed:clean": "node seeders/seedRunner.js --clean",
     "seed:undo": "node seeders/seedRunner.js --undo",
     "test:db": "node -e \"require('./config/database').testConnection()\"",
