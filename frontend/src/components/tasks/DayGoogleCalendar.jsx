@@ -481,6 +481,7 @@ export function DayGoogleCalendar({
             const effectiveStatus = isEvent ? 'scheduled' : getEffectiveStatus(item);
             const isCompleted = !isEvent && effectiveStatus === 'completed';
             const isOverdue = !isEvent && effectiveStatus === 'overdue';
+            const isRescheduledOut = !isEvent && (item.rescheduledToMappings?.length > 0);
 
             const isBeingResized = resizingItem?.id === item.id;
             const activeStartMins = isBeingResized ? resizingItem.startMins : item.startMins;
@@ -548,7 +549,7 @@ export function DayGoogleCalendar({
 
                 {/* Line 1: Checkbox + Full Width Title - Perfectly Centered */}
                 <div className="gcal-block-header">
-                  {!isEvent && (
+                  {!isEvent && !isRescheduledOut && (
                     <button
                       type="button"
                       className={`gcal-card-check gcal-card-check--sized ${isCompleted ? 'checked' : ''}`}
@@ -567,6 +568,20 @@ export function DayGoogleCalendar({
                   >
                     {item.title}
                   </span>
+
+                  {!isEvent && !isCompleted && !isRescheduledOut && (
+                    <button
+                      type="button"
+                      className="gcal-reschedule-r-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openModal('reschedule', item);
+                      }}
+                      title="Reschedule task"
+                    >
+                      R
+                    </button>
+                  )}
                 </div>
 
                 {/* Line 2: Time Range Display (Only when height allows) */}
@@ -575,6 +590,27 @@ export function DayGoogleCalendar({
                     {timeDisplay}
                   </div>
                 )}
+
+                {!isEvent && (item.rescheduledToMappings?.length > 0 || item.rescheduledFromMappings?.length > 0) && blockHeight >= 52 && (() => {
+                  const toList = item.rescheduledToMappings || [];
+                  const fromList = item.rescheduledFromMappings || [];
+                  const latestTo = toList[toList.length - 1]?.reschedule;
+                  const latestFrom = fromList[fromList.length - 1]?.reschedule;
+                  return (
+                    <>
+                      {latestTo && (
+                        <div className="gcal-reschedule-badge">
+                          {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}{latestTo.newStartTime ? ` ${latestTo.newStartTime}` : ''}
+                        </div>
+                      )}
+                      {latestFrom && (
+                        <div className="gcal-reschedule-badge">
+                          Rescheduled from {latestFrom.previousDate}{latestFrom.previousStartTime ? ` ${latestFrom.previousStartTime}` : ''}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Line 3: Category & Priority Badges */}
                 {blockHeight >= 56 && (

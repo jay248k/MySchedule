@@ -100,6 +100,16 @@ module.exports = (sequelize) => {
       foreignKey: 'userId',
       as: 'user',
     });
+    if (models.TaskRescheduleMapping) {
+      Task.hasMany(models.TaskRescheduleMapping, {
+        foreignKey: 'previousTaskId',
+        as: 'rescheduledToMappings',
+      });
+      Task.hasMany(models.TaskRescheduleMapping, {
+        foreignKey: 'newTaskId',
+        as: 'rescheduledFromMappings',
+      });
+    }
   };
 
   return Task;

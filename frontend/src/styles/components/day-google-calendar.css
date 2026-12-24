@@ -335,3 +335,49 @@
   border-radius: 3px;
   white-space: nowrap;
 }
+
+.gcal-reschedule-r-btn {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.45);
+  color: #FFFFFF;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.gcal-task-block:hover .gcal-reschedule-r-btn,
+.gcal-reschedule-r-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.gcal-reschedule-r-btn:hover {
+  background: #3B82F6;
+  border-color: #FFFFFF;
+}
+
+.gcal-reschedule-badge {
+  margin-top: 2px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.45);
+  color: #E2E8F0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

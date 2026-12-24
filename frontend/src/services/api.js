@@ -137,6 +137,7 @@ export const api = {
     apiClient.post('/tasks/bulk', Array.isArray(payload) ? { tasks: payload } : payload),
   updateTask: (id, payload) => apiClient.put(`/tasks/${id}`, payload),
   toggleTaskComplete: (id) => apiClient.patch(`/tasks/${id}/toggle-complete`),
+  rescheduleTask: (id, payload) => apiClient.post(`/tasks/${id}/reschedule`, payload),
   deleteTask: (id) => apiClient.delete(`/tasks/${id}`),
 
   // Events

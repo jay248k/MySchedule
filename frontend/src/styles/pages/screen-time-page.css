@@ -215,34 +215,49 @@
 }
 
 .st-entry-card {
-  padding: 15px 18px;
+  padding: 16px 20px;
   border-radius: 14px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-left: 3.5px solid rgba(236, 72, 153, 0.65);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .st-entry-card:hover {
-  box-shadow: var(--shadow-md);
-  border-color: rgba(148, 163, 184, 0.28);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.4);
 }
 
-.st-entry-card--over {
-  border-color: var(--border-color);
-  border-left: 3.5px solid #EF4444;
+.st-expand-arrow-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--page-bg);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
 }
 
-.st-entry-card--over:hover {
-  border-color: rgba(239, 68, 68, 0.32);
-  border-left: 3.5px solid #EF4444;
+.st-expand-arrow-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-.st-entry-card--within {
-  border-left: 3.5px solid #10B981;
+.st-apps-count-btn {
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  transition: border-color 0.15s ease;
+}
+
+.st-apps-count-btn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .st-entry-header {
@@ -605,13 +620,13 @@
 .st-no-apps {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 13px;
-  border-radius: 9px;
-  border: 1px dashed rgba(148, 163, 184, 0.2);
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.22);
   background: rgba(148, 163, 184, 0.03);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 

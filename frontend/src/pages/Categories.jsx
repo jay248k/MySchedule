@@ -19,17 +19,17 @@ import {
 } from 'lucide-react';
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   BarChart,
   Bar,
+  LabelList,
   PieChart,
   Pie,
   Cell,
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   CartesianGrid,
 } from 'recharts';
 import { useApp } from '../context/AppContext';
@@ -37,12 +37,105 @@ import { ProgressBar } from '../components/common/ProgressRing';
 import { CustomSelect } from '../components/common/CustomSelect';
 import '../styles/pages/categories.css';
 
-function CategoryBarTooltip({ active, payload, label }) {
+function TrajectoryTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
+    const completed = payload.find((p) => p.dataKey === 'completed')?.value ?? 0;
+    const pending = payload.find((p) => p.dataKey === 'pending')?.value ?? 0;
+    const total = completed + pending;
     return (
       <div className="categories-tooltip">
-        <div className="categories-tooltip__label">
-          {label}
+        <div className="categories-tooltip__label">{label}</div>
+        <div className="categories-tooltip__list">
+          {payload.map((entry, index) => {
+            const isCompleted = entry.dataKey === 'completed';
+            return (
+              <div key={index} className="categories-tooltip__row">
+                <span className="categories-tooltip__name">
+                  <span
+                    className={`categories-tooltip__dot ${
+                      isCompleted ? 'categories-tooltip__dot--completed' : 'categories-tooltip__dot--pending'
+                    }`}
+                  />
+                  {entry.name}:
+                </span>
+                <strong
+                  className={`categories-tooltip__value ${
+                    isCompleted ? 'categories-tooltip__value--completed' : 'categories-tooltip__value--pending'
+                  }`}
+                >
+                  {entry.value}
+                </strong>
+              </div>
+            );
+          })}
+          <div className="categories-tooltip__row" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 4, marginTop: 2 }}>
+            <span className="categories-tooltip__name">Total:</span>
+            <strong className="categories-tooltip__value">{total}</strong>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+function WorkloadPieTooltip({ active, payload, totalTasksCount }) {
+  if (active && payload && payload.length) {
+    const item = payload[0]?.payload || {};
+    const pct = totalTasksCount > 0 ? Math.round((item.total / totalTasksCount) * 100) : 0;
+    return (
+      <div className="categories-tooltip">
+        <div className="categories-tooltip__label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              backgroundColor: item.color,
+              display: 'inline-block',
+            }}
+          />
+          <span>{item.name}</span>
+        </div>
+        <div className="categories-tooltip__list">
+          <div className="categories-tooltip__row">
+            <span className="categories-tooltip__name">Tasks:</span>
+            <strong className="categories-tooltip__value">{item.total}</strong>
+          </div>
+          <div className="categories-tooltip__row">
+            <span className="categories-tooltip__name">Share:</span>
+            <strong className="categories-tooltip__value" style={{ color: item.color }}>{pct}%</strong>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
+}
+
+function CategoryBarTooltip({ active, payload, label }) {
+  if (active && payload && payload.length) {
+    const row = payload[0]?.payload || {};
+    return (
+      <div className="categories-tooltip">
+        <div className="categories-tooltip__label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {row.color && (
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                backgroundColor: row.color,
+                display: 'inline-block',
+              }}
+            />
+          )}
+          <span>{label}</span>
+          {typeof row.rate === 'number' && (
+            <span style={{ marginLeft: 'auto', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              {row.rate}% done
+            </span>
+          )}
         </div>
         <div className="categories-tooltip__list">
           {payload.map((entry, index) => {
@@ -67,11 +160,38 @@ function CategoryBarTooltip({ active, payload, label }) {
               </div>
             );
           })}
+          {typeof row.total === 'number' && (
+            <div className="categories-tooltip__row" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 4, marginTop: 2 }}>
+              <span className="categories-tooltip__name">Total Tasks:</span>
+              <strong className="categories-tooltip__value">{row.total}</strong>
+            </div>
+          )}
         </div>
       </div>
     );
   }
   return null;
+}
+
+function CategoryXAxisTick({ x, y, payload, data }) {
+  const item = data.find((d) => d.name === payload.value);
+  const dotColor = item?.color || '#3B82F6';
+  const labelText = payload.value?.length > 16 ? `${payload.value.slice(0, 15)}…` : payload.value;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <circle cx={-labelText.length * 3 - 8} cy={14} r={3.5} fill={dotColor} />
+      <text
+        x={0}
+        y={18}
+        textAnchor="middle"
+        fill="var(--text-secondary)"
+        fontSize={11.5}
+        fontWeight={500}
+      >
+        {labelText}
+      </text>
+    </g>
+  );
 }
 
 export function Categories() {
@@ -95,6 +215,7 @@ export function Categories() {
   }, [searchParams]);
   const [viewMode, setViewMode] = useState('both'); // 'both', 'charts', 'cards'
   const [selectedChartCat, setSelectedChartCat] = useState('all');
+  const [trendRange, setTrendRange] = useState('7d'); // '7d', '15d', '1m', '1y'
 
   // Compute category stats
   const categoryStatsData = categories.map((cat) => {
@@ -117,29 +238,54 @@ export function Categories() {
   // Filter non-zero items for Pie Chart
   const pieData = categoryStatsData.filter((c) => c.total > 0);
 
-  // Weekly trend for category
-  const getWeeklyTrendForCategory = (catId) => {
+  // Trajectory trend for category by timeframe ('7d', '15d', '1m', '1y')
+  const getTrendForCategory = (catId, range) => {
     const today = new Date();
-    const days = [];
+    const points = [];
+    const scopedTasks = catId === 'all' ? tasks : tasks.filter((t) => t.categoryId === catId);
 
-    for (let i = 6; i >= 0; i--) {
+    if (range === '1y') {
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const monthPrefix = `${year}-${month}`;
+        const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+
+        const monthTasks = scopedTasks.filter((t) => (t.date || '').startsWith(monthPrefix));
+        const completed = monthTasks.filter((t) => t.status === 'completed').length;
+        const total = monthTasks.length;
+
+        points.push({
+          day: label,
+          date: monthPrefix,
+          total,
+          completed,
+          pending: Math.max(0, total - completed),
+        });
+      }
+      return points;
+    }
+
+    const totalDays = range === '15d' ? 15 : range === '1m' ? 30 : 7;
+    for (let i = totalDays - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       const dateStr = `${year}-${month}-${day}`;
-      const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+      const label =
+        range === '7d'
+          ? d.toLocaleDateString('en-US', { weekday: 'short' })
+          : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-      let dayTasks = tasks.filter((t) => t.date === dateStr);
-      if (catId !== 'all') {
-        dayTasks = dayTasks.filter((t) => t.categoryId === catId);
-      }
+      const dayTasks = scopedTasks.filter((t) => t.date === dateStr);
       const completed = dayTasks.filter((t) => t.status === 'completed').length;
       const total = dayTasks.length;
 
-      days.push({
-        day: dayName,
+      points.push({
+        day: label,
         date: dateStr,
         total,
         completed,
@@ -147,10 +293,16 @@ export function Categories() {
       });
     }
 
-    return days;
+    return points;
   };
 
-  const trendData = getWeeklyTrendForCategory(selectedChartCat);
+  const trendData = getTrendForCategory(selectedChartCat, trendRange);
+  const trendTitleMap = {
+    '7d': 'Weekly Trajectory Trend',
+    '15d': '15-Day Trajectory Trend',
+    '1m': '1-Month Trajectory Trend',
+    '1y': '1-Year Trajectory Trend',
+  };
 
   // Top category with highest volume
   const topVolumeCat = categoryStatsData
@@ -292,79 +444,110 @@ export function Categories() {
                     </div>
                     <div>
                       <h3 className="categories-chart-title">
-                        Weekly Trajectory Trend
+                        {trendTitleMap[trendRange]}
                       </h3>
-                      <p className="categories-chart-subtitle">
-                        Daily completed vs pending tasks{' '}
-                        {selectedChartCat !== 'all'
-                          ? `for ${categories.find((c) => c.id === selectedChartCat)?.name || 'Category'}`
-                          : 'across all categories'}
-                      </p>
                     </div>
                   </div>
 
-                  {/* Themed Custom Filter selector */}
-                  <div className="categories-chart-select">
-                    <CustomSelect
-                      value={selectedChartCat}
-                      onChange={(val) => setSelectedChartCat(val)}
-                      size="sm"
-                      options={[
-                        { value: 'all', label: 'All Categories' },
-                        ...categories.map((c) => ({
-                          value: c.id,
-                          label: c.name,
-                          color: c.color,
-                        })),
-                      ]}
-                    />
+                  <div className="categories-chart-controls">
+                    <div className="categories-bar-legend">
+                      <div className="categories-bar-legend__pill">
+                        <span className="categories-bar-legend__dot categories-bar-legend__dot--completed" />
+                        <span className="categories-legend-text">Completed</span>
+                      </div>
+                      <div className="categories-bar-legend__pill">
+                        <span className="categories-bar-legend__dot categories-bar-legend__dot--pending" />
+                        <span className="categories-legend-text">Pending</span>
+                      </div>
+                    </div>
+
+                    {/* Timeframe Filter selector */}
+                    <div className="categories-chart-select categories-chart-select--range">
+                      <CustomSelect
+                        value={trendRange}
+                        onChange={(val) => setTrendRange(val)}
+                        size="sm"
+                        options={[
+                          { value: '7d', label: 'Last 7 Days' },
+                          { value: '15d', label: 'Last 15 Days' },
+                          { value: '1m', label: 'Last 1 Month' },
+                          { value: '1y', label: 'Last 1 Year' },
+                        ]}
+                      />
+                    </div>
+
+                    {/* Themed Custom Filter selector */}
+                    <div className="categories-chart-select">
+                      <CustomSelect
+                        value={selectedChartCat}
+                        onChange={(val) => setSelectedChartCat(val)}
+                        size="sm"
+                        options={[
+                          { value: 'all', label: 'All Categories' },
+                          ...categories.map((c) => ({
+                            value: c.id,
+                            label: c.name,
+                            color: c.color,
+                          })),
+                        ]}
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <div className="categories-chart-body--line">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={trendData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.15)" />
-                      <XAxis dataKey="day" stroke="var(--text-muted)" fontSize={11} tickLine={false} />
-                      <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} allowDecimals={false} />
+                    <AreaChart data={trendData} margin={{ top: 12, right: 12, left: -18, bottom: 2 }}>
+                      <defs>
+                        <linearGradient id="trendCompletedArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#10B981" stopOpacity={0.38} />
+                          <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                        </linearGradient>
+                        <linearGradient id="trendPendingArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.32} />
+                          <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.1)" />
+                      <XAxis
+                        dataKey="day"
+                        stroke="var(--text-muted)"
+                        fontSize={11}
+                        axisLine={{ stroke: 'rgba(226, 232, 240, 0.12)' }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        stroke="var(--text-muted)"
+                        fontSize={11}
+                        axisLine={false}
+                        tickLine={false}
+                        allowDecimals={false}
+                      />
                       <Tooltip
-                        contentStyle={{
-                          backgroundColor: 'var(--card-bg)',
-                          borderColor: 'var(--border-color)',
-                          borderRadius: '8px',
-                          boxShadow: 'var(--shadow-md)',
-                          fontSize: '0.75rem',
-                          padding: '6px 10px',
-                        }}
+                        content={<TrajectoryTooltip />}
+                        cursor={{ stroke: 'rgba(255, 255, 255, 0.15)', strokeWidth: 1, strokeDasharray: '4 4' }}
                       />
-                      <Legend
-                        wrapperStyle={{ paddingTop: '4px' }}
-                        formatter={(value) => (
-                          <span className="categories-legend-text">
-                            {value}
-                          </span>
-                        )}
-                      />
-                      <Line
+                      <Area
                         type="monotone"
                         dataKey="completed"
                         stroke="#10B981"
                         strokeWidth={2.5}
-                        dot={{ r: 3, fill: '#10B981' }}
-                        activeDot={{ r: 5 }}
+                        fill="url(#trendCompletedArea)"
+                        dot={{ r: 3.5, fill: '#10B981', stroke: '#0F172A', strokeWidth: 1.5 }}
+                        activeDot={{ r: 5.5, fill: '#34D399', stroke: '#0F172A', strokeWidth: 2 }}
                         name="Completed"
                       />
-                      <Line
+                      <Area
                         type="monotone"
                         dataKey="pending"
                         stroke="#F59E0B"
-                        strokeWidth={2}
-                        strokeDasharray="4 4"
-                        dot={{ r: 3, fill: '#F59E0B' }}
-                        activeDot={{ r: 5 }}
+                        strokeWidth={2.5}
+                        fill="url(#trendPendingArea)"
+                        dot={{ r: 3.5, fill: '#F59E0B', stroke: '#0F172A', strokeWidth: 1.5 }}
+                        activeDot={{ r: 5.5, fill: '#FBBF24', stroke: '#0F172A', strokeWidth: 2 }}
                         name="Pending"
                       />
-                    </LineChart>
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
@@ -400,48 +583,69 @@ export function Categories() {
                       No tasks assigned to categories yet.
                     </div>
                   ) : (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={pieData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={34}
-                          outerRadius={56}
-                          paddingAngle={3}
-                          dataKey="total"
-                        >
-                          {pieData.map((entry) => (
-                            <Cell key={`cell-${entry.id}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          formatter={(value, name, props) => [
-                            `${value} tasks (${Math.round((value / totalTasksCount) * 100)}%)`,
-                            props.payload.name,
-                          ]}
-                          contentStyle={{
-                            backgroundColor: 'var(--card-bg)',
-                            borderColor: 'var(--border-color)',
-                            borderRadius: '8px',
-                            fontSize: '0.75rem',
-                            padding: '6px 10px',
-                          }}
-                        />
-                        <Legend
-                          wrapperStyle={{ paddingTop: '6px' }}
-                          formatter={(value, entry) => {
-                            const total = entry.payload.total || 0;
-                            const pct = totalTasksCount > 0 ? Math.round((total / totalTasksCount) * 100) : 0;
-                            return (
-                              <span className="categories-legend-text--pie">
-                                {entry.payload.name} ({total} · {pct}%)
-                              </span>
-                            );
-                          }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
+                    <div className="categories-pie-layout">
+                      <div className="categories-pie-ring-wrap">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={pieData}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={56}
+                              outerRadius={84}
+                              paddingAngle={4}
+                              cornerRadius={6}
+                              stroke="none"
+                              dataKey="total"
+                            >
+                              {pieData.map((entry) => (
+                                <Cell key={`cell-${entry.id}`} fill={entry.color} />
+                              ))}
+                            </Pie>
+                            <Tooltip content={<WorkloadPieTooltip totalTasksCount={totalTasksCount} />} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                        <div className="categories-pie-center">
+                          <span className="categories-pie-center__value">{totalTasksCount}</span>
+                          <span className="categories-pie-center__label">Tasks</span>
+                        </div>
+                      </div>
+
+                      <div className="categories-pie-legend">
+                        {pieData.map((entry) => {
+                          const pct = totalTasksCount > 0 ? Math.round((entry.total / totalTasksCount) * 100) : 0;
+                          return (
+                            <div key={entry.id} className="categories-pie-legend__item">
+                              <div className="categories-pie-legend__top">
+                                <span className="categories-pie-legend__name">
+                                  <span
+                                    className="categories-pie-legend__dot"
+                                    style={{
+                                      backgroundColor: entry.color,
+                                      boxShadow: `0 0 8px ${entry.color}88`,
+                                    }}
+                                  />
+                                  <span>{entry.name}</span>
+                                </span>
+                                <span className="categories-pie-legend__meta">
+                                  <strong>{entry.total}</strong>
+                                  <span style={{ color: entry.color }}>· {pct}%</span>
+                                </span>
+                              </div>
+                              <div className="categories-pie-legend__bar-bg">
+                                <div
+                                  className="categories-pie-legend__bar-fill"
+                                  style={{
+                                    width: `${pct}%`,
+                                    backgroundColor: entry.color,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
@@ -453,54 +657,95 @@ export function Categories() {
             <div className="card-header-flex">
               <div>
                 <h3 className="card-title categories-bar-title">
-                  <BarChart3 size={16} color="var(--primary-color)" />
+                  <BarChart3 size={17} color="var(--primary-color)" />
                   Category Task Volume & Completion Status
                 </h3>
                 <span className="card-subtitle categories-bar-subtitle">Completed tasks vs pending tasks per category</span>
+              </div>
+
+              <div className="categories-bar-legend">
+                <div className="categories-bar-legend__pill">
+                  <span className="categories-bar-legend__dot categories-bar-legend__dot--completed" />
+                  <span className="categories-legend-text">Completed Tasks</span>
+                </div>
+                <div className="categories-bar-legend__pill">
+                  <span className="categories-bar-legend__dot categories-bar-legend__dot--pending" />
+                  <span className="categories-legend-text">Pending Tasks</span>
+                </div>
               </div>
             </div>
 
             <div className="categories-chart-body--bar">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categoryStatsData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                <BarChart
+                  data={categoryStatsData}
+                  margin={{ top: 22, right: 16, left: -16, bottom: 10 }}
+                  barGap={8}
+                  barCategoryGap="24%"
+                >
                   <defs>
                     <linearGradient id="barCompletedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10B981" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#059669" stopOpacity={0.8} />
+                      <stop offset="0%" stopColor="#34D399" stopOpacity={1} />
+                      <stop offset="55%" stopColor="#10B981" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.85} />
                     </linearGradient>
                     <linearGradient id="barPendingGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.95} />
-                      <stop offset="100%" stopColor="#D97706" stopOpacity={0.8} />
+                      <stop offset="0%" stopColor="#FBBF24" stopOpacity={1} />
+                      <stop offset="55%" stopColor="#F59E0B" stopOpacity={0.95} />
+                      <stop offset="100%" stopColor="#EA580C" stopOpacity={0.85} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.15)" />
-                  <XAxis dataKey="name" stroke="var(--text-muted)" fontSize={11} tickLine={false} />
-                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} allowDecimals={false} />
-                  <Tooltip content={<CategoryBarTooltip />} cursor={{ fill: 'rgba(23, 105, 255, 0.06)' }} />
-                  <Legend
-                    wrapperStyle={{ paddingTop: '6px' }}
-                    content={({ payload }) => (
-                      <div className="categories-bar-legend">
-                        {payload && payload.map((entry, index) => {
-                          const isCompleted = entry.dataKey === 'completed';
-                          return (
-                            <div key={`legend-item-${index}`} className="categories-bar-legend__item">
-                              <span
-                                className={`categories-bar-legend__dot ${
-                                  isCompleted ? 'categories-bar-legend__dot--completed' : 'categories-bar-legend__dot--pending'
-                                }`}
-                              />
-                              <span className="categories-legend-text">
-                                {entry.value}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.1)" />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={{ stroke: 'rgba(226, 232, 240, 0.12)' }}
+                    tickLine={false}
+                    tick={(props) => <CategoryXAxisTick {...props} data={categoryStatsData} />}
+                    height={36}
                   />
-                  <Bar dataKey="completed" name="Completed Tasks" fill="url(#barCompletedGrad)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="pending" name="Pending Tasks" fill="url(#barPendingGrad)" radius={[4, 4, 0, 0]} />
+                  <YAxis
+                    stroke="var(--text-muted)"
+                    fontSize={11}
+                    axisLine={false}
+                    tickLine={false}
+                    allowDecimals={false}
+                  />
+                  <Tooltip
+                    content={<CategoryBarTooltip />}
+                    cursor={{ fill: 'rgba(255, 255, 255, 0.035)', radius: 10 }}
+                  />
+                  <Bar
+                    dataKey="completed"
+                    name="Completed Tasks"
+                    fill="url(#barCompletedGrad)"
+                    radius={[8, 8, 2, 2]}
+                    maxBarSize={28}
+                  >
+                    <LabelList
+                      dataKey="completed"
+                      position="top"
+                      fill="#34D399"
+                      fontSize={11}
+                      fontWeight={600}
+                      formatter={(val) => (val > 0 ? val : '')}
+                    />
+                  </Bar>
+                  <Bar
+                    dataKey="pending"
+                    name="Pending Tasks"
+                    fill="url(#barPendingGrad)"
+                    radius={[8, 8, 2, 2]}
+                    maxBarSize={28}
+                  >
+                    <LabelList
+                      dataKey="pending"
+                      position="top"
+                      fill="#FBBF24"
+                      fontSize={11}
+                      fontWeight={600}
+                      formatter={(val) => (val > 0 ? val : '')}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -539,12 +784,6 @@ export function Categories() {
                   }}
                   title="Click to view weekly trend for this category"
                 >
-                  {/* Category Color Accent Header Bar */}
-                  <div
-                    className="categories-card__accent"
-                    style={{ backgroundColor: cat.color }}
-                  />
-
                   <div className="categories-card__header">
                     <div className="categories-card__title-group">
                       <div
@@ -603,21 +842,23 @@ export function Categories() {
 
                   {/* Metrics & Progress */}
                   <div className="categories-card__metrics">
-                    <div className="categories-card__metric-row">
-                      <span className="categories-card__metric-label">
-                        <ListTodo size={13} /> Total Tasks
-                      </span>
-                      <strong>{totalCount}</strong>
+                    <div className="categories-card__stats-row">
+                      <div className="categories-card__stat-item">
+                        <span className="categories-card__metric-label">
+                          <ListTodo size={13} /> Total Tasks
+                        </span>
+                        <strong className="categories-card__stat-value">{totalCount}</strong>
+                      </div>
+
+                      <div className="categories-card__stat-item">
+                        <span className="categories-card__metric-label">
+                          <CheckCircle2 size={13} color="var(--success)" /> Completed
+                        </span>
+                        <strong className="categories-card__stat-value categories-card__completed-count">{completedCount}</strong>
+                      </div>
                     </div>
 
-                    <div className="categories-card__metric-row">
-                      <span className="categories-card__metric-label">
-                        <CheckCircle2 size={13} color="var(--success)" /> Completed
-                      </span>
-                      <strong className="categories-card__completed-count">{completedCount}</strong>
-                    </div>
-
-                    <div>
+                    <div className="categories-card__progress-wrap">
                       <div className="categories-card__progress-header">
                         <span className="categories-card__progress-label">Completion Rate</span>
                         <strong>{percentage}%</strong>

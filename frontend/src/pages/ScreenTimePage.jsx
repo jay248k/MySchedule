@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   Layers,
   Sparkles,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
@@ -20,6 +22,23 @@ import '../styles/pages/dashboard.css';
 import '../styles/pages/screen-time-page.css';
 
 const APP_COLOR_PALETTE = ['#EC4899', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4', '#6366F1'];
+const DAILY_TOTAL_LIMIT_KEY = '__DAILY_TOTAL_LIMIT__';
+
+function minutesToHHMM(totalMins) {
+  const m = Math.max(0, Number(totalMins) || 0);
+  const hrs = Math.floor(m / 60);
+  const mins = m % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
+
+function parseHHMM(str) {
+  const match = String(str || '').trim().match(/^(\d{1,2}):([0-5]\d)$/);
+  if (!match) return null;
+  const hrs = parseInt(match[1], 10);
+  const mins = parseInt(match[2], 10);
+  const total = hrs * 60 + mins;
+  return total > 0 ? total : null;
+}
 
 function formatDuration(totalMins) {
   const m = Math.max(0, Number(totalMins) || 0);
@@ -53,12 +72,23 @@ export function ScreenTimePage() {
   const [isTotalModalOpen, setIsTotalModalOpen] = useState(false);
   const [totalForm, setTotalForm] = useState({
     date: todayStr,
-    hours: '2',
-    minutes: '30',
-    targetLimitMinutes: '180',
+    timeHHMM: '02:00',
     notes: '',
   });
   const [savingTotal, setSavingTotal] = useState(false);
+
+  // Global Day Limit (stored once, hours + minutes)
+  const [dayLimitMinutes, setDayLimitMinutes] = useState(null);
+  const [isDayLimitModalOpen, setIsDayLimitModalOpen] = useState(false);
+  const [dayLimitHours, setDayLimitHours] = useState('3');
+  const [dayLimitMins, setDayLimitMins] = useState('0');
+  const [savingDayLimit, setSavingDayLimit] = useState(false);
+
+  // Collapsed by default: only open apps when user clicks the arrow button
+  const [expandedEntryIds, setExpandedEntryIds] = useState({});
+  const toggleEntryExpand = (entryId) => {
+    setExpandedEntryIds((prev) => ({ ...prev, [entryId]: !prev[entryId] }));
+  };
 
   // Modal 2: Add App Time Under a Total Screen Time Entry
   const [appModalTarget, setAppModalTarget] = useState(null); // DailyScreenTime object
@@ -72,15 +102,22 @@ export function ScreenTimePage() {
   const fetchEntries = async () => {
     setLoading(true);
     try {
-      const [entriesRes, appsRes] = await Promise.all([
+      const [entriesRes, appsRes, limitsRes] = await Promise.all([
         api.getDailyScreenTimes(),
         api.getScreenTimeApps().catch(() => ({ data: [] })),
+        api.getScreenTimeLimits().catch(() => ({ data: [] })),
       ]);
       if (entriesRes?.success && Array.isArray(entriesRes.data)) {
         setDailyEntries(entriesRes.data);
       }
       if (appsRes?.success && Array.isArray(appsRes.data)) {
         setDynamicApps(appsRes.data);
+      }
+      if (limitsRes?.success && Array.isArray(limitsRes.data)) {
+        const globalLimit = limitsRes.data.find((l) => l.appName === DAILY_TOTAL_LIMIT_KEY);
+        if (globalLimit?.dailyLimitMinutes) {
+          setDayLimitMinutes(Number(globalLimit.dailyLimitMinutes));
+        }
       }
     } catch (err) {
       showToast({
@@ -118,32 +155,73 @@ export function ScreenTimePage() {
   const openNewTotalModal = () => {
     setTotalForm({
       date: todayStr,
-      hours: '2',
-      minutes: '0',
-      targetLimitMinutes: '180',
+      timeHHMM: '02:00',
       notes: '',
     });
     setIsTotalModalOpen(true);
   };
 
   const openEditTotalModal = (entry) => {
-    const hrs = Math.floor((entry.totalMinutes || 0) / 60);
-    const mins = (entry.totalMinutes || 0) % 60;
     setTotalForm({
       date: entry.date,
-      hours: String(hrs),
-      minutes: String(mins),
-      targetLimitMinutes: entry.targetLimitMinutes ? String(entry.targetLimitMinutes) : '',
+      timeHHMM: minutesToHHMM(entry.totalMinutes || 0),
       notes: entry.notes || '',
     });
     setIsTotalModalOpen(true);
   };
 
+  const openDayLimitModal = () => {
+    const mins = dayLimitMinutes ?? 180;
+    setDayLimitHours(String(Math.floor(mins / 60)));
+    setDayLimitMins(String(mins % 60));
+    setIsDayLimitModalOpen(true);
+  };
+
+  const handleSaveDayLimit = async (e) => {
+    e.preventDefault();
+    const h = Math.max(0, parseInt(dayLimitHours, 10) || 0);
+    const m = Math.max(0, Math.min(59, parseInt(dayLimitMins, 10) || 0));
+    const parsedMins = h * 60 + m;
+    if (parsedMins <= 0) {
+      showToast({
+        type: 'warning',
+        title: 'Invalid Day Limit',
+        message: 'Please enter a daily limit greater than 0 minutes.',
+      });
+      return;
+    }
+    setSavingDayLimit(true);
+    try {
+      const res = await api.saveScreenTimeLimit({
+        appName: DAILY_TOTAL_LIMIT_KEY,
+        category: 'Daily Total',
+        dailyLimitMinutes: parsedMins,
+      });
+      if (res?.success) {
+        setDayLimitMinutes(parsedMins);
+        setIsDayLimitModalOpen(false);
+        showToast({
+          type: 'success',
+          title: 'Day Limit Saved',
+          message: `Daily screen time limit set to ${formatDuration(parsedMins)}.`,
+        });
+      }
+    } catch (err) {
+      showToast({ type: 'error', title: 'Save Failed', message: err.message || 'Could not save day limit.' });
+    } finally {
+      setSavingDayLimit(false);
+    }
+  };
+
   const handleSaveTotal = async (e) => {
     e.preventDefault();
-    const totalMinutes = (parseInt(totalForm.hours, 10) || 0) * 60 + (parseInt(totalForm.minutes, 10) || 0);
-    if (totalMinutes <= 0) {
-      showToast({ type: 'warning', title: 'Invalid Time', message: 'Please enter a total screen time greater than 0 minutes.' });
+    const totalMinutes = parseHHMM(totalForm.timeHHMM);
+    if (!totalMinutes) {
+      showToast({
+        type: 'warning',
+        title: 'Invalid Time Format',
+        message: 'Please enter total screen time in HH:MM format (e.g. 02:30).',
+      });
       return;
     }
 
@@ -152,7 +230,7 @@ export function ScreenTimePage() {
       const res = await api.saveDailyScreenTimeTotal({
         date: totalForm.date,
         totalMinutes,
-        targetLimitMinutes: totalForm.targetLimitMinutes ? parseInt(totalForm.targetLimitMinutes, 10) : null,
+        targetLimitMinutes: dayLimitMinutes,
         notes: totalForm.notes,
       });
       if (res?.success) {
@@ -376,6 +454,15 @@ export function ScreenTimePage() {
         <div className="st-header-actions">
           <button
             type="button"
+            onClick={openDayLimitModal}
+            className="st-btn-manage-apps"
+          >
+            <Clock size={14} />
+            <span>{dayLimitMinutes ? `Day Limit: ${formatDuration(dayLimitMinutes)}` : 'Day Limit'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsManageAppsModalOpen(true)}
             className="st-btn-manage-apps"
           >
@@ -451,20 +538,27 @@ export function ScreenTimePage() {
           {dailyEntries.map((entry) => {
             const totalMins = Number(entry.totalMinutes) || 0;
             const allocatedMins = (entry.apps || []).reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
-            const cardStateClass = entry.isOverLimit
-              ? 'st-entry-card--over'
-              : entry.targetLimitMinutes
-                ? 'st-entry-card--within'
-                : '';
+            const effectiveLimit = dayLimitMinutes !== null ? dayLimitMinutes : entry.targetLimitMinutes;
+            const entryIsOverLimit = effectiveLimit ? totalMins > effectiveLimit : false;
+            const entryExceededMinutes = entryIsOverLimit ? totalMins - effectiveLimit : 0;
+            const isExpanded = Boolean(expandedEntryIds[entry.id]);
 
             return (
               <div
                 key={entry.id}
-                className={`card st-entry-card ${cardStateClass}`}
+                className="card st-entry-card"
               >
                 {/* Card Header: Date, Total Screen Time & Actions */}
                 <div className="st-entry-header">
                   <div className="st-entry-header-left">
+                    <button
+                      type="button"
+                      onClick={() => toggleEntryExpand(entry.id)}
+                      title={isExpanded ? 'Hide apps' : 'Show apps'}
+                      className="st-expand-arrow-btn"
+                    >
+                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                    </button>
                     <div className="st-date-badge">
                       <Calendar size={12} />
                       <span>{entry.date}</span>
@@ -474,18 +568,23 @@ export function ScreenTimePage() {
                         <span className="st-total-text">
                           Total: {formatDuration(entry.totalMinutes)}
                         </span>
-                        {entry.targetLimitMinutes && (
-                          <span className={`st-limit-badge ${entry.isOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
-                            {entry.isOverLimit ? <AlertTriangle size={11} /> : <CheckCircle2 size={11} />}
-                            {entry.isOverLimit
-                              ? `Exceeded ${formatDuration(entry.targetLimitMinutes)} limit by +${entry.exceededMinutes}m`
-                              : `Within ${formatDuration(entry.targetLimitMinutes)} limit`}
+                        {effectiveLimit && (
+                          <span className={`st-limit-badge ${entryIsOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
+                            {entryIsOverLimit ? <AlertTriangle size={11} /> : <CheckCircle2 size={11} />}
+                            {entryIsOverLimit
+                              ? `Exceeded ${formatDuration(effectiveLimit)} (+${formatDuration(entryExceededMinutes)})`
+                              : `Within ${formatDuration(effectiveLimit)} limit`}
                           </span>
                         )}
                         {entry.apps && entry.apps.length > 0 && (
-                          <span className="st-apps-count-pill">
+                          <button
+                            type="button"
+                            onClick={() => toggleEntryExpand(entry.id)}
+                            className="st-apps-count-pill st-apps-count-btn"
+                            title="Click to view apps"
+                          >
                             {entry.apps.length} {entry.apps.length === 1 ? 'app' : 'apps'} • {formatDuration(allocatedMins)}
-                          </span>
+                          </button>
                         )}
                       </div>
                       {entry.notes && (
@@ -521,126 +620,77 @@ export function ScreenTimePage() {
                   </div>
                 </div>
 
-                {/* Segmented Usage Breakdown Bar */}
-                {entry.apps && entry.apps.length > 0 && (totalMins > 0 || allocatedMins > 0) && (
-                  <div className="st-breakdown-bar" title="App time breakdown">
-                    {entry.apps.map((app) => {
-                      const appKey = (app.appName || '').toLowerCase();
-                      const appColor = appColorMap[appKey] || '#EC4899';
-                      const spent = Number(app.spentMinutes) || 0;
-                      const denom = Math.max(totalMins, allocatedMins, 1);
-                      const widthPct = Math.max(2, (spent / denom) * 100);
-                      return (
-                        <div
-                          key={`bar-${app.id}`}
-                          className="st-breakdown-seg"
-                          style={{ width: `${widthPct}%`, background: appColor }}
-                          title={`${app.appName}: ${formatDuration(spent)}`}
-                        />
-                      );
-                    })}
-                  </div>
-                )}
+                {/* Nested Apps Breakdown (Only shown when user clicks the arrow button) */}
+                {isExpanded && (
+                  <>
+                    {entry.apps && entry.apps.length > 0 ? (
+                      <div className="st-apps-grid">
+                        {entry.apps.map((app) => {
+                          const appKey = (app.appName || '').toLowerCase();
+                          const appColor = appColorMap[appKey] || '#EC4899';
+                          const spent = Number(app.spentMinutes) || 0;
+                          const sharePct = totalMins > 0 ? Math.round((spent / totalMins) * 100) : 0;
 
-                {/* Nested Apps Breakdown Under This Total */}
-                {entry.apps && entry.apps.length > 0 ? (
-                  <div className="st-apps-grid">
-                    {entry.apps.map((app) => {
-                      const appKey = (app.appName || '').toLowerCase();
-                      const appColor = appColorMap[appKey] || '#EC4899';
-                      const spent = Number(app.spentMinutes) || 0;
-                      const regLimit = appLimitMap[appKey] ?? (app.targetLimitMinutes ? Number(app.targetLimitMinutes) : null);
-                      const isOverAppLimit = regLimit !== null && spent > regLimit;
-                      const overByMins = isOverAppLimit ? spent - regLimit : 0;
-                      const sharePct = totalMins > 0 ? Math.round((spent / totalMins) * 100) : 0;
-                      const barPct = regLimit
-                        ? Math.min(100, Math.round((spent / regLimit) * 100))
-                        : Math.min(100, sharePct);
-
-                      return (
-                        <div
-                          key={app.id}
-                          className={`st-app-card ${isOverAppLimit ? 'st-app-card--over' : ''}`}
-                        >
-                          <div className="st-app-top">
-                            <div className="st-app-title-row">
-                              <span
-                                className={`st-app-dot ${isOverAppLimit ? 'st-app-dot--over' : ''}`}
-                                style={isOverAppLimit ? undefined : { '--app-color': appColor }}
-                              />
-                              <span className={`st-app-name ${isOverAppLimit ? 'st-app-name--over' : ''}`}>
-                                {app.appName}
-                              </span>
-                            </div>
-                            <div className="st-app-actions">
-                              <button
-                                type="button"
-                                onClick={() => openEditAppModal(entry, app)}
-                                title="Edit App Time"
-                                className="st-icon-btn st-icon-btn--secondary"
-                              >
-                                <Edit2 size={13} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteApp(app.id)}
-                                title="Remove App"
-                                className="st-icon-btn st-icon-btn--danger"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="st-app-stats">
-                            <div className="st-app-meta">
-                              <strong
-                                className={`st-app-spent ${isOverAppLimit ? 'st-app-spent--over' : ''}`}
-                                style={isOverAppLimit ? undefined : { color: appColor }}
-                              >
-                                {formatDuration(spent)}
-                              </strong>
-                              <span className="st-app-share">{sharePct}% of total</span>
-                            </div>
-                            {isOverAppLimit ? (
-                              <span className="st-app-over-badge">
-                                <AlertTriangle size={10} /> +{overByMins}m over ({formatDuration(regLimit)})
-                              </span>
-                            ) : regLimit !== null ? (
-                              <span className="st-app-limit-pill">
-                                Limit {formatDuration(regLimit)}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="st-app-progress-track">
+                          return (
                             <div
-                              className="st-app-progress-fill"
-                              style={{
-                                width: `${barPct}%`,
-                                background: isOverAppLimit ? '#EF4444' : appColor,
-                              }}
-                            />
-                          </div>
+                              key={app.id}
+                              className="st-app-card"
+                            >
+                              <div className="st-app-top">
+                                <div className="st-app-title-row">
+                                  <span
+                                    className="st-app-dot"
+                                    style={{ '--app-color': appColor }}
+                                  />
+                                  <span className="st-app-name">
+                                    {app.appName}
+                                  </span>
+                                </div>
+                                <div className="st-app-actions">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditAppModal(entry, app)}
+                                    title="Edit App Time"
+                                    className="st-icon-btn st-icon-btn--secondary"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteApp(app.id)}
+                                    title="Remove App"
+                                    className="st-icon-btn st-icon-btn--danger"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
+                              </div>
 
-                          {app.notes && (
-                            <div className="st-app-notes">{app.notes}</div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="st-no-apps">
-                    <span>No apps added under this total yet.</span>
-                    <button
-                      type="button"
-                      onClick={() => openAddAppModal(entry)}
-                      className="st-no-apps-link"
-                    >
-                      + Add App Time
-                    </button>
-                  </div>
+                              <div className="st-app-stats">
+                                <div className="st-app-meta">
+                                  <strong
+                                    className="st-app-spent"
+                                    style={{ color: appColor }}
+                                  >
+                                    {formatDuration(spent)}
+                                  </strong>
+                                  <span className="st-app-share">{sharePct}% of total</span>
+                                </div>
+                              </div>
+
+                              {app.notes && (
+                                <div className="st-app-notes">{app.notes}</div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="st-no-apps">
+                        <span>No apps added under this total yet.</span>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             );
@@ -794,47 +844,17 @@ export function ScreenTimePage() {
                 />
               </div>
 
-              <div className="st-form-grid-2">
-                <div>
-                  <label className="st-form-label">
-                    Hours <span className="required-star">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="24"
-                    required
-                    value={totalForm.hours}
-                    onChange={(e) => setTotalForm({ ...totalForm, hours: e.target.value })}
-                    className="st-form-input"
-                  />
-                </div>
-                <div>
-                  <label className="st-form-label">
-                    Minutes <span className="required-star">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="59"
-                    required
-                    value={totalForm.minutes}
-                    onChange={(e) => setTotalForm({ ...totalForm, minutes: e.target.value })}
-                    className="st-form-input"
-                  />
-                </div>
-              </div>
-
               <div>
                 <label className="st-form-label">
-                  Daily Target Limit (Minutes, Optional)
+                  Total Screen Time (HH:MM) <span className="required-star">*</span>
                 </label>
                 <input
-                  type="number"
-                  min="0"
-                  placeholder="e.g. 180 (3 hours)"
-                  value={totalForm.targetLimitMinutes}
-                  onChange={(e) => setTotalForm({ ...totalForm, targetLimitMinutes: e.target.value })}
+                  type="text"
+                  required
+                  maxLength={5}
+                  placeholder="02:30"
+                  value={totalForm.timeHHMM}
+                  onChange={(e) => setTotalForm({ ...totalForm, timeHHMM: e.target.value })}
                   className="st-form-input"
                 />
               </div>
@@ -990,6 +1010,77 @@ export function ScreenTimePage() {
                   className="st-modal-btn-submit st-modal-btn-submit--green"
                 >
                   {savingApp ? 'Saving...' : 'Add App Time'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Modal 3: Set / Update Day Limit (Hours + Minutes) */}
+      {isDayLimitModalOpen && (
+        <div
+          className="st-modal-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) setIsDayLimitModalOpen(false); }}
+        >
+          <div className="card st-modal-card">
+            <div className="st-modal-header">
+              <div className="st-modal-title-wrap">
+                <div className="st-modal-icon">
+                  <Clock size={18} />
+                </div>
+                <div>
+                  <h3 className="st-modal-title">Day Limit</h3>
+                  <p className="st-modal-subtitle">Set your daily screen time target once</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setIsDayLimitModalOpen(false)} className="st-modal-close">
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDayLimit} className="st-modal-form">
+              <div className="st-form-grid-2">
+                <div>
+                  <label className="st-form-label">
+                    Hours <span className="required-star">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="24"
+                    required
+                    value={dayLimitHours}
+                    onChange={(e) => setDayLimitHours(e.target.value)}
+                    className="st-form-input"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <label className="st-form-label">
+                    Minutes <span className="required-star">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="59"
+                    required
+                    value={dayLimitMins}
+                    onChange={(e) => setDayLimitMins(e.target.value)}
+                    className="st-form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="st-modal-footer">
+                <button type="button" onClick={() => setIsDayLimitModalOpen(false)} className="btn btn-secondary st-modal-btn-cancel">
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingDayLimit}
+                  className="st-modal-btn-submit st-modal-btn-submit--pink"
+                >
+                  {savingDayLimit ? 'Saving...' : 'Save Day Limit'}
                 </button>
               </div>
             </form>

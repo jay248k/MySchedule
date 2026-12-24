@@ -245,6 +245,11 @@ export function DailyScheduleTimeline({
             };
 
             const isCompleted = !isEvent && getEffectiveStatus(item) === 'completed';
+            const toList = !isEvent ? (item.rescheduledToMappings || []) : [];
+            const fromList = !isEvent ? (item.rescheduledFromMappings || []) : [];
+            const isRescheduledOut = toList.length > 0;
+            const latestTo = toList[toList.length - 1]?.reschedule;
+            const latestFrom = fromList[fromList.length - 1]?.reschedule;
 
             // Helper to accurately resolve the state of any item
             const resolveItemState = (itm) => {
@@ -329,7 +334,7 @@ export function DailyScheduleTimeline({
                   <div
                     className={`timeline-node timeline-node--styled node-${itemState} ${readOnly ? 'timeline-node--readonly' : ''}`}
                     onClick={() => {
-                      if (!readOnly) {
+                      if (!readOnly && !isRescheduledOut) {
                         if (!isEvent) toggleTaskComplete(item.id);
                         else openModal('event', item);
                       }
@@ -390,19 +395,40 @@ export function DailyScheduleTimeline({
                     </span>
                   </div>
 
-                  {/* Column 2: Quick Toggle Checkmark Button */}
-                  {!readOnly && !isEvent && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleTaskComplete(item.id);
+                  {/* Column 2: Quick Toggle Checkmark Button (or R badge if rescheduled) */}
+                  {!isEvent && isRescheduledOut ? (
+                    <span
+                      title={
+                        latestTo
+                          ? `Rescheduled to ${latestTo.newDate}${latestTo.newStartTime ? ` (${latestTo.newStartTime})` : ''}`
+                          : 'Rescheduled'
+                      }
+                      className="timeline-quick-check"
+                      style={{
+                        borderColor: 'rgba(59, 130, 246, 0.7)',
+                        background: 'rgba(59, 130, 246, 0.16)',
+                        color: '#60A5FA',
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        cursor: 'default',
                       }}
-                      title={isCompleted ? 'Mark incomplete' : 'Mark completed'}
-                      className={`timeline-quick-check ${isCompleted ? 'timeline-quick-check--completed' : ''}`}
                     >
-                      {isCompleted && <Check size={13} strokeWidth={3.2} />}
-                    </button>
+                      R
+                    </span>
+                  ) : (
+                    !readOnly && !isEvent && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleTaskComplete(item.id);
+                        }}
+                        title={isCompleted ? 'Mark incomplete' : 'Mark completed'}
+                        className={`timeline-quick-check ${isCompleted ? 'timeline-quick-check--completed' : ''}`}
+                      >
+                        {isCompleted && <Check size={13} strokeWidth={3.2} />}
+                      </button>
+                    )
                   )}
 
                   {/* Column 3: Title & Description */}
@@ -418,6 +444,20 @@ export function DailyScheduleTimeline({
                     <p className="timeline-item-desc" title={item.description}>
                       {item.description || 'No description provided'}
                     </p>
+                    {(latestTo || latestFrom) && (
+                      <div
+                        style={{
+                          marginTop: 3,
+                          fontSize: '0.72rem',
+                          fontWeight: 600,
+                          color: latestTo ? '#FBBF24' : '#38BDF8',
+                        }}
+                      >
+                        {latestTo
+                          ? `${toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → ${latestTo.newDate}${latestTo.newStartTime ? ` (${latestTo.newStartTime}${latestTo.newEndTime ? ` - ${latestTo.newEndTime}` : ''})` : ''}`
+                          : `Rescheduled from ${latestFrom.previousDate}${latestFrom.previousStartTime ? ` (${latestFrom.previousStartTime}${latestFrom.previousEndTime ? ` - ${latestFrom.previousEndTime}` : ''})` : ''}`}
+                      </div>
+                    )}
                   </div>
 
                   {/* Column 4: Badges (Category + Priority + Goal) */}
@@ -454,20 +494,33 @@ export function DailyScheduleTimeline({
 
                   {/* Column 5: Status Badge & Duration */}
                   <div className="timeline-status-col">
-                    {itemState === 'completed' && (
+                    {isRescheduledOut ? (
                       <div
-                        className="timeline-status-pill timeline-status-pill--completed"
-                        onClick={(e) => {
-                          if (!readOnly && !isEvent) {
-                            e.stopPropagation();
-                            toggleTaskComplete(item.id);
-                          }
+                        className="timeline-status-pill"
+                        style={{
+                          background: 'rgba(59, 130, 246, 0.16)',
+                          color: '#60A5FA',
+                          border: '1px solid rgba(59, 130, 246, 0.35)',
                         }}
-                        title={readOnly ? '' : 'Click to mark as pending'}
                       >
-                        <Check size={11} strokeWidth={3} />
-                        Completed
+                        Rescheduled
                       </div>
+                    ) : (
+                      itemState === 'completed' && (
+                        <div
+                          className="timeline-status-pill timeline-status-pill--completed"
+                          onClick={(e) => {
+                            if (!readOnly && !isEvent) {
+                              e.stopPropagation();
+                              toggleTaskComplete(item.id);
+                            }
+                          }}
+                          title={readOnly ? '' : 'Click to mark as pending'}
+                        >
+                          <Check size={11} strokeWidth={3} />
+                          Completed
+                        </div>
+                      )
                     )}
 
                     {itemState === 'in_progress' && (

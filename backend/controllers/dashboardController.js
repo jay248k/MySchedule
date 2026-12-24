@@ -13,6 +13,8 @@ const {
   DailyReport,
   ScheduleDeviation,
   WorkRequest,
+  Reschedule,
+  TaskRescheduleMapping,
 } = require('../models');
 
 /**
@@ -66,6 +68,7 @@ exports.getBootstrapData = async (req, res, next) => {
       reports,
       activeWorkSession,
       settingRow,
+      rescheduleMappings,
     ] = await Promise.all([
       Task.findAll({ where: userWhere, order: [['date', 'DESC']], raw: true }).catch(() => []),
       Category.findAll({ where: userWhere, raw: true }).catch(() => []),
@@ -81,10 +84,33 @@ exports.getBootstrapData = async (req, res, next) => {
         raw: true,
       }).catch(() => null),
       Setting.findOne({ where: userWhere, raw: true }).catch(() => null),
+      TaskRescheduleMapping
+        ? TaskRescheduleMapping.findAll({
+            where: userWhere,
+            include: [{ model: Reschedule, as: 'reschedule' }],
+            order: [['createdAt', 'ASC']],
+          }).catch(() => [])
+        : Promise.resolve([]),
     ]);
 
+    const toMap = new Map();
+    const fromMap = new Map();
+    (rescheduleMappings || []).forEach((m) => {
+      const plain = typeof m.get === 'function' ? m.get({ plain: true }) : m;
+      if (!toMap.has(plain.previousTaskId)) toMap.set(plain.previousTaskId, []);
+      toMap.get(plain.previousTaskId).push(plain);
+      if (!fromMap.has(plain.newTaskId)) fromMap.set(plain.newTaskId, []);
+      fromMap.get(plain.newTaskId).push(plain);
+    });
+
+    const enrichedTasks = (tasks || []).map((t) => ({
+      ...t,
+      rescheduledToMappings: toMap.get(t.id) || [],
+      rescheduledFromMappings: fromMap.get(t.id) || [],
+    }));
+
     const data = {
-      tasks,
+      tasks: enrichedTasks,
       categories,
       goals,
       events,

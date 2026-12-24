@@ -11,6 +11,7 @@ router.get('/:id', taskController.getTaskById);
 router.post('/', taskController.createTask);
 router.put('/:id', taskController.updateTask);
 router.patch('/:id/toggle-complete', taskController.toggleTaskComplete);
+router.post('/:id/reschedule', taskController.rescheduleTask);
 router.delete('/:id', taskController.deleteTask);
 
 module.exports = router;
