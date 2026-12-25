@@ -784,6 +784,33 @@ export function AppProvider({ children }) {
     [tasks, dispatch, showToast]
   );
 
+  const rescheduleTask = useCallback(
+    async (taskId, { date, startTime, endTime, reason }) => {
+      const res = await api.rescheduleTask(taskId, { date, startTime, endTime, reason });
+      const payload = res?.data || {};
+      if (payload.previousTask) {
+        dispatch(updateTaskAction(payload.previousTask));
+      }
+      if (payload.newTask) {
+        dispatch(addTaskAction(payload.newTask));
+      }
+      if (payload.workRequest) {
+        setRequests((prev) => {
+          const updated = [payload.workRequest, ...(prev || [])];
+          storageService.saveRequests(updated);
+          return updated;
+        });
+      }
+      showToast({
+        type: 'success',
+        title: 'Task Rescheduled',
+        message: `Rescheduled to ${date} (${startTime} - ${endTime})`,
+      });
+      return payload;
+    },
+    [dispatch, showToast]
+  );
+
   const moveTaskSlot = useCallback(
     async (payload) => {
       dispatch(moveTaskSlotAction(payload));
@@ -2430,6 +2457,7 @@ export function AppProvider({ children }) {
         updateTask,
         deleteTask,
         toggleTaskComplete,
+        rescheduleTask,
         moveTaskSlot,
         addEvent,
         updateEvent,

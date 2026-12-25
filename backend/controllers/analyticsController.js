@@ -67,10 +67,11 @@ exports.getCharts = async (req, res, next) => {
     const workRange = ['week', 'month', 'year'].includes(req.query.workRange)
       ? req.query.workRange
       : 'month';
-    const taskMonth = /^\d{4}-\d{2}$/.test(String(req.query.taskMonth || ''))
-      ? String(req.query.taskMonth)
-      : 'last30';
-    const cacheKey = `charts_v4_${userId || 'guest'}_${range.startStr}_${range.endStr}_${workRange}_${taskMonth}`;
+    const rawTaskMonth = String(req.query.taskMonth || '');
+    const taskMonth = ['7d', '15d', 'this_month', 'last_month', '1y', 'last30'].includes(rawTaskMonth) || /^\d{4}-\d{2}$/.test(rawTaskMonth)
+      ? rawTaskMonth
+      : '7d';
+    const cacheKey = `charts_v5_${userId || 'guest'}_${range.startStr}_${range.endStr}_${workRange}_${taskMonth}`;
 
     const cached = cacheManager.get(cacheKey);
     if (cached) {
@@ -161,6 +162,9 @@ exports.getCharts = async (req, res, next) => {
     const taskCountByStatus = { pending: 0, inProgress: 0, completed: 0, overdue: 0 };
     const tasksPerDay = new Map();
 
+    const tasksCompletedPerDay = new Map();
+    const tasksCompletedPerMonth = new Map();
+
     (tasksRows || []).forEach((t) => {
       const catId = t.categoryId || null;
       taskCountByCategory[catId] = (taskCountByCategory[catId] || 0) + 1;
@@ -177,6 +181,11 @@ exports.getCharts = async (req, res, next) => {
 
       if (isDateStr(t.date)) {
         tasksPerDay.set(t.date, (tasksPerDay.get(t.date) || 0) + 1);
+        if (t.status === 'completed') {
+          tasksCompletedPerDay.set(t.date, (tasksCompletedPerDay.get(t.date) || 0) + 1);
+          const ym = t.date.slice(0, 7);
+          tasksCompletedPerMonth.set(ym, (tasksCompletedPerMonth.get(ym) || 0) + 1);
+        }
       }
 
       if (catId && categoryMap.has(catId)) {
@@ -192,27 +201,63 @@ exports.getCharts = async (req, res, next) => {
       }
     });
 
-    // Tasks per day series for line/bar chart (full month when taskMonth YYYY-MM is selected)
+    // Tasks per day/month series for Task Completion Rate chart
     const tasksByDaySeries = [];
-    let taskRangeStart = new Date(range.startDate);
+    const endDateInclusive = new Date(range.endDate);
+    let d;
+    let taskRangeStart = new Date(range.endDate);
     let taskRangeEnd = new Date(range.endDate);
-    if (taskMonth !== 'last30') {
+
+    if (taskMonth === '7d') {
+      taskRangeStart.setDate(taskRangeEnd.getDate() - 6);
+    } else if (taskMonth === '15d') {
+      taskRangeStart.setDate(taskRangeEnd.getDate() - 14);
+    } else if (taskMonth === 'this_month') {
+      taskRangeStart = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth(), 1);
+      taskRangeEnd = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth() + 1, 0);
+    } else if (taskMonth === 'last_month') {
+      taskRangeStart = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth() - 1, 1);
+      taskRangeEnd = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth(), 0);
+    } else if (taskMonth === '1y') {
+      taskRangeStart = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth() - 11, 1);
+      taskRangeEnd = new Date(taskRangeEnd.getFullYear(), taskRangeEnd.getMonth() + 1, 0);
+    } else if (/^\d{4}-\d{2}$/.test(taskMonth)) {
       const [yr, mo] = taskMonth.split('-').map(Number);
       taskRangeStart = new Date(yr, mo - 1, 1);
       taskRangeEnd = new Date(yr, mo, 0);
+    } else {
+      taskRangeStart = new Date(range.startDate);
     }
+
     const taskRangeStartStr = fmtDate(taskRangeStart);
     const taskRangeEndStr = fmtDate(taskRangeEnd);
     const taskMonthCompletedCount = (tasksRows || []).filter(
       (t) => t.status === 'completed' && isDateStr(t.date) && t.date >= taskRangeStartStr && t.date <= taskRangeEndStr
     ).length;
 
-    let d = new Date(taskRangeStart);
-    const endDateInclusive = new Date(taskRangeEnd);
-    while (d <= endDateInclusive) {
-      const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      tasksByDaySeries.push({ date: ds, label: d.toLocaleDateString('en-US', { weekday: 'short' }), count: tasksPerDay.get(ds) || 0 });
-      d.setDate(d.getDate() + 1);
+    if (taskMonth === '1y') {
+      for (let i = 11; i >= 0; i -= 1) {
+        const md = new Date(range.endDate.getFullYear(), range.endDate.getMonth() - i, 1);
+        const ym = `${md.getFullYear()}-${String(md.getMonth() + 1).padStart(2, '0')}`;
+        tasksByDaySeries.push({
+          date: ym,
+          isMonth: true,
+          label: md.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+          count: tasksCompletedPerMonth.get(ym) || 0,
+        });
+      }
+    } else {
+      let taskCursor = new Date(taskRangeStart);
+      const taskEndDate = new Date(taskRangeEnd);
+      while (taskCursor <= taskEndDate) {
+        const ds = `${taskCursor.getFullYear()}-${String(taskCursor.getMonth() + 1).padStart(2, '0')}-${String(taskCursor.getDate()).padStart(2, '0')}`;
+        tasksByDaySeries.push({
+          date: ds,
+          label: taskCursor.toLocaleDateString('en-US', { weekday: 'short' }),
+          count: tasksCompletedPerDay.get(ds) || 0,
+        });
+        taskCursor.setDate(taskCursor.getDate() + 1);
+      }
     }
 
     // Goals progression

@@ -17,10 +17,12 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   BarChart,
   Bar,
+  LabelList,
+  Cell,
   Legend,
   CartesianGrid,
 } from 'recharts';
@@ -34,6 +36,11 @@ import '../styles/pages/analytics-charts-page.css';
 const formatAxisDate = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return dateStr;
   if (/^\d{4}$/.test(dateStr)) return dateStr;
+  if (/^\d{4}-\d{2}$/.test(dateStr)) {
+    const [yr, mo] = dateStr.split('-').map(Number);
+    const dt = new Date(yr, mo - 1, 1);
+    return dt.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+  }
   if (!dateStr.includes('-')) return dateStr;
   const dt = new Date(`${dateStr}T00:00:00`);
   if (Number.isNaN(dt.getTime())) return dateStr;
@@ -61,14 +68,19 @@ const CustomLineTooltip = ({ active, payload, label, unit = '', valueFormatter }
   const row = entry?.payload;
   const displayLabel = row?.isYear
     ? `Year ${row.date}`
-    : row?.date
-      ? new Date(`${row.date}T00:00:00`).toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
+    : row?.isMonth && row?.date
+      ? new Date(`${row.date}-01T00:00:00`).toLocaleDateString('en-US', {
+        month: 'long',
         year: 'numeric',
       })
-      : label;
+      : row?.date
+        ? new Date(`${row.date}T00:00:00`).toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+        : label;
   const displayValue = valueFormatter ? valueFormatter(entry.value, row) : `${entry.value}${unit}`;
   return (
     <div className="acp-tooltip">
@@ -103,21 +115,20 @@ export function AnalyticsChartsPage() {
   const [loading, setLoading] = useState(true);
   const [workRange, setWorkRange] = useState('month'); // 'week' | 'month' | 'year'
   const [workChartType, setWorkChartType] = useState('line'); // 'line' | 'bar'
-  const [taskMonth, setTaskMonth] = useState('last30'); // 'last30' | 'YYYY-MM'
+  const [taskMonth, setTaskMonth] = useState('7d'); // '7d' | '15d' | 'this_month' | 'last_month' | '1y'
   const [dailyScreenTimes, setDailyScreenTimes] = useState([]);
   const [selectedScreenTimeFilter, setSelectedScreenTimeFilter] = useState('__total__');
 
-  const taskMonthOptions = useMemo(() => {
-    const opts = [{ value: 'last30', label: 'Last 30 Days' }];
-    const now = new Date();
-    for (let i = 0; i < 12; i += 1) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-      opts.push({ value: val, label });
-    }
-    return opts;
-  }, []);
+  const taskMonthOptions = useMemo(
+    () => [
+      { value: '7d', label: 'Last 7 Days' },
+      { value: '15d', label: 'Last 15 Days' },
+      { value: 'this_month', label: 'This Month' },
+      { value: 'last_month', label: 'Last Month' },
+      { value: '1y', label: 'Last 1 Year' },
+    ],
+    []
+  );
 
   // Screen Time Entry Modal & Form
   const [isScreenTimeModalOpen, setIsScreenTimeModalOpen] = useState(false);
@@ -146,7 +157,7 @@ export function AnalyticsChartsPage() {
         const [chartsRes, stRes, appsRes, dailyStRes] = await Promise.all([
           api.getAnalyticsCharts({
             workRange: targetWorkRange,
-            ...(targetTaskMonth && targetTaskMonth !== 'last30' ? { taskMonth: targetTaskMonth } : {}),
+            taskMonth: targetTaskMonth,
           }).catch(() => ({ data: null })),
           api.getScreenTimeReport(todayStr).catch(() => ({ data: null })),
           api.getScreenTimeApps().catch(() => ({ data: [] })),
@@ -268,6 +279,7 @@ export function AnalyticsChartsPage() {
 
   const goalsList = analyticsData?.goals?.list || [];
   const categoryList = analyticsData?.taskSummary?.byCategory || [];
+  const categoryBarPalette = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#F43F5E'];
   const tasksByDay = analyticsData?.tasksByDay || [];
   const workByDay = analyticsData?.workSessions?.byDay || [];
   const screenTimeByDay = analyticsData?.screenTimeByDay || [];
@@ -446,8 +458,15 @@ export function AnalyticsChartsPage() {
             ) : (
               <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={goalsList} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
+                  <BarChart data={goalsList} margin={{ top: 24, right: 16, left: -12, bottom: 8 }} barCategoryGap="24%">
+                    <defs>
+                      <linearGradient id="acpGoalsBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#A78BFA" stopOpacity={1} />
+                        <stop offset="55%" stopColor="#8B5CF6" stopOpacity={0.95} />
+                        <stop offset="100%" stopColor="#6D28D9" stopOpacity={0.85} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.4} vertical={false} />
                     <XAxis
                       dataKey="title"
                       stroke="#94A3B8"
@@ -457,13 +476,22 @@ export function AnalyticsChartsPage() {
                       tickFormatter={(v) => (v && v.length > 14 ? `${v.slice(0, 14)}…` : v)}
                     />
                     <YAxis domain={[0, 100]} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} unit="%" />
-                    <Tooltip cursor={{ fill: 'rgba(139, 92, 246, 0.08)' }} content={<CustomLineTooltip unit="%" />} />
+                    <Tooltip cursor={{ fill: 'rgba(139, 92, 246, 0.07)', radius: 8 }} content={<CustomLineTooltip unit="%" />} />
                     <Bar
                       dataKey="progress"
-                      fill="#8B5CF6"
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={42}
-                    />
+                      fill="url(#acpGoalsBarGrad)"
+                      radius={[8, 8, 2, 2]}
+                      maxBarSize={32}
+                    >
+                      <LabelList
+                        dataKey="progress"
+                        position="top"
+                        fill="#8B5CF6"
+                        fontSize={11}
+                        fontWeight={700}
+                        formatter={(val) => `${val ?? 0}%`}
+                      />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -485,8 +513,8 @@ export function AnalyticsChartsPage() {
             ) : (
               <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={categoryList} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
+                  <BarChart data={categoryList} margin={{ top: 24, right: 16, left: -12, bottom: 8 }} barCategoryGap="24%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.4} vertical={false} />
                     <XAxis
                       dataKey="category"
                       stroke="#94A3B8"
@@ -496,13 +524,39 @@ export function AnalyticsChartsPage() {
                       tickFormatter={(v) => (v && v.length > 12 ? `${v.slice(0, 12)}…` : v)}
                     />
                     <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: 'rgba(59, 130, 246, 0.08)' }} content={<CustomLineTooltip unit=" tasks" />} />
+                    <Tooltip cursor={{ fill: 'rgba(59, 130, 246, 0.07)', radius: 8 }} content={<CustomLineTooltip unit=" tasks" />} />
                     <Bar
                       dataKey="taskCount"
-                      fill="#3B82F6"
-                      radius={[6, 6, 0, 0]}
-                      maxBarSize={42}
-                    />
+                      radius={[8, 8, 2, 2]}
+                      maxBarSize={32}
+                    >
+                      {categoryList.map((entry, idx) => (
+                        <Cell
+                          key={`cat-bar-${entry.category || idx}`}
+                          fill={entry.color || categoryBarPalette[idx % categoryBarPalette.length]}
+                        />
+                      ))}
+                      <LabelList
+                        dataKey="taskCount"
+                        position="top"
+                        content={({ x, y, width, value, index }) => {
+                          const entry = categoryList[index] || {};
+                          const labelColor = entry.color || categoryBarPalette[index % categoryBarPalette.length];
+                          return (
+                            <text
+                              x={x + width / 2}
+                              y={y - 7}
+                              textAnchor="middle"
+                              fill={labelColor}
+                              fontSize={11}
+                              fontWeight={700}
+                            >
+                              {value}
+                            </text>
+                          );
+                        }}
+                      />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -530,9 +584,7 @@ export function AnalyticsChartsPage() {
                   className="acp-select--month"
                 />
                 <span className="acp-chart-header__badge acp-chart-header__badge--emerald">
-                  {taskMonth !== 'last30'
-                    ? `${analyticsData?.taskSummary?.monthCompletedCount ?? 0} Completed`
-                    : `${analyticsData?.taskSummary?.byStatus?.completed || 0} Completed`}
+                  {`${analyticsData?.taskSummary?.monthCompletedCount ?? 0} Completed`}
                 </span>
               </div>
             </div>
@@ -541,20 +593,35 @@ export function AnalyticsChartsPage() {
             ) : (
               <div className="acp-chart-body">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={tasksByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                  <AreaChart data={tasksByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                    <defs>
+                      <linearGradient id="acpTaskCompletedGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
-                    <XAxis dataKey="date" tickFormatter={formatAxisDate} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} interval={4} />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={formatAxisDate}
+                      stroke="#94A3B8"
+                      fontSize={11}
+                      tickLine={false}
+                      axisLine={false}
+                      interval={taskMonth === '7d' || taskMonth === '1y' ? 0 : taskMonth === '15d' ? 2 : 4}
+                    />
                     <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip content={<CustomLineTooltip unit=" completed" />} />
-                    <Line
+                    <Area
                       type="monotone"
                       dataKey="count"
                       stroke="#10B981"
                       strokeWidth={3}
+                      fill="url(#acpTaskCompletedGrad)"
                       dot={false}
                       activeDot={{ r: 5, fill: '#10B981', stroke: '#FFFFFF', strokeWidth: 2 }}
                     />
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}
@@ -652,7 +719,13 @@ export function AnalyticsChartsPage() {
                       />
                     </BarChart>
                   ) : (
-                    <LineChart data={workByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                    <AreaChart data={workByDay} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                      <defs>
+                        <linearGradient id="acpWorkHoursGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#06B6D4" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
                       <XAxis
                         dataKey="date"
@@ -679,15 +752,16 @@ export function AnalyticsChartsPage() {
                           />
                         }
                       />
-                      <Line
+                      <Area
                         type="monotone"
                         dataKey="hours"
                         stroke="#06B6D4"
                         strokeWidth={3}
+                        fill="url(#acpWorkHoursGrad)"
                         dot={false}
                         activeDot={{ r: 5, fill: '#06B6D4', stroke: '#FFFFFF', strokeWidth: 2 }}
                       />
-                    </LineChart>
+                    </AreaChart>
                   )}
                 </ResponsiveContainer>
               </div>
@@ -740,7 +814,13 @@ export function AnalyticsChartsPage() {
             ) : (
               <div className="acp-chart-body--tall">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={screenTimeChartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                  <AreaChart data={screenTimeChartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
+                    <defs>
+                      <linearGradient id="acpScreenTimeGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#EC4899" stopOpacity={0.28} />
+                        <stop offset="95%" stopColor="#EC4899" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
                     <XAxis dataKey="date" tickFormatter={formatAxisDate} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} interval={4} />
                     <YAxis domain={[0, (dataMax) => Math.min(24, Math.max(2, Math.ceil(dataMax)))]} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} unit="h" />
@@ -784,28 +864,30 @@ export function AnalyticsChartsPage() {
                     <Legend
                       wrapperStyle={{ fontSize: '0.76rem', paddingTop: '4px' }}
                     />
-                    <Line
+                    <Area
                       type="monotone"
                       dataKey="hours"
                       name={selectedScreenTimeFilter === '__total__' ? 'Total Entered Time' : `${selectedScreenTimeFilter} Entered`}
                       stroke="#EC4899"
                       strokeWidth={3}
+                      fill="url(#acpScreenTimeGrad)"
                       dot={false}
                       activeDot={{ r: 5, fill: '#EC4899', stroke: '#FFFFFF', strokeWidth: 2 }}
                     />
                     {selectedScreenTimeFilter !== '__total__' && (
-                      <Line
+                      <Area
                         type="monotone"
                         dataKey="limitHours"
                         name="Limit Time"
                         stroke="#F59E0B"
                         strokeWidth={2}
                         strokeDasharray="5 5"
+                        fill="none"
                         dot={false}
                         connectNulls
                       />
                     )}
-                  </LineChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             )}

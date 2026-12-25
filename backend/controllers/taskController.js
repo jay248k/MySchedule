@@ -1,6 +1,19 @@
-const { Task, Category, Goal } = require('../models');
+const { Task, Category, Goal, WorkRequest, Reschedule, TaskRescheduleMapping } = require('../models');
 const { Op } = require('sequelize');
 const cacheManager = require('../utils/cacheManager');
+
+const RESCHEDULE_INCLUDES = [
+  {
+    model: TaskRescheduleMapping,
+    as: 'rescheduledToMappings',
+    include: [{ model: Reschedule, as: 'reschedule' }],
+  },
+  {
+    model: TaskRescheduleMapping,
+    as: 'rescheduledFromMappings',
+    include: [{ model: Reschedule, as: 'reschedule' }],
+  },
+];
 
 exports.getAllTasks = async (req, res, next) => {
   try {
@@ -48,6 +61,7 @@ exports.getAllTasks = async (req, res, next) => {
       include: [
         { model: Category, as: 'category', attributes: ['id', 'name', 'color', 'icon'] },
         { model: Goal, as: 'goal', attributes: ['id', 'title', 'category'] },
+        ...RESCHEDULE_INCLUDES,
       ],
       order: [
         ['date', 'ASC'],
@@ -82,6 +96,7 @@ exports.getTaskById = async (req, res, next) => {
       include: [
         { model: Category, as: 'category' },
         { model: Goal, as: 'goal' },
+        ...RESCHEDULE_INCLUDES,
       ],
     });
     if (!task) {
@@ -510,6 +525,139 @@ exports.toggleTaskComplete = async (req, res, next) => {
     });
 
     res.json({ success: true, data: updatedTask });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.rescheduleTask = async (req, res, next) => {
+  try {
+    const where = { id: req.params.id };
+    if (req.userId) {
+      where.userId = req.userId;
+    }
+
+    const task = await Task.findOne({ where });
+    if (!task) {
+      return res.status(404).json({ success: false, message: 'Task not found' });
+    }
+
+    const { date, startTime, endTime, reason } = req.body;
+    const trimmedReason = String(reason || '').trim();
+    if (!date) {
+      return res.status(400).json({ success: false, message: 'Reschedule date is required' });
+    }
+    if (!startTime || !endTime) {
+      return res.status(400).json({ success: false, message: 'Start time and end time are required' });
+    }
+    if (!trimmedReason) {
+      return res.status(400).json({ success: false, message: 'Reason is required for rescheduling' });
+    }
+    if (endTime <= startTime) {
+      return res.status(400).json({ success: false, message: 'End time must be after start time' });
+    }
+
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+    if (date < todayStr) {
+      return res.status(400).json({ success: false, message: 'Cannot reschedule to a past date' });
+    }
+    if (date === todayStr && startTime < currentHHMM) {
+      return res.status(400).json({ success: false, message: 'Cannot reschedule to a past time' });
+    }
+
+    const prevDate = task.date;
+    const prevStartTime = task.startTime || null;
+    const prevEndTime = task.endTime || null;
+
+    const newTask = await Task.create({
+      title: task.title,
+      description: task.description,
+      date,
+      startTime,
+      endTime,
+      categoryId: task.categoryId,
+      color: task.color,
+      priority: task.priority,
+      goalId: task.goalId,
+      status: 'pending',
+      userId: req.userId || task.userId,
+    });
+
+    const rescheduleRecord = await Reschedule.create({
+      previousDate: prevDate,
+      previousStartTime: prevStartTime,
+      previousEndTime: prevEndTime,
+      newDate: date,
+      newStartTime: startTime,
+      newEndTime: endTime,
+      reason: trimmedReason,
+      userId: req.userId || task.userId,
+    });
+
+    const mappingRecord = await TaskRescheduleMapping.create({
+      rescheduleId: rescheduleRecord.id,
+      previousTaskId: task.id,
+      newTaskId: newTask.id,
+      userId: req.userId || task.userId,
+    });
+
+    const prevTimeLabel = prevStartTime ? `${prevStartTime}${prevEndTime ? ` - ${prevEndTime}` : ''}` : 'All Day';
+    const nextTimeLabel = `${startTime} - ${endTime}`;
+
+    let workRequest = null;
+    if (WorkRequest) {
+      workRequest = await WorkRequest.create({
+        title: task.title,
+        date: prevDate,
+        startTime: prevStartTime,
+        endTime: prevEndTime,
+        reason: trimmedReason,
+        status: 'rescheduled',
+        actionRemarks: `Rescheduled from ${prevDate} (${prevTimeLabel}) to ${date} (${nextTimeLabel})`,
+        rescheduledDate: date,
+        rescheduledStartTime: startTime,
+        rescheduledEndTime: endTime,
+        taskId: newTask.id,
+        userId: req.userId || task.userId,
+      });
+    }
+
+    const [previousTaskPopulated, newTaskPopulated] = await Promise.all([
+      Task.findByPk(task.id, {
+        include: [
+          { model: Category, as: 'category' },
+          { model: Goal, as: 'goal' },
+          ...RESCHEDULE_INCLUDES,
+        ],
+      }),
+      Task.findByPk(newTask.id, {
+        include: [
+          { model: Category, as: 'category' },
+          { model: Goal, as: 'goal' },
+          ...RESCHEDULE_INCLUDES,
+        ],
+      }),
+    ]);
+
+    cacheManager.delPattern('tasks_');
+    cacheManager.delPattern('dashboard_');
+    cacheManager.delPattern('charts_');
+    cacheManager.delPattern('reports_');
+
+    res.json({
+      success: true,
+      message: 'Task rescheduled successfully',
+      data: {
+        previousTask: previousTaskPopulated,
+        newTask: newTaskPopulated,
+        reschedule: rescheduleRecord,
+        mapping: mappingRecord,
+        workRequest,
+      },
+    });
   } catch (error) {
     next(error);
   }

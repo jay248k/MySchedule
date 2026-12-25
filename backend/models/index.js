@@ -30,6 +30,8 @@ const ScreenTimeLimitModel = require('./ScreenTimeLimit');
 const ScreenTimeLogModel = require('./ScreenTimeLog');
 const DailyScreenTimeModel = require('./DailyScreenTime');
 const HelpGuideModel = require('./HelpGuide');
+const RescheduleModel = require('./Reschedule');
+const TaskRescheduleMappingModel = require('./TaskRescheduleMapping');
 
 // Initialize models
 const db = {
@@ -61,6 +63,8 @@ const db = {
   ScreenTimeLog: ScreenTimeLogModel(sequelize),
   DailyScreenTime: DailyScreenTimeModel(sequelize),
   HelpGuide: HelpGuideModel(sequelize),
+  Reschedule: RescheduleModel(sequelize),
+  TaskRescheduleMapping: TaskRescheduleMappingModel(sequelize),
 };
 
 // Establish associations

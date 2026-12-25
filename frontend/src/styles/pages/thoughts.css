@@ -207,29 +207,28 @@ input[type="text"].thoughts-search-input:focus {
 
 .thoughts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
-/* Thought Card - Compact & Clean */
+@media (max-width: 768px) {
+  .thoughts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Thought Card - Clean Modern Design */
 .thought-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 14px;
+  border-radius: 16px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 14px;
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-.thought-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.35);
-  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .thought-card.is-full-width {
@@ -273,9 +272,7 @@ input[type="text"].thoughts-search-input:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 12px;
 }
 
 .thought-card-header-left {
@@ -523,18 +520,21 @@ body.light-theme .thought-mark-yellow {
 
 /* Card Footer */
 .thought-card-footer {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 6px;
-  border-top: 1px dashed var(--border-subtle);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
 .thought-meta-count {
-  font-family: monospace;
-  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .thought-footer-featured {
@@ -853,11 +853,6 @@ body.light-theme .thought-mark-yellow {
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--border-color);
-}
-
-/* Added for ThoughtsPage inline-style extraction */
-.thought-card--colored {
-  border-left-width: 4px;
 }
 
 .thought-category-dot {

@@ -1,0 +1,66 @@
+MySchedule Backend Commands Reference
+(Run from: d:\Work\MySchedule\backend)
+======================================
+
+1. Start Server
+---------------
+Start production server:
+  npm start
+
+Start development server (nodemon):
+  npm run dev
+
+
+2. Database Migrations (Sequelize)
+----------------------------------
+Run all pending migrations:
+  npm run migrate
+  (or: npx sequelize-cli db:migrate)
+
+Check migration status:
+  npx sequelize-cli db:migrate:status
+
+Undo the last migration:
+  npm run migrate:undo
+  (or: npx sequelize-cli db:migrate:undo)
+
+Undo all migrations:
+  npm run migrate:undo:all
+  (or: npx sequelize-cli db:migrate:undo:all)
+
+
+3. Database Seeders
+-------------------
+Run full system seeder:
+  npm run seed
+  (or: node seeders/seedRunner.js)
+
+Clean & re-seed:
+  npm run seed:clean
+  (or: node seeders/seedRunner.js --clean)
+
+Undo seeder:
+  npm run seed:undo
+  (or: node seeders/seedRunner.js --undo)
+
+
+4. Interactive DB Query Shell
+-----------------------------
+Open interactive PostgreSQL shell (type SQL like "select * from Task", "tables", "desc Task", or "0" to exit):
+  npm run db:shell
+  (or: node scripts/dbShell.js)
+
+
+5. Database & API Tests / Utilities
+-----------------------------------
+Test DB connection:
+  npm run test:db
+
+Run API tests:
+  npm run test:api
+
+Run performance tests:
+  npm run test:performance
+
+Generate API report PDF:
+  npm run report:pdf

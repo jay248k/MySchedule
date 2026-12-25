@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { MobileNavigation } from './MobileNavigation';
 import { TaskModal } from '../tasks/TaskModal';
+import { RescheduleTaskModal } from '../tasks/RescheduleTaskModal';
 import { EventModal } from '../events/EventModal';
 import { GoalModal } from '../goals/GoalModal';
 import { CategoryModal } from '../categories/CategoryModal';
@@ -39,6 +40,7 @@ export function AppLayout() {
 
       {/* Global Modals */}
       <TaskModal />
+      <RescheduleTaskModal />
       <EventModal />
       <GoalModal />
       <CategoryModal />

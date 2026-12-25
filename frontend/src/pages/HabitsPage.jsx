@@ -415,12 +415,13 @@ export function HabitsPage() {
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const isCompleted = completedMap.has(dateStr);
       const isToday = dateStr === todayDateStr;
+      const isMissed = !isCompleted && dateStr < todayDateStr;
 
       cells.push(
         <div
           key={dateStr}
           onClick={() => handleToggleDate(habit.id, dateStr)}
-          className={`habit-cal-day-cell ${isToday ? 'is-today' : ''} ${isCompleted ? 'is-completed' : ''}`}
+          className={`habit-cal-day-cell ${isToday ? 'is-today' : ''} ${isCompleted ? 'is-completed' : ''} ${isMissed ? 'is-missed' : ''}`}
           style={
             isCompleted
               ? {
@@ -432,7 +433,9 @@ export function HabitsPage() {
           title={
             isCompleted
               ? `Completed on ${dateStr} (Click to toggle)`
-              : `Click to mark completed for ${dateStr}`
+              : isMissed
+                ? `Missed on ${dateStr} (Click to mark completed)`
+                : `Click to mark completed for ${dateStr}`
           }
         >
           <span className="habit-cal-day-num">{day}</span>
@@ -442,6 +445,10 @@ export function HabitsPage() {
               style={{ backgroundColor: habit.color || '#10B981' }}
             >
               <Check size={11} strokeWidth={3.8} />
+            </div>
+          ) : isMissed ? (
+            <div className="habit-cal-mark habit-cal-mark--missed">
+              <CloseIcon size={10} strokeWidth={3.2} />
             </div>
           ) : (
             <div className="habit-cal-unmarked-dot" />
@@ -629,7 +636,9 @@ export function HabitsPage() {
         </div>
       ) : filteredHabits.length === 0 ? (
         <div className="card habits-empty-state">
-          <Flame size={44} color="#10B981" className="habits-empty-icon" />
+          <div className="habits-empty-icon-wrap">
+            <Flame size={32} color="#10B981" />
+          </div>
           <h3 className="habits-empty-title">No habits found</h3>
           <p className="habits-empty-desc">
             Start building daily consistency. Create a habit like &quot;Wake up at 5:00 AM&quot;.
@@ -656,7 +665,6 @@ export function HabitsPage() {
               <div
                 key={habit.id}
                 className="habit-pro-card"
-                style={{ borderTopColor: habitColor }}
               >
                 {/* Card Header */}
                 <div className="habit-pro-header">

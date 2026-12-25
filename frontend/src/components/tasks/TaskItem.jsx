@@ -12,6 +12,7 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
   const effectiveStatus = getEffectiveStatus(task);
   const isCompleted = effectiveStatus === 'completed';
+  const isRescheduledOut = (task.rescheduledToMappings?.length || 0) > 0;
   const isOverdue = effectiveStatus === 'overdue';
 
   const category = categories.find((c) => c.id === task.categoryId) || {
@@ -53,7 +54,20 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
           </div>
 
           {/* Action Menu */}
-          <div className="task-menu-wrap">
+          <div className="task-menu-wrap" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {!isCompleted && !isRescheduledOut && (
+              <button
+                type="button"
+                className="task-reschedule-r-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openModal('reschedule', task);
+                }}
+                title="Reschedule task"
+              >
+                R
+              </button>
+            )}
             <button
               type="button"
               className="btn-icon task-card-menu-btn"
@@ -108,25 +122,43 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
         {/* Card Body: Checkbox, Title & Description */}
         <div className="task-card-body">
-          <div
-            className={`custom-checkbox task-item-checkbox ${isCompleted ? 'checked' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleTaskComplete(task.id);
-            }}
-            role="checkbox"
-            aria-checked={isCompleted}
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
+          {!isRescheduledOut ? (
+            <div
+              className={`custom-checkbox task-item-checkbox ${isCompleted ? 'checked' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
                 toggleTaskComplete(task.id);
-              }
-            }}
-            title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
-          >
-            {isCompleted && <Check size={14} strokeWidth={3} />}
-          </div>
+              }}
+              role="checkbox"
+              aria-checked={isCompleted}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault();
+                  toggleTaskComplete(task.id);
+                }
+              }}
+              title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
+            >
+              {isCompleted && <Check size={14} strokeWidth={3} />}
+            </div>
+          ) : (
+            <span
+              className="custom-checkbox task-item-checkbox"
+              style={{
+                borderRadius: '50%',
+                borderColor: 'rgba(59, 130, 246, 0.7)',
+                background: 'rgba(59, 130, 246, 0.16)',
+                color: '#60A5FA',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                cursor: 'default',
+              }}
+              title="Rescheduled"
+            >
+              R
+            </span>
+          )}
 
           <div className="task-card-content">
             <span
@@ -141,6 +173,28 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
                 {task.description}
               </p>
             )}
+            {(task.rescheduledToMappings?.length > 0 || task.rescheduledFromMappings?.length > 0) && (() => {
+              const toList = task.rescheduledToMappings || [];
+              const fromList = task.rescheduledFromMappings || [];
+              const latestTo = toList[toList.length - 1]?.reschedule;
+              const latestFrom = fromList[fromList.length - 1]?.reschedule;
+              return (
+                <>
+                  {latestTo && (
+                    <div style={{ marginTop: 4, fontSize: '0.72rem', fontWeight: 600, color: '#FBBF24' }}>
+                      {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}
+                      {latestTo.newStartTime ? ` (${latestTo.newStartTime}${latestTo.newEndTime ? ` - ${latestTo.newEndTime}` : ''})` : ''}
+                    </div>
+                  )}
+                  {latestFrom && (
+                    <div style={{ marginTop: 4, fontSize: '0.72rem', fontWeight: 600, color: '#38BDF8' }}>
+                      Rescheduled from {latestFrom.previousDate}
+                      {latestFrom.previousStartTime ? ` (${latestFrom.previousStartTime}${latestFrom.previousEndTime ? ` - ${latestFrom.previousEndTime}` : ''})` : ''}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
 

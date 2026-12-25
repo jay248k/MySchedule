@@ -110,10 +110,13 @@ export function KnowledgePage() {
   const [menuOpenId, setMenuOpenId] = useState(null);
 
   useEffect(() => {
-    const handleDocClick = () => setMenuOpenId(null);
+    const handleDocClick = (e) => {
+      if (e.target.closest('.knowledge-card-menu-wrap, .knowledge-tile-menu-wrap')) return;
+      setMenuOpenId(null);
+    };
     if (menuOpenId) {
-      document.addEventListener('click', handleDocClick);
-      return () => document.removeEventListener('click', handleDocClick);
+      document.addEventListener('mousedown', handleDocClick);
+      return () => document.removeEventListener('mousedown', handleDocClick);
     }
   }, [menuOpenId]);
 
@@ -1910,7 +1913,7 @@ export function KnowledgePage() {
                         setActiveItem(item);
                       }
                     }}
-                    className={`knowledge-pc-tile ${isSelected ? 'is-selected' : ''} ${item.isPinned ? 'is-pinned' : ''}`}
+                    className={`knowledge-pc-tile ${isSelected ? 'is-selected' : ''} ${item.isPinned ? 'is-pinned' : ''} ${menuOpenId === item.id ? 'is-menu-open' : ''}`}
                   >
                     {/* Top-Left: Pin Indicator if pinned */}
                     {item.isPinned && (
@@ -2147,62 +2150,66 @@ export function KnowledgePage() {
                             {showLineAfter && (
                               <div className="kb-drag-drop-line kb-drag-drop-line--after" />
                             )}
-                            <div className="kb-step-row-main">
-                              <span className="kb-step-drag-handle" title="Drag to reorder">⋮⋮</span>
-                              <div className="kb-chain-node-rail">
-                                <div className="kb-v2-step-num">{idx + 1}</div>
-                                {idx < chain.length - 1 && <span className="kb-chain-connector" aria-hidden="true" />}
-                              </div>
-                              <div className="kb-step-title-wrap">
-                                <div className="kb-step-title-row">
-                                  <span className={`kb-step-type-icon ${lesson.type === 'folder' ? 'is-folder' : lesson.type === 'table' ? 'is-table' : 'is-lesson'}`}>
-                                    {lesson.type === 'folder' ? (
-                                      <Folder size={13} />
-                                    ) : lesson.type === 'table' ? (
-                                      <TableIcon size={13} />
-                                    ) : (
-                                      <FileText size={13} />
-                                    )}
-                                  </span>
-                                  <span className="kb-step-title-text">
-                                    {lesson.title}
-                                  </span>
-                                </div>
-                                {(lesson.type === 'folder' || lesson.type === 'table' || parsedTags.length > 0) && (
-                                  <div className="kb-step-meta-row">
-                                    <span className="curriculum-meta-pill">
-                                      {lesson.type === 'folder' ? 'Folder' : lesson.type === 'table' ? 'Table' : 'Lesson'}
-                                    </span>
-                                    {parsedTags.map((tag, tIdx) => (
-                                      <span key={tIdx} className="curriculum-meta-pill">
-                                        #{tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
+                            <div className="kb-chain-node-rail">
+                              {idx > 0 && <span className="kb-chain-connector kb-chain-connector--top" aria-hidden="true" />}
+                              <div className="kb-v2-step-num">{idx + 1}</div>
+                              {idx < chain.length - 1 && <span className="kb-chain-connector kb-chain-connector--bottom" aria-hidden="true" />}
                             </div>
 
-                            <div className="curriculum-node-actions" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleOpenEditModal(lesson);
-                                }}
-                                className="node-action-btn edit"
-                                title="Edit Lesson"
-                              >
-                                <Edit2 size={13} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => handleDeleteItem(lesson.id, e)}
-                                className="node-action-btn delete"
-                                title="Delete Lesson"
-                              >
-                                <Trash2 size={13} />
-                              </button>
+                            <div className="kb-step-card-box">
+                              <div className="kb-step-row-main">
+                                <span className="kb-step-drag-handle" title="Drag to reorder">⋮⋮</span>
+                                <div className="kb-step-title-wrap">
+                                  <div className="kb-step-title-row">
+                                    <span className={`kb-step-type-icon ${lesson.type === 'folder' ? 'is-folder' : lesson.type === 'table' ? 'is-table' : 'is-lesson'}`}>
+                                      {lesson.type === 'folder' ? (
+                                        <Folder size={13} />
+                                      ) : lesson.type === 'table' ? (
+                                        <TableIcon size={13} />
+                                      ) : (
+                                        <FileText size={13} />
+                                      )}
+                                    </span>
+                                    <span className="kb-step-title-text">
+                                      {lesson.title}
+                                    </span>
+                                  </div>
+                                  {(lesson.type === 'folder' || lesson.type === 'table' || parsedTags.length > 0) && (
+                                    <div className="kb-step-meta-row">
+                                      <span className="curriculum-meta-pill">
+                                        {lesson.type === 'folder' ? 'Folder' : lesson.type === 'table' ? 'Table' : 'Lesson'}
+                                      </span>
+                                      {parsedTags.map((tag, tIdx) => (
+                                        <span key={tIdx} className="curriculum-meta-pill">
+                                          #{tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="curriculum-node-actions" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenEditModal(lesson);
+                                  }}
+                                  className="node-action-btn edit"
+                                  title="Edit Lesson"
+                                >
+                                  <Edit2 size={13} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDeleteItem(lesson.id, e)}
+                                  className="node-action-btn delete"
+                                  title="Delete Lesson"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
                             </div>
                           </div>
                         );
@@ -2245,7 +2252,7 @@ export function KnowledgePage() {
                         setActiveItem(item);
                       }
                     }}
-                    className={`knowledge-item-card card ${isSelected ? 'is-selected' : ''} ${item.isPinned ? 'is-pinned' : ''}`}
+                    className={`knowledge-item-card card ${isSelected ? 'is-selected' : ''} ${item.isPinned ? 'is-pinned' : ''} ${menuOpenId === item.id ? 'is-menu-open' : ''}`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <div
@@ -2277,7 +2284,7 @@ export function KnowledgePage() {
                         </span>
                       )}
 
-                      <div className="relative" onClick={(e) => e.stopPropagation()}>
+                      <div className="knowledge-card-menu-wrap" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           className={`btn-icon p-1 ${menuOpenId === item.id ? 'text-primary' : 'text-secondary'}`}

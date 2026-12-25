@@ -624,8 +624,7 @@ export function ThoughtsPage() {
               <div
                 key={item.id}
                 id={`thought-card-${item.id}`}
-                className={`thought-card thought-card--colored card ${item.isPinned ? 'is-pinned' : ''} ${viewMode === 'full' ? 'is-full-width' : ''}`}
-                style={{ borderLeftColor: catMeta.color }}
+                className={`thought-card card ${item.isPinned ? 'is-pinned' : ''} ${viewMode === 'full' ? 'is-full-width' : ''}`}
               >
                 {/* Card Header */}
                 <div className="thought-card-header">

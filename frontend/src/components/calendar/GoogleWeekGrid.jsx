@@ -578,6 +578,7 @@ export function GoogleWeekGrid({
                   const effectiveStatus = isEvent ? 'scheduled' : getEffectiveStatus(item);
                   const isCompleted = !isEvent && effectiveStatus === 'completed';
                   const isOverdue = !isEvent && effectiveStatus === 'overdue';
+                  const isRescheduledOut = !isEvent && (item.rescheduledToMappings?.length > 0);
 
                   // Dynamic duration if actively resizing this item
                   const isBeingResized = resizingItem?.id === item.id;
@@ -636,7 +637,7 @@ export function GoogleWeekGrid({
                     >
                       {/* Line 1: Checkbox + Full Width Title - Centered */}
                       <div className={`gcal-week-task-row ${isShortBlock ? 'is-short' : ''}`}>
-                        {!isEvent && (
+                        {!isEvent && !isRescheduledOut && (
                           <button
                             type="button"
                             className={`gcal-card-check gcal-week-card-check ${isCompleted ? 'checked' : ''}`}
@@ -657,6 +658,20 @@ export function GoogleWeekGrid({
                         >
                           {item.title}
                         </span>
+
+                        {!isEvent && !isCompleted && !isRescheduledOut && (
+                          <button
+                            type="button"
+                            className="gcal-reschedule-r-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openModal('reschedule', item);
+                            }}
+                            title="Reschedule task"
+                          >
+                            R
+                          </button>
+                        )}
                       </div>
 
                       {/* Line 2: Time Range Display (Hidden for short 30m blocks) */}
@@ -665,6 +680,27 @@ export function GoogleWeekGrid({
                           {timeDisplay}
                         </div>
                       )}
+
+                      {!isEvent && (item.rescheduledToMappings?.length > 0 || item.rescheduledFromMappings?.length > 0) && blockHeight >= 52 && (() => {
+                        const toList = item.rescheduledToMappings || [];
+                        const fromList = item.rescheduledFromMappings || [];
+                        const latestTo = toList[toList.length - 1]?.reschedule;
+                        const latestFrom = fromList[fromList.length - 1]?.reschedule;
+                        return (
+                          <>
+                            {latestTo && (
+                              <div className="gcal-reschedule-badge">
+                                {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}{latestTo.newStartTime ? ` ${latestTo.newStartTime}` : ''}
+                              </div>
+                            )}
+                            {latestFrom && (
+                              <div className="gcal-reschedule-badge">
+                                Rescheduled from {latestFrom.previousDate}{latestFrom.previousStartTime ? ` ${latestFrom.previousStartTime}` : ''}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
 
                       {/* Line 3: Category & Priority Badges (shown if card height >= 56px) */}
                       {blockHeight >= 56 && (

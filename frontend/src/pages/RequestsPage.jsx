@@ -303,19 +303,65 @@ export default function RequestsPage() {
                   )}
                 </div>
 
-                {/* Inline Metadata (Date & Time) */}
-                <div className="flex items-center gap-2 text-xs text-secondary">
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar size={12} color="var(--primary-color)" />
-                    <strong>{req.date}</strong>
-                  </span>
-                  {(req.startTime || req.endTime) && (
+                {/* Inline Metadata (Previous & Next Date/Time for Rescheduled, or standard Date/Time) */}
+                {isRescheduled ? (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: 8,
+                      padding: '8px 10px',
+                      borderRadius: 10,
+                      background: 'rgba(255, 255, 255, 0.03)',
+                      border: '1px solid var(--border-color)',
+                      fontSize: '0.75rem',
+                    }}
+                  >
+                    <div>
+                      <div style={{ color: 'var(--text-muted)', fontWeight: 700, fontSize: '0.68rem', textTransform: 'uppercase', marginBottom: 3 }}>
+                        Previous Time
+                      </div>
+                      <div className="flex items-center gap-1.5 text-secondary">
+                        <Calendar size={12} color="#94A3B8" />
+                        <strong>{req.date}</strong>
+                      </div>
+                      {(req.startTime || req.endTime) && (
+                        <div className="flex items-center gap-1.5 text-secondary mt-0.5">
+                          <Clock size={12} color="#94A3B8" />
+                          <span>{req.startTime}{req.endTime ? ` - ${req.endTime}` : ''}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <div style={{ color: '#60A5FA', fontWeight: 700, fontSize: '0.68rem', textTransform: 'uppercase', marginBottom: 3 }}>
+                        Next Time
+                      </div>
+                      <div className="flex items-center gap-1.5 text-primary">
+                        <Calendar size={12} color="#3B82F6" />
+                        <strong>{req.rescheduledDate || req.date}</strong>
+                      </div>
+                      {(req.rescheduledStartTime || req.rescheduledEndTime) && (
+                        <div className="flex items-center gap-1.5 text-primary mt-0.5">
+                          <Clock size={12} color="#38BDF8" />
+                          <span>{req.rescheduledStartTime}{req.rescheduledEndTime ? ` - ${req.rescheduledEndTime}` : ''}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-xs text-secondary">
                     <span className="inline-flex items-center gap-1">
-                      <Clock size={12} color="#38BDF8" />
-                      <span>{req.startTime}{req.endTime ? ` - ${req.endTime}` : ''}</span>
+                      <Calendar size={12} color="var(--primary-color)" />
+                      <strong>{req.date}</strong>
                     </span>
-                  )}
-                </div>
+                    {(req.startTime || req.endTime) && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} color="#38BDF8" />
+                        <span>{req.startTime}{req.endTime ? ` - ${req.endTime}` : ''}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Compact Reason Snippet */}
                 {req.reason && (
@@ -325,8 +371,8 @@ export default function RequestsPage() {
                   </div>
                 )}
 
-                {/* Audit remarks if any */}
-                {(req.actionRemarks || req.rescheduledDate) && (
+                {/* Audit remarks for non-rescheduled cards */}
+                {!isRescheduled && (req.actionRemarks || req.rescheduledDate) && (
                   <div
                     className={`requests-card-audit ${
                       isCancelled
@@ -337,11 +383,6 @@ export default function RequestsPage() {
                     }`}
                   >
                     Audit: {req.actionRemarks || `Rescheduled to ${req.rescheduledDate}`}
-                    {req.rescheduledDate && !req.actionRemarks?.includes(req.rescheduledDate) && (
-                      <span className="text-secondary ml-1">
-                        (New Date: {req.rescheduledDate})
-                      </span>
-                    )}
                   </div>
                 )}
 
