@@ -134,13 +134,20 @@ export function AppProvider({ children }) {
     const elapsedSinceStart = Math.max(0, Math.floor((authoritativeNow - Number(activeWorkSession.startTimestamp)) / 1000));
 
     // Cap overnight runaway session
-    if (sessionDate !== todayStr && elapsedSinceStart > 16 * 3600) {
+    if (sessionDate !== todayStr && elapsedSinceStart > 24 * 3600) {
       return Number(activeWorkSession.baseAccumulatedSeconds) || 0;
     }
 
     const todayRecorded = (workSessions || [])
-      .filter((s) => s.date === sessionDate)
+      .filter((s) => s.date === todayStr)
       .reduce((acc, s) => acc + (Number(s.durationSeconds) || 0), 0);
+
+    if (sessionDate < todayStr) {
+      const [y2, m2, d2] = todayStr.split('-').map(Number);
+      const midnightTodayMs = new Date(y2, m2 - 1, d2, 0, 0, 0, 0).getTime();
+      const todayLiveSeconds = Math.max(0, Math.floor((authoritativeNow - midnightTodayMs) / 1000));
+      return todayRecorded + todayLiveSeconds;
+    }
 
     const base = Math.max(Number(activeWorkSession.baseAccumulatedSeconds) || 0, todayRecorded);
 

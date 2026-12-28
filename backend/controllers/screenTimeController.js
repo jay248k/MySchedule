@@ -91,7 +91,7 @@ exports.getDailyScreenTimeByDate = async (req, res, next) => {
 exports.upsertDailyScreenTime = async (req, res, next) => {
   try {
     const userId = req.userId || null;
-    const { date, totalMinutes, targetLimitMinutes, notes } = req.body || {};
+    const { date, totalMinutes, targetLimitMinutes, notes, apps } = req.body || {};
 
     if (!date || totalMinutes === undefined || totalMinutes === null) {
       return res.status(400).json({
@@ -106,12 +106,35 @@ exports.upsertDailyScreenTime = async (req, res, next) => {
         ? Math.max(0, parseInt(targetLimitMinutes, 10) || 0)
         : null;
 
+    const incomingApps = Array.isArray(apps)
+      ? apps
+          .filter((a) => a && a.appName && String(a.appName).trim())
+          .map((a) => ({
+            appName: String(a.appName).trim(),
+            spentMinutes: Math.max(0, parseInt(a.spentMinutes, 10) || 0),
+            notes: a.notes || '',
+          }))
+      : null;
+
     let row = await DailyScreenTime.findOne({
       where: { userId: userId || null, date },
       include: [{ model: ScreenTimeLog, as: 'apps', required: false }],
     });
 
-    if (row) {
+    if (incomingApps) {
+      const incomingMap = new Map(incomingApps.map((a) => [a.appName.toLowerCase(), a.spentMinutes]));
+      const existingOtherAppsTotal = (row?.apps || [])
+        .filter((a) => !incomingMap.has(String(a.appName || '').toLowerCase()))
+        .reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
+      const incomingTotal = incomingApps.reduce((sum, a) => sum + a.spentMinutes, 0);
+      if (existingOtherAppsTotal + incomingTotal > cleanTotal) {
+        const remaining = Math.max(0, cleanTotal - existingOtherAppsTotal);
+        return res.status(400).json({
+          success: false,
+          message: `You can only add ${remaining}m of app time (total apps ${existingOtherAppsTotal + incomingTotal}m cannot exceed Total Screen Time ${cleanTotal}m).`,
+        });
+      }
+    } else if (row) {
       const existingAppsTotal = (row.apps || []).reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
       if (cleanTotal < existingAppsTotal) {
         return res.status(400).json({
@@ -119,6 +142,9 @@ exports.upsertDailyScreenTime = async (req, res, next) => {
           message: `Total Screen Time (${cleanTotal}m) cannot be less than total logged apps time (${existingAppsTotal}m).`,
         });
       }
+    }
+
+    if (row) {
       await row.update({
         totalMinutes: cleanTotal,
         targetLimitMinutes: cleanLimit,
@@ -140,6 +166,66 @@ exports.upsertDailyScreenTime = async (req, res, next) => {
       { dailyScreenTimeId: row.id },
       { where: { userId: userId || null, date, dailyScreenTimeId: null } }
     );
+
+    if (incomingApps && incomingApps.length > 0) {
+      for (const appItem of incomingApps) {
+        const existingAppLog = await ScreenTimeLog.findOne({
+          where: {
+            userId: userId || null,
+            date,
+            appName: { [Op.iLike]: appItem.appName },
+          },
+        });
+
+        if (appItem.spentMinutes <= 0) {
+          if (existingAppLog) {
+            await existingAppLog.destroy();
+          }
+          continue;
+        }
+
+        let limitRow = null;
+        if (userId) {
+          limitRow = await ScreenTimeLimit.findOne({
+            where: { userId, appName: { [Op.iLike]: appItem.appName } },
+          });
+        }
+        if (!limitRow) {
+          limitRow = await ScreenTimeLimit.findOne({
+            where: { appName: { [Op.iLike]: appItem.appName }, userId: null },
+          });
+        }
+
+        const targetLimit = limitRow ? limitRow.dailyLimitMinutes : null;
+        const isExceeded = targetLimit !== null && appItem.spentMinutes > targetLimit;
+        const exceededMinutes = isExceeded ? appItem.spentMinutes - targetLimit : 0;
+
+        if (existingAppLog) {
+          await existingAppLog.update({
+            dailyScreenTimeId: row.id,
+            spentMinutes: appItem.spentMinutes,
+            screenTimeLimitId: limitRow ? limitRow.id : existingAppLog.screenTimeLimitId,
+            targetLimitMinutes: targetLimit,
+            isExceeded,
+            exceededMinutes,
+          });
+        } else {
+          await ScreenTimeLog.create({
+            id: `st-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+            userId: userId || null,
+            date,
+            dailyScreenTimeId: row.id,
+            appName: limitRow ? limitRow.appName : appItem.appName,
+            spentMinutes: appItem.spentMinutes,
+            screenTimeLimitId: limitRow ? limitRow.id : null,
+            targetLimitMinutes: targetLimit,
+            isExceeded,
+            exceededMinutes,
+            notes: appItem.notes || '',
+          });
+        }
+      }
+    }
 
     const refreshed = await DailyScreenTime.findByPk(row.id, {
       include: [{ model: ScreenTimeLog, as: 'apps', required: false }],
@@ -164,7 +250,7 @@ exports.upsertDailyScreenTime = async (req, res, next) => {
 exports.addAppUnderDailyScreenTime = async (req, res, next) => {
   try {
     const userId = req.userId || null;
-    const { dailyScreenTimeId, date, appName, spentMinutes, notes } = req.body || {};
+    const { id, dailyScreenTimeId, date, appName, spentMinutes, notes, allowUpdate } = req.body || {};
 
     if (!appName || spentMinutes === undefined || (!dailyScreenTimeId && !date)) {
       return res.status(400).json({
@@ -221,9 +307,27 @@ exports.addAppUnderDailyScreenTime = async (req, res, next) => {
     const isExceeded = targetLimit !== null && minutes > targetLimit;
     const exceededMinutes = isExceeded ? minutes - targetLimit : 0;
 
-    let appRow = await ScreenTimeLog.findOne({
-      where: { userId: userId || null, date: parentTotal.date, appName: cleanAppName },
+    let appRow = null;
+    if (id) {
+      appRow = await ScreenTimeLog.findByPk(id);
+    }
+    const existingSameApp = await ScreenTimeLog.findOne({
+      where: {
+        userId: userId || null,
+        date: parentTotal.date,
+        appName: { [Op.iLike]: cleanAppName },
+      },
     });
+
+    if (existingSameApp && !id && !allowUpdate) {
+      return res.status(400).json({
+        success: false,
+        message: `${existingSameApp.appName} is already added for ${parentTotal.date}. Please edit the existing entry instead.`,
+      });
+    }
+    if (!appRow && existingSameApp) {
+      appRow = existingSameApp;
+    }
 
     const siblingApps = await ScreenTimeLog.findAll({
       where: { dailyScreenTimeId: parentTotal.id },
@@ -238,7 +342,10 @@ exports.addAppUnderDailyScreenTime = async (req, res, next) => {
       const remaining = Math.max(0, parentTotal.totalMinutes - otherAppsMinutes);
       return res.status(400).json({
         success: false,
-        message: `Total apps time (${otherAppsMinutes + minutes}m) cannot exceed daily Total Screen Time (${parentTotal.totalMinutes}m). Remaining available: ${remaining}m.`,
+        message:
+          remaining === 0
+            ? `All ${parentTotal.totalMinutes}m of Total Screen Time for ${parentTotal.date} has already been used.`
+            : `You can only add ${remaining}m app time (total cannot exceed ${parentTotal.totalMinutes}m).`,
       });
     }
 

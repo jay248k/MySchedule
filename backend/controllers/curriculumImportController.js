@@ -1,4 +1,5 @@
 const XLSX = require('xlsx');
+const ExcelJS = require('exceljs');
 const ExcelImportService = require('../services/excelImportService');
 
 const getModels = () => require('../models');
@@ -277,11 +278,35 @@ exports.getImportTemplate = async (req, res, next) => {
       ],
     ];
 
-    const workbook = XLSX.utils.book_new();
-    const worksheet = XLSX.utils.aoa_to_sheet([templateHeaders, ...sampleData]);
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Curriculum Template');
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Curriculum Template', {
+      views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }],
+    });
 
-    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    const headerRow = worksheet.addRow(templateHeaders);
+    headerRow.height = 26;
+    headerRow.eachCell((cell) => {
+      cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      cell.border = { bottom: { style: 'medium', color: { argb: 'FF1E3A8A' } } };
+    });
+
+    sampleData.forEach((rowArr, idx) => {
+      const dataRow = worksheet.addRow(rowArr);
+      dataRow.height = 20;
+      if (idx % 2 === 1) {
+        dataRow.eachCell({ includeEmpty: true }, (cell) => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        });
+      }
+    });
+
+    worksheet.columns = templateHeaders.map((h) => ({
+      width: Math.min(Math.max(String(h).length + 6, 16), 36),
+    }));
+
+    const buffer = await workbook.xlsx.writeBuffer();
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="curriculum-import-template.xlsx"');

@@ -161,13 +161,28 @@ export function DeviationsPage() {
     setReschedulingTask(null);
   };
 
-  // Filter deviations for active date
-  const dateDeviations = useMemo(
-    () => deviations.filter((d) => d.date === activeDate),
-    [deviations, activeDate]
+  // View scope: 'all' (show all created cards) or 'day' (filter by activeDate)
+  const [viewScope, setViewScope] = useState('all');
+
+  // Deviations to display (sorted newest first)
+  const displayedDeviations = useMemo(() => {
+    const base = viewScope === 'day'
+      ? deviations.filter((d) => d.date === activeDate)
+      : deviations;
+    return [...base].sort((a, b) => {
+      const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+      if (dateCmp !== 0) return dateCmp;
+      return String(b.startTime || '').localeCompare(String(a.startTime || ''));
+    });
+  }, [deviations, activeDate, viewScope]);
+
+  // Today's scheduled tasks only (for task selector in modal)
+  const selectableTasks = useMemo(
+    () => tasks.filter((t) => t.date === todayStr),
+    [tasks, todayStr]
   );
 
-  // Today's scheduled tasks for picking
+  // Active date scheduled tasks for KPI count
   const dateTasks = useMemo(
     () => tasks.filter((t) => t.date === activeDate),
     [tasks, activeDate]
@@ -176,6 +191,12 @@ export function DeviationsPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [rescheduleOnSave, setRescheduleOnSave] = useState(false);
+  const [inlineReschedule, setInlineReschedule] = useState({
+    date: todayStr,
+    startTime: '18:00',
+    endTime: '19:00',
+  });
 
   // Form State
   const [form, setForm] = useState({
@@ -191,12 +212,6 @@ export function DeviationsPage() {
     taskId: '',
   });
 
-  // Scheduled tasks for quick picking (active date first, or all tasks)
-  const selectableTasks = useMemo(() => {
-    const forDate = tasks.filter((t) => t.date === activeDate);
-    return forDate.length > 0 ? forDate : tasks;
-  }, [tasks, activeDate]);
-
   // Calculate duration in minutes
   const formDurationMinutes = useMemo(() => {
     if (!form.startTime || !form.endTime) return 60;
@@ -208,13 +223,19 @@ export function DeviationsPage() {
 
   // Statistics
   const totalMinutesLost = useMemo(() => {
-    return dateDeviations.reduce((acc, d) => acc + (Number(d.durationMinutes) || 0), 0);
-  }, [dateDeviations]);
+    return displayedDeviations.reduce((acc, d) => acc + (Number(d.durationMinutes) || 0), 0);
+  }, [displayedDeviations]);
   const hoursLost = Math.floor(totalMinutesLost / 60);
   const minsLost = totalMinutesLost % 60;
 
   const handleOpenAddModal = (task = null) => {
     setEditingId(null);
+    setRescheduleOnSave(false);
+    setInlineReschedule({
+      date: task?.date || todayStr,
+      startTime: '18:00',
+      endTime: '19:00',
+    });
     setForm({
       date: task?.date || activeDate,
       startTime: task?.startTime || '10:00',
@@ -232,6 +253,7 @@ export function DeviationsPage() {
 
   const handleOpenEditModal = (dev) => {
     setEditingId(dev.id);
+    setRescheduleOnSave(false);
     const safeReason = getSafeReasonLabel(dev.reasonCategory);
     setForm({
       date: dev.date,
@@ -248,7 +270,7 @@ export function DeviationsPage() {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = {
       ...form,
@@ -257,10 +279,47 @@ export function DeviationsPage() {
     };
 
     if (editingId) {
-      updateDeviation(editingId, payload);
+      await updateDeviation(editingId, payload);
     } else {
-      addDeviation(payload);
+      await addDeviation(payload);
     }
+
+    // If user selected a scheduled task and opted to reschedule it inline
+    if (rescheduleOnSave && form.taskId) {
+      const selectedTask = selectableTasks.find((t) => t.id === form.taskId);
+      if (selectedTask) {
+        if (updateTask) {
+          await updateTask(selectedTask.id, {
+            date: inlineReschedule.date,
+            startTime: inlineReschedule.startTime,
+            endTime: inlineReschedule.endTime,
+            status: 'pending',
+          });
+        }
+        if (logRescheduledTask) {
+          await logRescheduledTask({
+            taskId: selectedTask.id,
+            taskTitle: selectedTask.title,
+            originalDate: selectedTask.date || form.date,
+            originalStartTime: selectedTask.startTime || form.startTime,
+            originalEndTime: selectedTask.endTime || form.endTime,
+            newDate: inlineReschedule.date,
+            newStartTime: inlineReschedule.startTime,
+            newEndTime: inlineReschedule.endTime,
+            reason: form.actualAction || 'Rescheduled from deviation log',
+            remarks: `Rescheduled to ${inlineReschedule.date} (${inlineReschedule.startTime} – ${inlineReschedule.endTime})`,
+          });
+        }
+        if (showToast) {
+          showToast({
+            type: 'success',
+            title: 'Task Rescheduled! 📅',
+            message: `"${selectedTask.title}" moved to ${inlineReschedule.date} (${inlineReschedule.startTime} – ${inlineReschedule.endTime}).`,
+          });
+        }
+      }
+    }
+
     setIsModalOpen(false);
   };
 
@@ -363,14 +422,14 @@ export function DeviationsPage() {
           <div>
             <div className="deviations-kpi-value-row">
               <span className="deviations-kpi-val">
-                {dateDeviations.length}
+                {displayedDeviations.length}
               </span>
               <span className="deviations-kpi-unit">
-                {dateDeviations.length === 1 ? 'Event' : 'Events'}
+                {displayedDeviations.length === 1 ? 'Event' : 'Events'}
               </span>
             </div>
             <div className="deviations-kpi-sub">
-              Logged for {isToday ? 'today' : formattedDateTitle}
+              {viewScope === 'all' ? 'All created logs' : `Logged for ${isToday ? 'today' : formattedDateTitle}`}
             </div>
           </div>
         </div>
@@ -440,7 +499,7 @@ export function DeviationsPage() {
           <div>
             <div className="deviations-kpi-value-row">
               <span className="deviations-kpi-val">
-                {dateDeviations.filter((d) => Boolean(d.lessonLearned)).length}
+                {displayedDeviations.filter((d) => Boolean(d.lessonLearned)).length}
               </span>
               <span className="deviations-kpi-unit">
                 Lessons
@@ -455,19 +514,37 @@ export function DeviationsPage() {
 
       {/* Main List of Deviations */}
       <div className="deviations-list-section">
-        <div className="flex justify-between items-center">
+        <div className="deviations-list-header">
           <h2 className="deviations-list-title">
-            Logged Deviations for {isToday ? 'Today' : formattedDateTitle} ({dateDeviations.length})
+            {viewScope === 'all'
+              ? `All Logged Deviations (${displayedDeviations.length})`
+              : `Logged Deviations for ${isToday ? 'Today' : formattedDateTitle} (${displayedDeviations.length})`}
           </h2>
+          <div className="deviations-scope-tabs">
+            <button
+              type="button"
+              className={`deviations-scope-btn ${viewScope === 'all' ? 'is-active' : ''}`}
+              onClick={() => setViewScope('all')}
+            >
+              All Logs ({deviations.length})
+            </button>
+            <button
+              type="button"
+              className={`deviations-scope-btn ${viewScope === 'day' ? 'is-active' : ''}`}
+              onClick={() => setViewScope('day')}
+            >
+              {isToday ? 'Today Only' : 'Selected Day'}
+            </button>
+          </div>
         </div>
 
-        {dateDeviations.length === 0 ? (
+        {displayedDeviations.length === 0 ? (
           <div className="deviations-empty-card">
             <div className="deviations-empty-icon">
               <CheckCircle2 size={18} />
             </div>
             <div className="deviations-empty-heading">
-              No Schedule Deviations Logged for This Day!
+              {viewScope === 'all' ? 'No Schedule Deviations Logged Yet!' : 'No Schedule Deviations Logged for This Day!'}
             </div>
             <p className="deviations-empty-text">
               If you had a timeslot where you were supposed to work on something, but did something else instead, record it here to track habits and lessons learned.
@@ -482,7 +559,7 @@ export function DeviationsPage() {
           </div>
         ) : (
           <div className="deviations-cards-grid">
-            {dateDeviations.map((dev, idx) => {
+            {displayedDeviations.map((dev, idx) => {
               const durM = Number(dev.durationMinutes) || 60;
               const h = Math.floor(durM / 60);
               const m = durM % 60;
@@ -552,8 +629,40 @@ export function DeviationsPage() {
                       <div className="deviation-side-text">
                         {dev.plannedAction}
                       </div>
+                    </div>
 
-                      {/* If task was selected/planned, show option to reschedule the missed task */}
+                    <div className="deviation-split-side is-actual">
+                      <div className="deviation-side-badge">
+                        <AlertTriangle size={12} />
+                        <span>Actual Activity (Mistake)</span>
+                      </div>
+                      <div className="deviation-side-text">
+                        {dev.actualAction}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer: Root Cause, Rule & Reschedule Action */}
+                  {(rootCauseClean || dev.lessonLearned || isTaskSelected) && (
+                    <div className="deviation-card-footer">
+                      <div className="deviation-insights-row">
+                        {rootCauseClean && (
+                          <div className="deviation-insight-tag">
+                            <HelpCircle size={11} className="insight-icon" />
+                            <span className="insight-label">Trigger:</span>
+                            <span className="insight-value">{rootCauseClean}</span>
+                          </div>
+                        )}
+
+                        {dev.lessonLearned && (
+                          <div className="deviation-insight-tag is-rule">
+                            <Lightbulb size={11} className="insight-icon" />
+                            <span className="insight-label">Rule:</span>
+                            <span className="insight-value">{dev.lessonLearned}</span>
+                          </div>
+                        )}
+                      </div>
+
                       {isTaskSelected && (
                         <button
                           type="button"
@@ -572,40 +681,9 @@ export function DeviationsPage() {
                           title="Reschedule this missed task to a new date and time"
                         >
                           <Calendar size={12} />
-                          <span>Reschedule Missed Task</span>
+                          <span>Reschedule</span>
                           <ArrowRight size={11} />
                         </button>
-                      )}
-                    </div>
-
-                    <div className="deviation-split-side is-actual">
-                      <div className="deviation-side-badge">
-                        <AlertTriangle size={12} />
-                        <span>Actual Activity (Mistake)</span>
-                      </div>
-                      <div className="deviation-side-text">
-                        {dev.actualAction}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Root Cause & Next-Time Prevention Rule */}
-                  {(rootCauseClean || dev.lessonLearned) && (
-                    <div className="deviation-insights-row">
-                      {rootCauseClean && (
-                        <div className="deviation-insight-tag">
-                          <HelpCircle size={11} className="insight-icon" />
-                          <span className="insight-label">Trigger:</span>
-                          <span className="insight-value">{rootCauseClean}</span>
-                        </div>
-                      )}
-
-                      {dev.lessonLearned && (
-                        <div className="deviation-insight-tag is-rule">
-                          <Lightbulb size={11} className="insight-icon" />
-                          <span className="insight-label">Rule:</span>
-                          <span className="insight-value">{dev.lessonLearned}</span>
-                        </div>
                       )}
                     </div>
                   )}
@@ -652,49 +730,102 @@ export function DeviationsPage() {
 
             {/* Modal Body Form */}
             <form onSubmit={handleSubmit} className="deviation-modal-form">
-              {/* Task Selection (Only task selection option) */}
-              <div className="deviation-form-section">
-                <label className="deviation-label-with-icon">
-                  <Target size={14} color="var(--primary-color)" />
-                  <span>Select Scheduled Task</span>
-                </label>
-                <CustomSelect
-                  value={form.taskId || ''}
-                  onChange={(selectedId) => {
-                    if (!selectedId) {
-                      setForm((prev) => ({ ...prev, taskId: '', plannedAction: '' }));
-                      return;
-                    }
-                    const t = selectableTasks.find((item) => item.id === selectedId);
-                    if (t) {
-                      setForm((prev) => ({
-                        ...prev,
-                        plannedAction: t.title,
-                        taskId: t.id,
-                        ...(t.startTime && { startTime: t.startTime }),
-                        ...(t.endTime && { endTime: t.endTime }),
-                        ...(t.date && { date: t.date }),
-                      }));
-                    }
-                  }}
-                  placeholder="Select scheduled task"
-                  searchPlaceholder="Search scheduled tasks..."
-                  isClearable={true}
-                  options={[
-                    { value: '', label: '-- Choose a scheduled task or write manually --' },
-                    ...selectableTasks.map((t) => {
-                      const catName = typeof t.category === 'object' && t.category !== null ? t.category.name : (t.category || 'Task');
-                      const catColor = (typeof t.category === 'object' && t.category !== null ? t.category.color : null) || t.color || '#3B82F6';
-                      return {
-                        value: t.id,
-                        label: t.title,
-                        description: `${t.startTime || 'No time'}${t.endTime ? ` - ${t.endTime}` : ''} • ${catName}`,
-                        color: catColor,
-                      };
-                    }),
-                  ]}
-                />
-              </div>
+              {/* Task Selection: Only Today's Tasks (hidden if none available today) */}
+              {selectableTasks.length > 0 && (
+                <div className="deviation-form-section">
+                  <label className="deviation-label-with-icon">
+                    <Target size={14} color="var(--primary-color)" />
+                    <span>Select Today&apos;s Scheduled Task</span>
+                  </label>
+                  <CustomSelect
+                    value={form.taskId || ''}
+                    onChange={(selectedId) => {
+                      if (!selectedId) {
+                        setForm((prev) => ({ ...prev, taskId: '', plannedAction: '' }));
+                        setRescheduleOnSave(false);
+                        return;
+                      }
+                      const t = selectableTasks.find((item) => item.id === selectedId);
+                      if (t) {
+                        setForm((prev) => ({
+                          ...prev,
+                          plannedAction: t.title,
+                          taskId: t.id,
+                          ...(t.startTime && { startTime: t.startTime }),
+                          ...(t.endTime && { endTime: t.endTime }),
+                          ...(t.date && { date: t.date }),
+                        }));
+                      }
+                    }}
+                    placeholder="Select today's scheduled task"
+                    searchPlaceholder="Search today's tasks..."
+                    isClearable={true}
+                    options={[
+                      { value: '', label: '-- Choose a scheduled task or write manually --' },
+                      ...selectableTasks.map((t) => {
+                        const catName = typeof t.category === 'object' && t.category !== null ? t.category.name : (t.category || 'Task');
+                        const catColor = (typeof t.category === 'object' && t.category !== null ? t.category.color : null) || t.color || '#3B82F6';
+                        return {
+                          value: t.id,
+                          label: t.title,
+                          description: `${t.startTime || 'No time'}${t.endTime ? ` - ${t.endTime}` : ''} • ${catName}`,
+                          color: catColor,
+                        };
+                      }),
+                    ]}
+                  />
+
+                  {/* Inline Reschedule Option when a scheduled task is selected */}
+                  {form.taskId && (
+                    <div className="deviation-inline-reschedule">
+                      <label className="deviation-inline-reschedule-toggle">
+                        <input
+                          type="checkbox"
+                          checked={rescheduleOnSave}
+                          onChange={(e) => setRescheduleOnSave(e.target.checked)}
+                        />
+                        <Calendar size={14} color="var(--primary-color)" />
+                        <span>Reschedule this task to a new date &amp; time</span>
+                      </label>
+
+                      {rescheduleOnSave && (
+                        <div className="deviation-time-grid" style={{ marginTop: 10 }}>
+                          <div>
+                            <label className="deviation-label-with-icon">New Date<span className="required-star">*</span></label>
+                            <input
+                              type="date"
+                              className="form-input"
+                              value={inlineReschedule.date}
+                              onChange={(e) => setInlineReschedule((prev) => ({ ...prev, date: e.target.value }))}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="deviation-label-with-icon">New Start Time<span className="required-star">*</span></label>
+                            <input
+                              type="time"
+                              className="form-input"
+                              value={inlineReschedule.startTime}
+                              onChange={(e) => setInlineReschedule((prev) => ({ ...prev, startTime: e.target.value }))}
+                              required
+                            />
+                          </div>
+                          <div>
+                            <label className="deviation-label-with-icon">New End Time<span className="required-star">*</span></label>
+                            <input
+                              type="time"
+                              className="form-input"
+                              value={inlineReschedule.endTime}
+                              onChange={(e) => setInlineReschedule((prev) => ({ ...prev, endTime: e.target.value }))}
+                              required
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Date & Time Slot Grid with Dynamic Duration */}
               <div className="deviation-form-section">
@@ -794,34 +925,35 @@ export function DeviationsPage() {
                 </div>
               </div>
 
-              {/* Root Cause Section (Clean input, no unwanted preset chips) */}
-              <div className="deviation-rootcause-section">
-                <label className="deviation-label-with-icon">
-                  <HelpCircle size={14} color="var(--primary-color)" />
-                  <span>Why Did This Happen? (Root Cause):</span>
-                </label>
-                <textarea
-                  rows={2}
-                  className="form-textarea"
-                  placeholder="Enter root cause"
-                  value={form.rootCause}
-                  onChange={(e) => setForm({ ...form, rootCause: e.target.value })}
-                />
-              </div>
+              {/* Root Cause & Actionable Lesson side-by-side in wide modal */}
+              <div className="deviation-insights-form-grid">
+                <div className="deviation-rootcause-section">
+                  <label className="deviation-label-with-icon">
+                    <HelpCircle size={14} color="var(--primary-color)" />
+                    <span>Why Did This Happen? (Root Cause):</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    className="form-textarea"
+                    placeholder="Enter root cause"
+                    value={form.rootCause}
+                    onChange={(e) => setForm({ ...form, rootCause: e.target.value })}
+                  />
+                </div>
 
-              {/* Actionable Lesson Learned */}
-              <div className="deviation-lesson-section">
-                <label className="flex items-center gap-2 text-xs font-extrabold text-emerald-500">
-                  <Lightbulb size={16} />
-                  <span>How Will I Avoid This Next Time? (Actionable Lesson):</span>
-                </label>
-                <textarea
-                  rows={2}
-                  className="form-textarea"
-                  placeholder="Enter lesson learned"
-                  value={form.lessonLearned}
-                  onChange={(e) => setForm({ ...form, lessonLearned: e.target.value })}
-                />
+                <div className="deviation-lesson-section">
+                  <label className="flex items-center gap-2 text-xs font-extrabold text-emerald-500">
+                    <Lightbulb size={15} />
+                    <span>How Will I Avoid This Next Time? (Lesson):</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    className="form-textarea"
+                    placeholder="Enter lesson learned"
+                    value={form.lessonLearned}
+                    onChange={(e) => setForm({ ...form, lessonLearned: e.target.value })}
+                  />
+                </div>
               </div>
 
               {/* Footer Actions */}

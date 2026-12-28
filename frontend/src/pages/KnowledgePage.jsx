@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
+import { exportTableToExcel } from '../utils/reportExporter';
 import {
   Folder,
   FileText,
@@ -786,17 +787,18 @@ export function KnowledgePage() {
     }
   };
 
-  const handleDownloadExcel = (title, tableContent) => {
+  const handleDownloadExcel = async (title, tableContent) => {
     try {
       const parsed = typeof tableContent === 'string' ? JSON.parse(tableContent) : tableContent;
       const headers = parsed?.headers || [];
       const rows = parsed?.rows || [];
-      const sheetData = [headers, ...rows];
-      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, (title || 'Data').slice(0, 31));
       const filename = `${(title || 'table').replace(/[^a-zA-Z0-9_-]/g, '_')}.xlsx`;
-      XLSX.writeFile(workbook, filename);
+      await exportTableToExcel({
+        headers,
+        rows,
+        filename,
+        sheetName: (title || 'Data').slice(0, 31),
+      });
       showToast({ type: 'success', title: 'Excel Exported', message: `Exported to ${filename}` });
     } catch (e) {
       showToast({ type: 'danger', title: 'Export Error', message: 'Could not export table to Excel.' });

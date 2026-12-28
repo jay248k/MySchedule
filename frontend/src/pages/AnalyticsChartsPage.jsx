@@ -21,6 +21,7 @@ import {
   Area,
   BarChart,
   Bar,
+  Rectangle,
   LabelList,
   Cell,
   Legend,
@@ -104,7 +105,7 @@ const CustomLineTooltip = ({ active, payload, label, unit = '', valueFormatter }
 };
 
 export function AnalyticsChartsPage() {
-  const { showToast } = useApp();
+  const { showToast, tasks = [] } = useApp();
   const todayStr = getTodayDateString();
 
   const [analyticsData, setAnalyticsData] = useState(null);
@@ -112,6 +113,7 @@ export function AnalyticsChartsPage() {
   const [dynamicApps, setDynamicApps] = useState([]);
   const [showNewAppInline, setShowNewAppInline] = useState(false);
   const [newAppInlineName, setNewAppInlineName] = useState('');
+  const [newAppInlineColor, setNewAppInlineColor] = useState('#EC4899');
   const [loading, setLoading] = useState(true);
   const [workRange, setWorkRange] = useState('month'); // 'week' | 'month' | 'year'
   const [workChartType, setWorkChartType] = useState('line'); // 'line' | 'bar'
@@ -189,10 +191,14 @@ export function AnalyticsChartsPage() {
     const handleAddInlineApp = async () => {
       if (!newAppInlineName.trim()) return;
       try {
-        const res = await api.saveScreenTimeApp({ appName: newAppInlineName.trim() });
+        const res = await api.saveScreenTimeApp({
+          appName: newAppInlineName.trim(),
+          color: newAppInlineColor || '#EC4899',
+        });
         if (res?.success && res.data) {
           setScreenTimeForm((prev) => ({ ...prev, appName: res.data.appName }));
           setNewAppInlineName('');
+          setNewAppInlineColor('#EC4899');
           setShowNewAppInline(false);
           const appsRes = await api.getScreenTimeApps().catch(() => null);
           if (appsRes?.success && Array.isArray(appsRes.data)) {
@@ -280,7 +286,78 @@ export function AnalyticsChartsPage() {
   const goalsList = analyticsData?.goals?.list || [];
   const categoryList = analyticsData?.taskSummary?.byCategory || [];
   const categoryBarPalette = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#F43F5E'];
-  const tasksByDay = analyticsData?.tasksByDay || [];
+  const tasksByDay = useMemo(() => {
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const fmtDate = (dt) => `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+
+    if (Array.isArray(tasks) && tasks.length > 0) {
+      const completedPerDay = new Map();
+      const completedPerMonth = new Map();
+      tasks.forEach((t) => {
+        if (t?.status === 'completed' && typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) {
+          completedPerDay.set(t.date, (completedPerDay.get(t.date) || 0) + 1);
+          const ym = t.date.slice(0, 7);
+          completedPerMonth.set(ym, (completedPerMonth.get(ym) || 0) + 1);
+        }
+      });
+
+      if (taskMonth === '1y') {
+        const months = [];
+        for (let i = 11; i >= 0; i -= 1) {
+          const md = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const ym = `${md.getFullYear()}-${pad2(md.getMonth() + 1)}`;
+          months.push({
+            date: ym,
+            isMonth: true,
+            label: md.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
+            count: completedPerMonth.get(ym) || 0,
+          });
+        }
+        return months;
+      }
+
+      let start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (taskMonth === '7d') {
+        start.setDate(end.getDate() - 6);
+      } else if (taskMonth === '15d') {
+        start.setDate(end.getDate() - 14);
+      } else if (taskMonth === 'this_month') {
+        start = new Date(now.getFullYear(), now.getMonth(), 1);
+        end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      } else if (taskMonth === 'last_month') {
+        start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        end = new Date(now.getFullYear(), now.getMonth(), 0);
+      }
+
+      const days = [];
+      const cur = new Date(start);
+      while (cur <= end) {
+        const ds = fmtDate(cur);
+        days.push({
+          date: ds,
+          label: cur.toLocaleDateString('en-US', { weekday: 'short' }),
+          count: completedPerDay.get(ds) || 0,
+        });
+        cur.setDate(cur.getDate() + 1);
+      }
+      return days;
+    }
+
+    const fallback = analyticsData?.tasksByDay || [];
+    if (taskMonth === '7d' && fallback.length > 7) return fallback.slice(-7);
+    if (taskMonth === '15d' && fallback.length > 15) return fallback.slice(-15);
+    return fallback;
+  }, [tasks, taskMonth, analyticsData?.tasksByDay]);
+
+  const taskRangeCompletedCount = useMemo(() => {
+    if (tasksByDay.length > 0) {
+      return tasksByDay.reduce((sum, d) => sum + (Number(d.count) || 0), 0);
+    }
+    return analyticsData?.taskSummary?.monthCompletedCount ?? 0;
+  }, [tasksByDay, analyticsData?.taskSummary?.monthCompletedCount]);
+
   const workByDay = analyticsData?.workSessions?.byDay || [];
   const screenTimeByDay = analyticsData?.screenTimeByDay || [];
 
@@ -303,6 +380,35 @@ export function AnalyticsChartsPage() {
     });
     return [{ value: '__total__', label: 'Total Screen Time' }, ...appOpts];
   }, [dynamicApps, dailyScreenTimes]);
+
+  const appSeriesList = useMemo(() => {
+    const map = new Map();
+    dynamicApps.forEach((a) => {
+      if (a.appName) {
+        const key = a.appName.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { key: `app_${key}`, rawName: a.appName, name: a.appName, color: a.color || '#EC4899' });
+        }
+      }
+    });
+    dailyScreenTimes.forEach((d) => {
+      (d.apps || []).forEach((a) => {
+        if (a.appName) {
+          const key = a.appName.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, { key: `app_${key}`, rawName: a.appName, name: a.appName, color: '#EC4899' });
+          }
+        }
+      });
+    });
+    return Array.from(map.values());
+  }, [dynamicApps, dailyScreenTimes]);
+
+  const selectedAppColor = useMemo(() => {
+    if (selectedScreenTimeFilter === '__total__') return '#EC4899';
+    const found = appSeriesList.find((a) => a.name.toLowerCase() === selectedScreenTimeFilter.toLowerCase());
+    return found?.color || '#EC4899';
+  }, [appSeriesList, selectedScreenTimeFilter]);
 
   const screenTimeChartSeries = useMemo(() => {
     const byDate = new Map();
@@ -327,15 +433,38 @@ export function AnalyticsChartsPage() {
     return baseDates.map((ds) => {
       const entry = byDate.get(ds);
       if (selectedScreenTimeFilter === '__total__') {
-        const enteredMins = entry ? Number(entry.totalMinutes) || 0 : 0;
-        return {
+        const totalMins = entry ? Number(entry.totalMinutes) || 0 : 0;
+        const row = {
           date: ds,
-          hours: Number((enteredMins / 60).toFixed(2)),
-          enteredMinutes: enteredMins,
+          hours: Number((totalMins / 60).toFixed(2)),
+          enteredMinutes: totalMins,
           limitHours: null,
           limitMinutes: null,
           exceededMinutes: 0,
+          _breakdown: [],
         };
+
+        let allocatedMins = 0;
+        appSeriesList.forEach((appItem) => {
+          const match = (entry?.apps || []).find(
+            (a) => a.appName?.toLowerCase() === appItem.rawName.toLowerCase()
+          );
+          const mins = match ? Number(match.spentMinutes) || 0 : 0;
+          allocatedMins += mins;
+          row[appItem.key] = Number((mins / 60).toFixed(2));
+          if (mins > 0) {
+            row._breakdown.push({ name: appItem.name, color: appItem.color, minutes: mins });
+          }
+        });
+
+        const remainingMins = Math.max(0, totalMins - allocatedMins);
+        row.__other__ = Number((remainingMins / 60).toFixed(2));
+        if (remainingMins > 0) {
+          row._breakdown.push({ name: 'Other / Unattributed', color: '#64748B', minutes: remainingMins });
+        }
+        const stackKeys = [...appSeriesList.map((a) => a.key), '__other__'];
+        row._topStackKey = [...stackKeys].reverse().find((k) => (row[k] || 0) > 0) || null;
+        return row;
       }
       const appLog = (entry?.apps || []).find(
         (a) => a.appName?.toLowerCase() === selectedScreenTimeFilter.toLowerCase()
@@ -351,7 +480,7 @@ export function AnalyticsChartsPage() {
         exceededMinutes: limitMins !== null && enteredMins > limitMins ? enteredMins - limitMins : 0,
       };
     });
-  }, [dailyScreenTimes, screenTimeByDay, selectedScreenTimeFilter, dynamicApps]);
+  }, [dailyScreenTimes, screenTimeByDay, selectedScreenTimeFilter, dynamicApps, appSeriesList]);
 
   return (
     <div className="dashboard-container acp-page">
@@ -584,7 +713,7 @@ export function AnalyticsChartsPage() {
                   className="acp-select--month"
                 />
                 <span className="acp-chart-header__badge acp-chart-header__badge--emerald">
-                  {`${analyticsData?.taskSummary?.monthCompletedCount ?? 0} Completed`}
+                  {`${taskRangeCompletedCount} Completed`}
                 </span>
               </div>
             </div>
@@ -608,7 +737,8 @@ export function AnalyticsChartsPage() {
                       fontSize={11}
                       tickLine={false}
                       axisLine={false}
-                      interval={taskMonth === '7d' || taskMonth === '1y' ? 0 : taskMonth === '15d' ? 2 : 4}
+                      minTickGap={26}
+                      interval={tasksByDay.length <= 12 ? 0 : 'preserveStartEnd'}
                     />
                     <YAxis stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip content={<CustomLineTooltip unit=" completed" />} />
@@ -798,33 +928,21 @@ export function AnalyticsChartsPage() {
                     return rem === 0 ? `${h}h` : `${h}h ${rem}m`;
                   })()} Total Exceeded
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setIsScreenTimeModalOpen(true)}
-                  className="acp-add-screentime-btn"
-                >
-                  <Plus size={14} /> Add Screen Time
-                </button>
               </div>
             </div>
 
-            {/* Screen time line chart (Entered Time vs Limit Time) */}
+            {/* Screen time bar chart (App-colored stacked bars / single app bar) */}
             {screenTimeChartSeries.length === 0 ? (
               renderEmptyChart('No mobile screen time history available yet.')
             ) : (
               <div className="acp-chart-body--tall">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={screenTimeChartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
-                    <defs>
-                      <linearGradient id="acpScreenTimeGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#EC4899" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="#EC4899" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
+                  <BarChart data={screenTimeChartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" opacity={0.5} vertical={false} />
                     <XAxis dataKey="date" tickFormatter={formatAxisDate} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} interval={4} />
                     <YAxis domain={[0, (dataMax) => Math.min(24, Math.max(2, Math.ceil(dataMax)))]} stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} unit="h" />
                     <Tooltip
+                      cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
                       content={({ active, payload }) => {
                         if (!active || !payload || !payload.length) return null;
                         const row = payload[0]?.payload;
@@ -845,8 +963,21 @@ export function AnalyticsChartsPage() {
                           <div className="acp-st-tooltip">
                             <div className="acp-st-tooltip__date">{displayDate}</div>
                             <div className="acp-st-tooltip__entered">
-                              Entered: {fmtMin(row.enteredMinutes)}
+                              Total: {fmtMin(row.enteredMinutes)}
                             </div>
+                            {Array.isArray(row._breakdown) && row._breakdown.length > 0 && (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4, borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 4 }}>
+                                {row._breakdown.map((b) => (
+                                  <div key={b.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: '0.74rem' }}>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text-secondary)' }}>
+                                      <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: b.color, display: 'inline-block' }} />
+                                      {b.name}
+                                    </span>
+                                    <strong style={{ color: b.color }}>{fmtMin(b.minutes)}</strong>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                             {row.limitMinutes !== null && (
                               <div className="acp-st-tooltip__limit">
                                 Limit: {fmtMin(row.limitMinutes)}
@@ -862,32 +993,68 @@ export function AnalyticsChartsPage() {
                       }}
                     />
                     <Legend
+                      iconType="circle"
+                      iconSize={8}
                       wrapperStyle={{ fontSize: '0.76rem', paddingTop: '4px' }}
                     />
-                    <Area
-                      type="monotone"
-                      dataKey="hours"
-                      name={selectedScreenTimeFilter === '__total__' ? 'Total Entered Time' : `${selectedScreenTimeFilter} Entered`}
-                      stroke="#EC4899"
-                      strokeWidth={3}
-                      fill="url(#acpScreenTimeGrad)"
-                      dot={false}
-                      activeDot={{ r: 5, fill: '#EC4899', stroke: '#FFFFFF', strokeWidth: 2 }}
-                    />
-                    {selectedScreenTimeFilter !== '__total__' && (
-                      <Area
-                        type="monotone"
-                        dataKey="limitHours"
-                        name="Limit Time"
-                        stroke="#F59E0B"
-                        strokeWidth={2}
-                        strokeDasharray="5 5"
-                        fill="none"
-                        dot={false}
-                        connectNulls
+                    {selectedScreenTimeFilter === '__total__' ? (
+                      <>
+                        {appSeriesList.map((appItem) => (
+                          <Bar
+                            key={appItem.key}
+                            dataKey={appItem.key}
+                            name={appItem.name}
+                            stackId="screenTime"
+                            fill={appItem.color}
+                            maxBarSize={26}
+                            shape={(barProps) => {
+                              if (!barProps.width || !barProps.height || barProps.height <= 0) return null;
+                              const isTop = barProps.payload?._topStackKey === appItem.key;
+                              return (
+                                <Rectangle
+                                  x={barProps.x}
+                                  y={barProps.y}
+                                  width={barProps.width}
+                                  height={barProps.height}
+                                  fill={barProps.fill}
+                                  radius={isTop ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                                />
+                              );
+                            }}
+                          />
+                        ))}
+                        <Bar
+                          dataKey="__other__"
+                          name="Other Screen Time"
+                          stackId="screenTime"
+                          fill="#64748B"
+                          maxBarSize={26}
+                          shape={(barProps) => {
+                            if (!barProps.width || !barProps.height || barProps.height <= 0) return null;
+                            const isTop = barProps.payload?._topStackKey === '__other__';
+                            return (
+                              <Rectangle
+                                x={barProps.x}
+                                y={barProps.y}
+                                width={barProps.width}
+                                height={barProps.height}
+                                fill={barProps.fill}
+                                radius={isTop ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                              />
+                            );
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <Bar
+                        dataKey="hours"
+                        name={`${selectedScreenTimeFilter} Entered`}
+                        fill={selectedAppColor}
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={26}
                       />
                     )}
-                  </AreaChart>
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
@@ -958,6 +1125,22 @@ export function AnalyticsChartsPage() {
                       onChange={(e) => setNewAppInlineName(e.target.value)}
                       className="acp-modal-inline-input"
                     />
+                    <input
+                      type="color"
+                      value={newAppInlineColor}
+                      onChange={(e) => setNewAppInlineColor(e.target.value)}
+                      title="Choose App Color"
+                      style={{
+                        width: 36,
+                        height: 36,
+                        padding: 2,
+                        borderRadius: 8,
+                        border: '1px solid var(--border-color)',
+                        background: 'var(--page-bg)',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                      }}
+                    />
                     <button
                       type="button"
                       onClick={handleAddInlineApp}
@@ -985,12 +1168,10 @@ export function AnalyticsChartsPage() {
               <div>
                 <label className="acp-modal-label">Time Spent (HH:MM):</label>
                 <input
-                  type="text"
+                  type="time"
                   className="form-input acp-modal-input"
-                  placeholder="HH:MM (e.g. 00:15 or 01:30)"
                   value={screenTimeForm.spentTime}
                   onChange={(e) => setScreenTimeForm({ ...screenTimeForm, spentTime: e.target.value })}
-                  pattern="^(\d{1,2}:[0-5]\d|\d+)$"
                   title="Enter time in HH:MM format (e.g. 00:15 or 01:30)"
                   required
                 />

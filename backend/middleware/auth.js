@@ -27,14 +27,20 @@ function invalidateAuthCache(sessionId, userId) {
 const authenticateUser = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token =
+      authHeader && authHeader.startsWith('Bearer ')
+        ? authHeader.split(' ')[1]
+        : typeof req.query?.token === 'string' && req.query.token.trim()
+        ? req.query.token.trim()
+        : null;
+
+    if (!token) {
       return res.status(401).json({
         success: false,
         message: 'Authentication required. Please provide a valid Bearer token.',
       });
     }
 
-    const token = authHeader.split(' ')[1];
     let decoded;
     try {
       decoded = jwt.verify(token, JWT_SECRET);

@@ -27,6 +27,7 @@ import {
   validateAndPrepareImport,
   TEMPLATES,
 } from '../utils/csvImporter';
+import { exportTableToExcel } from '../utils/reportExporter';
 import '../styles/pages/bulk-import-page.css';
 
 const COLUMN_GUIDE = {
@@ -194,14 +195,19 @@ export function BulkImportPage() {
     reader.readAsText(file);
   };
 
-  const handleDownloadExcelTemplate = () => {
-    const csvStr = TEMPLATES?.[importType]?.csv;
-    if (!csvStr) return;
-    const rows = parseImportText(csvStr);
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, importType.toUpperCase());
-    XLSX.writeFile(wb, `MySchedule_${importType}_Template.xlsx`);
+  const handleDownloadExcelTemplate = async () => {
+    const config = TEMPLATES?.[importType];
+    if (!config?.headers) return;
+    const parsedRows = parseImportText(config.csv || '');
+    const rowArrays = parsedRows.map((row) =>
+      config.headers.map((h) => (row[h] !== undefined && row[h] !== null ? row[h] : ''))
+    );
+    await exportTableToExcel({
+      headers: config.headers,
+      rows: rowArrays,
+      filename: `MySchedule_${importType}_Template.xlsx`,
+      sheetName: importType.toUpperCase(),
+    });
   };
 
   const handleReset = () => {

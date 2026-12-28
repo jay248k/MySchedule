@@ -660,6 +660,8 @@
 .st-modal-card {
   width: 100%;
   max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 18px;
@@ -719,37 +721,98 @@
 .st-creator-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--surface-bg);
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--border-color);
 }
 
-.st-creator-row {
+.st-creator-field {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.st-creator-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.st-color-picker-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.st-color-picker-input {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.st-color-picker-hex {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.st-creator-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.st-creator-input-name {
-  flex: 1 1 180px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  font-size: 0.84rem;
+.st-color-presets {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
-.st-creator-input-limit {
-  width: 96px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  font-size: 0.84rem;
+.st-color-preset-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.st-color-preset-dot.is-active {
+  border: 2px solid #FFFFFF;
+  transform: scale(1.12);
+}
+
+.st-creator-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.st-dynamic-apps-header {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .st-creator-btn-submit {

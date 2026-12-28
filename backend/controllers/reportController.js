@@ -1,5 +1,6 @@
-const { DailyReport } = require('../models');
+const { DailyReport, Task, Category, Goal } = require('../models');
 const { Op } = require('sequelize');
+const ExcelJS = require('exceljs');
 const cacheManager = require('../utils/cacheManager');
 
 exports.getAllReports = async (req, res, next) => {
@@ -131,6 +132,88 @@ exports.deleteReport = async (req, res, next) => {
     await report.destroy();
     cacheManager.invalidateReports(req.userId);
     res.json({ success: true, message: 'Report deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.exportReportsExcel = async (req, res, next) => {
+  try {
+    const { fromDate, toDate } = req.query;
+    const where = {};
+    if (req.userId) where.userId = req.userId;
+    if (fromDate && toDate) {
+      where.date = { [Op.between]: [fromDate, toDate] };
+    } else if (fromDate) {
+      where.date = { [Op.gte]: fromDate };
+    } else if (toDate) {
+      where.date = { [Op.lte]: toDate };
+    }
+
+    const tasks = await Task.findAll({
+      where,
+      include: [
+        { model: Category, as: 'Category', attributes: ['name'] },
+        { model: Goal, as: 'Goal', attributes: ['title'] },
+      ],
+      order: [['date', 'ASC'], ['startTime', 'ASC']],
+    });
+
+    const headers = ['Task Title', 'Category', 'Goal', 'Scheduled Date', 'Time Slot', 'Priority', 'Status'];
+    const rows = tasks.map((t) => [
+      t.title || '',
+      t.Category?.name || 'General',
+      t.Goal?.title || '-',
+      t.date || '',
+      t.startTime ? `${t.startTime}${t.endTime ? ` - ${t.endTime}` : ''}` : '-',
+      (t.priority || 'Medium').toUpperCase(),
+      (t.status || 'pending').toUpperCase(),
+    ]);
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Work Report', {
+      views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }],
+    });
+
+    const headerRow = worksheet.addRow(headers);
+    headerRow.height = 26;
+    headerRow.eachCell((cell) => {
+      cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      cell.border = { bottom: { style: 'medium', color: { argb: 'FF1E3A8A' } } };
+    });
+
+    rows.forEach((rowArr, idx) => {
+      const dataRow = worksheet.addRow(rowArr);
+      dataRow.height = 20;
+      const isEven = idx % 2 === 1;
+      dataRow.eachCell({ includeEmpty: true }, (cell) => {
+        cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+        if (isEven) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        }
+        cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        cell.border = { bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+      });
+    });
+
+    worksheet.columns = headers.map((h, colIdx) => {
+      let maxLen = String(h).length;
+      rows.forEach((r) => {
+        const val = r[colIdx] ? String(r[colIdx]) : '';
+        if (val.length > maxLen) maxLen = val.length;
+      });
+      return { width: Math.min(Math.max(maxLen + 5, 14), 45) };
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const label = fromDate && toDate ? `${fromDate}_to_${toDate}` : 'All';
+    const filename = `MySchedule_Report_${label}.xlsx`;
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(Buffer.from(buffer));
   } catch (error) {
     next(error);
   }

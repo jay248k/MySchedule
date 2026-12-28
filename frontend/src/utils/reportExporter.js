@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 /**
  * Clean helper to download a Blob as a file
@@ -15,39 +15,110 @@ function downloadBlob(blob, filename) {
 }
 
 /**
- * 1. Export Data to Real Excel (.xlsx) file using SheetJS
+ * Shared ExcelJS builder: bold colorful header row + frozen top row + auto-fitted columns
+ */
+export async function exportTableToExcel({
+  headers = [],
+  rows = [],
+  filename = 'Report.xlsx',
+  sheetName = 'Report',
+}) {
+  if (!headers || headers.length === 0) {
+    console.warn('Export canceled: No headers available to export.');
+    return;
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  const safeSheetName = String(sheetName || 'Report')
+    .replace(/[\\/*?:[\]]/g, '')
+    .slice(0, 31) || 'Report';
+
+  const worksheet = workbook.addWorksheet(safeSheetName, {
+    views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }],
+  });
+
+  // Add styled header row
+  const headerRow = worksheet.addRow(headers);
+  headerRow.height = 26;
+  headerRow.eachCell((cell) => {
+    cell.font = {
+      name: 'Calibri',
+      size: 11,
+      bold: true,
+      color: { argb: 'FFFFFFFF' },
+    };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF1D4ED8' },
+    };
+    cell.alignment = {
+      vertical: 'middle',
+      horizontal: 'left',
+      wrapText: false,
+    };
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FF1E40AF' } },
+      bottom: { style: 'medium', color: { argb: 'FF1E3A8A' } },
+      left: { style: 'thin', color: { argb: 'FF3B82F6' } },
+      right: { style: 'thin', color: { argb: 'FF3B82F6' } },
+    };
+  });
+
+  // Add data rows with subtle zebra striping & borders
+  rows.forEach((rowArr, idx) => {
+    const dataRow = worksheet.addRow(rowArr);
+    dataRow.height = 20;
+    const isEven = idx % 2 === 1;
+    dataRow.eachCell({ includeEmpty: true }, (cell) => {
+      cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
+      if (isEven) {
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFF1F5F9' },
+        };
+      }
+      cell.alignment = { vertical: 'middle', horizontal: 'left' };
+      cell.border = {
+        bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+      };
+    });
+  });
+
+  // Auto-fit column widths
+  worksheet.columns = headers.map((h, colIdx) => {
+    let maxLen = String(h || '').length;
+    rows.forEach((r) => {
+      const val = r[colIdx] !== undefined && r[colIdx] !== null ? String(r[colIdx]) : '';
+      if (val.length > maxLen) maxLen = val.length;
+    });
+    return { width: Math.min(Math.max(maxLen + 5, 14), 45) };
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const cleanFilename = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
+  downloadBlob(blob, cleanFilename);
+}
+
+/**
+ * 1. Export Data to Real Excel (.xlsx) file with bold, colorful, frozen header row
  * @param {Array<Object>} rows - Array of objects containing row data
  * @param {string} filename - Output filename (e.g. 'Pending_Tasks_Report.xlsx')
  * @param {string} sheetName - Excel sheet name
  */
-export function exportToExcel(rows, filename = 'Report.xlsx', sheetName = 'Report') {
+export async function exportToExcel(rows, filename = 'Report.xlsx', sheetName = 'Report') {
   if (!rows || rows.length === 0) {
     console.warn('Export canceled: No data available to export.');
     return;
   }
 
-  // Create worksheet from JSON
-  const worksheet = XLSX.utils.json_to_sheet(rows);
-
-  // Auto-fit column widths
-  const keys = Object.keys(rows[0] || {});
-  const colWidths = keys.map((key) => {
-    let maxLen = key.length;
-    rows.forEach((row) => {
-      const val = row[key] ? String(row[key]) : '';
-      if (val.length > maxLen) maxLen = val.length;
-    });
-    return { wch: Math.min(Math.max(maxLen + 3, 10), 40) };
-  });
-  worksheet['!cols'] = colWidths;
-
-  // Create workbook
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-
-  // Generate binary XLSX
-  const cleanFilename = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
-  XLSX.writeFile(workbook, cleanFilename);
+  const headers = Object.keys(rows[0] || {});
+  const rowArrays = rows.map((row) => headers.map((k) => (row[k] !== undefined && row[k] !== null ? row[k] : '')));
+  await exportTableToExcel({ headers, rows: rowArrays, filename, sheetName });
 }
 
 /**

@@ -53,11 +53,11 @@ export function TaskEditorPage() {
   const [title, setTitle] = useState(existingTask?.title || '');
   const [description, setDescription] = useState(existingTask?.description || '');
   const [date, setDate] = useState(existingTask?.date || selectedDate || getTodayDateString());
-  const [startTime, setStartTime] = useState(existingTask?.startTime || '09:00');
-  const [endTime, setEndTime] = useState(existingTask?.endTime || '10:00');
-  const [categoryId, setCategoryId] = useState(existingTask?.categoryId || categories[0]?.id || 'cat-work');
+  const [startTime, setStartTime] = useState(existingTask?.startTime || '');
+  const [endTime, setEndTime] = useState(existingTask?.endTime || '');
+  const [categoryId, setCategoryId] = useState(existingTask?.categoryId || '');
   const [color, setColor] = useState(existingTask?.color || '');
-  const [priority, setPriority] = useState(existingTask?.priority || 'Medium');
+  const [priority, setPriority] = useState(existingTask?.priority || '');
   const [goalId, setGoalId] = useState(existingTask?.goalId || '');
   const [error, setError] = useState('');
 
@@ -66,11 +66,11 @@ export function TaskEditorPage() {
       setTitle(existingTask.title || '');
       setDescription(existingTask.description || '');
       setDate(existingTask.date || selectedDate || getTodayDateString());
-      setStartTime(existingTask.startTime || '09:00');
-      setEndTime(existingTask.endTime || '10:00');
-      setCategoryId(existingTask.categoryId || categories[0]?.id || 'cat-work');
+      setStartTime(existingTask.startTime || '');
+      setEndTime(existingTask.endTime || '');
+      setCategoryId(existingTask.categoryId || '');
       setColor(existingTask.color || '');
-      setPriority(existingTask.priority || 'Medium');
+      setPriority(existingTask.priority || '');
       setGoalId(existingTask.goalId || '');
       setError('');
     }
@@ -88,7 +88,22 @@ export function TaskEditorPage() {
   }, [date, startTime, endTime, tasks, isEditing, id, existingTask?.id]);
 
   const currentCategory = categories.find((c) => c.id === categoryId);
-  const effectiveColor = color || currentCategory?.color || '#1769FF';
+  const currentGoal = goals.find((g) => g.id === goalId);
+  const goalCategory = currentGoal
+    ? categories.find(
+        (c) =>
+          (currentGoal.categoryId && c.id === currentGoal.categoryId) ||
+          (currentGoal.category && c.name?.toLowerCase() === currentGoal.category?.toLowerCase())
+      )
+    : null;
+  const PRIORITY_COLORS = { High: '#EF4444', Medium: '#F59E0B', Low: '#10B981' };
+  const hasAutoColorSource = Boolean(categoryId || goalId || priority);
+  const autoColor =
+    currentCategory?.color ||
+    currentGoal?.color ||
+    goalCategory?.color ||
+    (priority ? PRIORITY_COLORS[priority] : null);
+  const effectiveColor = autoColor || color || '#1769FF';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -106,11 +121,11 @@ export function TaskEditorPage() {
       title: title.trim(),
       description: description.trim(),
       date,
-      startTime,
-      endTime,
-      categoryId,
-      color: color || null,
-      priority,
+      startTime: startTime || null,
+      endTime: endTime || null,
+      categoryId: categoryId || null,
+      color: hasAutoColorSource ? (autoColor || null) : (color || null),
+      priority: priority || 'Medium',
       goalId: goalId || null,
     };
 
@@ -176,7 +191,8 @@ export function TaskEditorPage() {
               />
             </div>
 
-            <div className="task-modal-color-box">
+            {!categoryId && !goalId && !priority && (
+              <div className="task-modal-color-box">
               <div className="task-modal-color-header">
                 <span className="task-modal-color-title">
                   <Palette size={14} color="var(--primary-color)" />
@@ -232,6 +248,7 @@ export function TaskEditorPage() {
                 </label>
               </div>
             </div>
+            )}
           </div>
 
           {/* Right Column: Schedule, Category, Priority & Goal */}
@@ -259,7 +276,7 @@ export function TaskEditorPage() {
                 </label>
                 <CustomSelect
                   value={categoryId}
-                  onChange={(val) => setCategoryId(val)}
+                  onChange={(val) => setCategoryId(val || '')}
                   options={categories.map((c) => ({
                     value: c.id,
                     label: c.name,
@@ -268,6 +285,7 @@ export function TaskEditorPage() {
                   placeholder="Select category"
                   searchPlaceholder="Search categories..."
                   showSearch={categories.length > 5}
+                  isClearable={true}
                 />
               </div>
             </div>
@@ -308,13 +326,15 @@ export function TaskEditorPage() {
                 </label>
                 <CustomSelect
                   value={priority}
-                  onChange={(val) => setPriority(val)}
+                  onChange={(val) => setPriority(val || '')}
                   options={[
                     { value: 'High', label: 'High Priority', color: '#EF4444' },
                     { value: 'Medium', label: 'Medium Priority', color: '#F59E0B' },
                     { value: 'Low', label: 'Low Priority', color: '#10B981' },
                   ]}
+                  placeholder="Select priority"
                   showSearch={false}
+                  isClearable={true}
                 />
               </div>
 
@@ -325,16 +345,13 @@ export function TaskEditorPage() {
                 </label>
                 <CustomSelect
                   value={goalId}
-                  onChange={(val) => setGoalId(val)}
-                  options={[
-                    { value: '', label: 'None (No Goal)' },
-                    ...goals.map((g) => ({
-                      value: g.id,
-                      label: g.title,
-                      description: g.category || 'General',
-                    })),
-                  ]}
-                  placeholder="None (no goal)"
+                  onChange={(val) => setGoalId(val || '')}
+                  options={goals.map((g) => ({
+                    value: g.id,
+                    label: g.title,
+                    description: g.category || 'General',
+                  }))}
+                  placeholder="Select goal"
                   searchPlaceholder="Search goals..."
                   showSearch={goals.length > 4}
                   isClearable={true}

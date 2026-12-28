@@ -66,7 +66,7 @@ exports.getThoughtById = async (req, res, next) => {
 
 exports.createThought = async (req, res, next) => {
   try {
-    const { text, category, isFavorite, isPinned } = req.body;
+    const { text, category, bookName, author, isFavorite, isPinned } = req.body;
     if (!text || !text.trim()) {
       return res.status(400).json({ success: false, message: 'Thought text is required' });
     }
@@ -75,6 +75,8 @@ exports.createThought = async (req, res, next) => {
       id: `thought-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       text: text.trim(),
       category: category || 'Motivation',
+      bookName: bookName && String(bookName).trim() ? String(bookName).trim() : null,
+      author: author && String(author).trim() ? String(author).trim() : null,
       isFavorite: Boolean(isFavorite),
       isPinned: Boolean(isPinned),
       userId: req.userId || null,
@@ -98,10 +100,12 @@ exports.updateThought = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Thought not found' });
     }
 
-    const { text, category, isFavorite, isPinned } = req.body;
+    const { text, category, bookName, author, isFavorite, isPinned } = req.body;
     await thought.update({
       ...(text !== undefined && { text: text.trim() }),
       ...(category !== undefined && { category }),
+      ...(bookName !== undefined && { bookName: bookName && String(bookName).trim() ? String(bookName).trim() : null }),
+      ...(author !== undefined && { author: author && String(author).trim() ? String(author).trim() : null }),
       ...(isFavorite !== undefined && { isFavorite: Boolean(isFavorite) }),
       ...(isPinned !== undefined && { isPinned: Boolean(isPinned) }),
     });

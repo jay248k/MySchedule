@@ -75,6 +75,7 @@ export function ScreenTimePage() {
     timeHHMM: '02:00',
     notes: '',
   });
+  const [totalAppTimes, setTotalAppTimes] = useState({});
   const [savingTotal, setSavingTotal] = useState(false);
 
   // Global Day Limit (stored once, hours + minutes)
@@ -92,6 +93,7 @@ export function ScreenTimePage() {
 
   // Modal 2: Add App Time Under a Total Screen Time Entry
   const [appModalTarget, setAppModalTarget] = useState(null); // DailyScreenTime object
+  const [editingAppId, setEditingAppId] = useState(null);
   const [appForm, setAppForm] = useState({
     appName: '',
     spentMinutes: '30',
@@ -158,6 +160,14 @@ export function ScreenTimePage() {
       timeHHMM: '02:00',
       notes: '',
     });
+    const existingForToday = (dailyEntries || []).find((e) => e.date === todayStr);
+    const initialMap = {};
+    if (existingForToday?.apps) {
+      existingForToday.apps.forEach((a) => {
+        initialMap[a.appName] = minutesToHHMM(a.spentMinutes || 0);
+      });
+    }
+    setTotalAppTimes(initialMap);
     setIsTotalModalOpen(true);
   };
 
@@ -167,6 +177,11 @@ export function ScreenTimePage() {
       timeHHMM: minutesToHHMM(entry.totalMinutes || 0),
       notes: entry.notes || '',
     });
+    const initialMap = {};
+    (entry.apps || []).forEach((a) => {
+      initialMap[a.appName] = minutesToHHMM(a.spentMinutes || 0);
+    });
+    setTotalAppTimes(initialMap);
     setIsTotalModalOpen(true);
   };
 
@@ -225,6 +240,28 @@ export function ScreenTimePage() {
       return;
     }
 
+    const appsPayload = [];
+    let appsSumMinutes = 0;
+    dynamicApps.forEach((app) => {
+      const val = totalAppTimes[app.appName];
+      if (val && String(val).trim()) {
+        const mins = parseHHMM(val);
+        if (mins > 0) {
+          appsSumMinutes += mins;
+          appsPayload.push({ appName: app.appName, spentMinutes: mins });
+        }
+      }
+    });
+
+    if (appsSumMinutes > totalMinutes) {
+      showToast({
+        type: 'warning',
+        title: 'Exceeds Total Screen Time',
+        message: `Total apps time (${formatDuration(appsSumMinutes)}) cannot exceed Total Screen Time (${formatDuration(totalMinutes)}).`,
+      });
+      return;
+    }
+
     setSavingTotal(true);
     try {
       const res = await api.saveDailyScreenTimeTotal({
@@ -232,12 +269,13 @@ export function ScreenTimePage() {
         totalMinutes,
         targetLimitMinutes: dayLimitMinutes,
         notes: totalForm.notes,
+        apps: appsPayload,
       });
       if (res?.success) {
         showToast({
           type: 'success',
           title: 'Total Screen Time Saved',
-          message: `Logged ${formatDuration(totalMinutes)} total screen time for ${totalForm.date}. Now you can add apps under it!`,
+          message: `Logged ${formatDuration(totalMinutes)} total screen time for ${totalForm.date}.`,
         });
         setIsTotalModalOpen(false);
         fetchEntries();
@@ -251,6 +289,7 @@ export function ScreenTimePage() {
 
   const openAddAppModal = (dailyEntry) => {
     setAppModalTarget(dailyEntry);
+    setEditingAppId(null);
     setShowNewAppCreator(false);
     setNewAppNameInput('');
     setNewAppLimitInput('60');
@@ -269,6 +308,7 @@ export function ScreenTimePage() {
 
   const openEditAppModal = (dailyEntry, app) => {
     setAppModalTarget(dailyEntry);
+    setEditingAppId(app.id);
     setShowNewAppCreator(false);
     setNewAppNameInput('');
     setNewAppLimitInput('60');
@@ -295,6 +335,7 @@ export function ScreenTimePage() {
         setAppForm((prev) => ({ ...prev, appName: res.data.appName }));
         setNewAppNameInput('');
         setNewAppLimitInput('60');
+        setNewAppColorInput('#EC4899');
         setEditingDynamicAppId(null);
         setShowNewAppCreator(false);
         await fetchEntries();
@@ -322,6 +363,7 @@ export function ScreenTimePage() {
     setEditingDynamicAppId(null);
     setNewAppNameInput('');
     setNewAppLimitInput('60');
+    setNewAppColorInput('#EC4899');
   };
 
   const handleDeleteDynamicApp = async (appId, e) => {
@@ -354,9 +396,22 @@ export function ScreenTimePage() {
       }
 
       const trimmedAppName = appForm.appName.trim();
+      const duplicateExisting = !editingAppId && (appModalTarget.apps || []).find(
+        (a) => (a.appName || '').trim().toLowerCase() === trimmedAppName.toLowerCase()
+      );
+      if (duplicateExisting) {
+        showToast({
+          type: 'warning',
+          title: 'App Already Added',
+          message: `${duplicateExisting.appName} is already added for ${appModalTarget.date}. Please edit the existing entry instead.`,
+        });
+        setSavingApp(false);
+        return;
+      }
+
       const totalMinsLimit = Number(appModalTarget.totalMinutes) || 0;
       const otherAppsMins = (appModalTarget.apps || [])
-        .filter((a) => (a.appName || '').trim().toLowerCase() !== trimmedAppName.toLowerCase())
+        .filter((a) => (editingAppId ? a.id !== editingAppId : (a.appName || '').trim().toLowerCase() !== trimmedAppName.toLowerCase()))
         .reduce((sum, a) => sum + (Number(a.spentMinutes) || 0), 0);
 
       if (otherAppsMins + parsedSpent > totalMinsLimit) {
@@ -364,13 +419,17 @@ export function ScreenTimePage() {
         showToast({
           type: 'warning',
           title: 'Exceeds Total Screen Time',
-          message: `Total apps time (${formatDuration(otherAppsMins + parsedSpent)}) cannot exceed daily total (${formatDuration(totalMinsLimit)}). Remaining: ${formatDuration(remaining)}.`,
+          message:
+            remaining === 0
+              ? `All ${formatDuration(totalMinsLimit)} of Total Screen Time for ${appModalTarget.date} has already been used.`
+              : `You can only add ${formatDuration(remaining)} app time (total cannot exceed ${formatDuration(totalMinsLimit)}).`,
         });
         setSavingApp(false);
         return;
       }
 
       const res = await api.addAppUnderDailyScreenTime({
+        ...(editingAppId ? { id: editingAppId } : {}),
         dailyScreenTimeId: appModalTarget.id,
         date: appModalTarget.date,
         appName: trimmedAppName,
@@ -718,47 +777,94 @@ export function ScreenTimePage() {
             </div>
 
             <div className="st-creator-box">
-              <div className="st-creator-row">
+              <div className="st-creator-field">
+                <label className="st-form-label">
+                  App Name <span className="required-star">*</span>
+                </label>
                 <input
                   type="text"
-                  placeholder="App name (e.g. Instagram, YouTube)"
+                  placeholder="e.g. Instagram, YouTube, Chrome"
                   value={newAppNameInput}
                   onChange={(e) => setNewAppNameInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
-                  className="st-creator-input-name"
+                  className="st-form-input"
                 />
-                <input
-                  type="number"
-                  min="1"
-                  max="1440"
-                  placeholder="Limit (mins)"
-                  title="Daily Limit (Minutes)"
-                  value={newAppLimitInput}
-                  onChange={(e) => setNewAppLimitInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
-                  className="st-creator-input-limit"
-                />
-                <button
-                  type="button"
-                  onClick={handleCreateDynamicApp}
-                  disabled={savingNewApp || !newAppNameInput.trim()}
-                  className={`st-creator-btn-submit ${editingDynamicAppId ? 'st-creator-btn-submit--edit' : ''}`}
-                >
-                  {savingNewApp ? 'Saving...' : editingDynamicAppId ? 'Save' : '+ Add App'}
-                </button>
-                {editingDynamicAppId && (
+              </div>
+
+              <div className="st-creator-grid-2">
+                <div className="st-creator-field">
+                  <label className="st-form-label">
+                    Daily Limit (Minutes) <span className="required-star">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1440"
+                    placeholder="60"
+                    title="Daily Limit (Minutes)"
+                    value={newAppLimitInput}
+                    onChange={(e) => setNewAppLimitInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateDynamicApp(); } }}
+                    className="st-form-input"
+                  />
+                </div>
+
+                <div className="st-creator-field">
+                  <label className="st-form-label">App Color</label>
+                  <label className="st-color-picker-wrap">
+                    <input
+                      type="color"
+                      value={newAppColorInput}
+                      onChange={(e) => setNewAppColorInput(e.target.value)}
+                      className="st-color-picker-input"
+                    />
+                    <span className="st-color-picker-hex">{String(newAppColorInput || '#EC4899').toUpperCase()}</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="st-creator-actions-row">
+                <div className="st-color-presets">
+                  {['#EC4899', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setNewAppColorInput(preset)}
+                      title={preset}
+                      className={`st-color-preset-dot ${newAppColorInput?.toLowerCase() === preset.toLowerCase() ? 'is-active' : ''}`}
+                      style={{ backgroundColor: preset }}
+                    />
+                  ))}
+                </div>
+
+                <div className="st-creator-btns">
+                  {editingDynamicAppId && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEditDynamicApp}
+                      className="st-creator-btn-cancel"
+                    >
+                      Cancel
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={handleCancelEditDynamicApp}
-                    className="st-creator-btn-cancel"
+                    onClick={handleCreateDynamicApp}
+                    disabled={savingNewApp || !newAppNameInput.trim()}
+                    className={`st-creator-btn-submit ${editingDynamicAppId ? 'st-creator-btn-submit--edit' : ''}`}
                   >
-                    Cancel
+                    {savingNewApp ? 'Saving...' : editingDynamicAppId ? 'Update App' : '+ Add App'}
                   </button>
-                )}
+                </div>
               </div>
+
               <div className="st-creator-hint">
                 Set daily limit in minutes (e.g. 30 for 30m, 60 for 1h). Exceeded days highlight in red.
               </div>
+            </div>
+
+            <div className="st-dynamic-apps-header">
+              <span>Saved Apps ({dynamicApps.length})</span>
             </div>
 
             <div className="st-dynamic-apps-list">
@@ -849,10 +955,8 @@ export function ScreenTimePage() {
                   Total Screen Time (HH:MM) <span className="required-star">*</span>
                 </label>
                 <input
-                  type="text"
+                  type="time"
                   required
-                  maxLength={5}
-                  placeholder="02:30"
                   value={totalForm.timeHHMM}
                   onChange={(e) => setTotalForm({ ...totalForm, timeHHMM: e.target.value })}
                   className="st-form-input"
@@ -869,6 +973,76 @@ export function ScreenTimePage() {
                   className="st-form-input st-form-textarea"
                 />
               </div>
+
+              {dynamicApps.length > 0 && (() => {
+                const totalMinsVal = parseHHMM(totalForm.timeHHMM) || 0;
+                const allocatedSum = dynamicApps.reduce(
+                  (sum, app) => sum + (totalAppTimes[app.appName] ? (parseHHMM(totalAppTimes[app.appName]) || 0) : 0),
+                  0
+                );
+                const remainingMins = Math.max(0, totalMinsVal - allocatedSum);
+                const isOver = allocatedSum > totalMinsVal;
+
+                return (
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 10,
+                      background: 'rgba(255, 255, 255, 0.025)',
+                      border: `1px solid ${isOver ? 'rgba(239, 68, 68, 0.45)' : 'var(--border-color)'}`,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem' }}>
+                      <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+                        Apps Time Breakdown (Optional)
+                      </span>
+                      <span style={{ fontWeight: 700, color: isOver ? '#F87171' : '#34D399' }}>
+                        {isOver
+                          ? `Over by ${formatDuration(allocatedSum - totalMinsVal)}`
+                          : `Remaining: ${formatDuration(remainingMins)}`}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 170, overflowY: 'auto' }}>
+                      {dynamicApps.map((app) => (
+                        <div
+                          key={app.id || app.appName}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                          }}
+                        >
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: '0.82rem', fontWeight: 600 }}>
+                            <span
+                              style={{
+                                width: 9,
+                                height: 9,
+                                borderRadius: '50%',
+                                backgroundColor: app.color || '#EC4899',
+                                display: 'inline-block',
+                              }}
+                            />
+                            {app.appName}
+                          </span>
+                          <input
+                            type="time"
+                            value={totalAppTimes[app.appName] || ''}
+                            onChange={(e) =>
+                              setTotalAppTimes((prev) => ({ ...prev, [app.appName]: e.target.value }))
+                            }
+                            className="st-form-input"
+                            style={{ width: 130, padding: '6px 10px' }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="st-modal-footer">
                 <button type="button" onClick={() => setIsTotalModalOpen(false)} className="btn btn-secondary st-modal-btn-cancel">
@@ -978,10 +1152,8 @@ export function ScreenTimePage() {
                   Time Spent (HH:MM) <span className="required-star">*</span>
                 </label>
                 <input
-                  type="text"
+                  type="time"
                   required
-                  placeholder="HH:MM (e.g. 00:30 or 01:45)"
-                  pattern="^(\d{1,2}:[0-5]\d|\d+)$"
                   title="Enter time in HH:MM format (e.g. 00:30 or 01:45)"
                   value={appForm.spentMinutes}
                   onChange={(e) => setAppForm({ ...appForm, spentMinutes: e.target.value })}

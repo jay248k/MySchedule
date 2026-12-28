@@ -21,9 +21,11 @@ import {
   Edit2,
   X,
   Clock,
+  User,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../context/AppContext';
+import { CustomSelect } from '../components/common/CustomSelect';
 import '../styles/pages/thoughts.css';
 
 const CATEGORY_COLORS = {
@@ -85,14 +87,18 @@ export function ThoughtsPage() {
   const [copiedId, setCopiedId] = useState(null);
 
   // Add Form State
-  const [category, setCategory] = useState('Motivation');
+  const [category, setCategory] = useState('');
+  const [bookName, setBookName] = useState('');
+  const [author, setAuthor] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [addCharCount, setAddCharCount] = useState(0);
   const addEditorRef = useRef(null);
 
   // Edit Form State
   const [editingThought, setEditingThought] = useState(null);
-  const [editCategory, setEditCategory] = useState('Motivation');
+  const [editCategory, setEditCategory] = useState('');
+  const [editBookName, setEditBookName] = useState('');
+  const [editAuthor, setEditAuthor] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editCharCount, setEditCharCount] = useState(0);
   const editEditorRef = useRef(null);
@@ -101,6 +107,9 @@ export function ThoughtsPage() {
   useEffect(() => {
     if (isAddModalOpen) {
       setAddCharCount(0);
+      setCategory('');
+      setBookName('');
+      setAuthor('');
       const timer = setTimeout(() => {
         if (addEditorRef.current) {
           addEditorRef.current.innerHTML = '';
@@ -300,6 +309,10 @@ export function ThoughtsPage() {
 
   const handleCreateThought = async (e) => {
     e.preventDefault();
+    if (!category) {
+      showToast({ type: 'warning', title: 'Category Required', message: 'Please select a category.' });
+      return;
+    }
     if (!addEditorRef.current) return;
     const innerHtml = addEditorRef.current.innerHTML.trim();
     const plainText = addEditorRef.current.innerText.trim();
@@ -311,7 +324,9 @@ export function ThoughtsPage() {
       setSubmitting(true);
       const res = await api.createThought({
         text: innerHtml,
-        category: category || 'Motivation',
+        category,
+        bookName: bookName.trim() || null,
+        author: author.trim() || null,
       });
       if (res?.data) {
         setThoughts((prev) => [res.data, ...prev]);
@@ -335,11 +350,17 @@ export function ThoughtsPage() {
 
   const handleStartEdit = (thought) => {
     setEditingThought(thought);
-    setEditCategory(typeof thought.category === 'object' ? thought.category?.name : (thought.category || 'Motivation'));
+    setEditCategory(typeof thought.category === 'object' ? thought.category?.name : (thought.category || ''));
+    setEditBookName(thought.bookName || '');
+    setEditAuthor(thought.author || '');
   };
 
   const handleSaveEdit = async (e) => {
     e.preventDefault();
+    if (!editCategory) {
+      showToast({ type: 'warning', title: 'Category Required', message: 'Please select a category.' });
+      return;
+    }
     if (!editingThought || !editEditorRef.current) return;
     const innerHtml = editEditorRef.current.innerHTML.trim();
     const plainText = editEditorRef.current.innerText.trim();
@@ -352,6 +373,8 @@ export function ThoughtsPage() {
       const res = await api.updateThought(editingThought.id, {
         text: innerHtml,
         category: editCategory,
+        bookName: editBookName.trim() || null,
+        author: editAuthor.trim() || null,
       });
       if (res?.data) {
         setThoughts((prev) =>
@@ -625,6 +648,7 @@ export function ThoughtsPage() {
                 key={item.id}
                 id={`thought-card-${item.id}`}
                 className={`thought-card card ${item.isPinned ? 'is-pinned' : ''} ${viewMode === 'full' ? 'is-full-width' : ''}`}
+                style={{ '--cat-color': catMeta.color }}
               >
                 {/* Card Header */}
                 <div className="thought-card-header">
@@ -689,7 +713,8 @@ export function ThoughtsPage() {
                   </div>
                 </div>
 
-                {/* Card Content with Formatted Font Colors (No Backgrounds) */}
+                {/* Card Content with Formatted Font Colors (No Backgrounds or Lines) */}
+                <Quote size={44} className="thought-card-watermark" />
                 <div className="thought-body-quote">
                   <div
                     className="thought-quote-content"
@@ -698,6 +723,18 @@ export function ThoughtsPage() {
                     }}
                   />
                 </div>
+
+                {/* Optional Book Name & Author Attribution */}
+                {(item.bookName || item.author) && (
+                  <div className="thought-book-meta">
+                    <BookOpen size={12} className="thought-book-meta-icon" />
+                    <span className="thought-book-meta-text">
+                      {item.bookName ? item.bookName : ''}
+                      {item.bookName && item.author ? ' — ' : ''}
+                      {item.author ? item.author : ''}
+                    </span>
+                  </div>
+                )}
 
                 {/* Card Footer */}
                 <div className="thought-card-footer">
@@ -744,23 +781,58 @@ export function ThoughtsPage() {
             </div>
 
             <form onSubmit={handleCreateThought} className="flex flex-col gap-3">
-              {/* Category selector */}
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  Category
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="form-input thought-category-select"
-                >
-                  <option value="Motivation">Motivation</option>
-                  <option value="Discipline">Discipline</option>
-                  <option value="Mindset">Mindset</option>
-                  <option value="Productivity">Productivity</option>
-                  <option value="Wisdom">Wisdom</option>
-                  <option value="Tech">Tech & Engineering</option>
-                </select>
+              {/* Category + Book Metadata Section */}
+              <div className="thought-form-section">
+                <div>
+                  <label className="thought-form-label">
+                    <Tag size={12} color="var(--primary-color)" />
+                    <span>Category<span className="required-star">*</span></span>
+                  </label>
+                  <CustomSelect
+                    value={category}
+                    onChange={(val) => setCategory(val || '')}
+                    placeholder="Select category"
+                    isClearable={true}
+                    options={[
+                      { value: 'Motivation', label: 'Motivation', color: CATEGORY_COLORS.Motivation.color },
+                      { value: 'Discipline', label: 'Discipline', color: CATEGORY_COLORS.Discipline.color },
+                      { value: 'Mindset', label: 'Mindset', color: CATEGORY_COLORS.Mindset.color },
+                      { value: 'Productivity', label: 'Productivity', color: CATEGORY_COLORS.Productivity.color },
+                      { value: 'Wisdom', label: 'Wisdom', color: CATEGORY_COLORS.Wisdom.color },
+                      { value: 'Tech', label: 'Tech & Engineering', color: CATEGORY_COLORS.Tech.color },
+                    ]}
+                  />
+                </div>
+
+                {/* Optional Book Name & Author */}
+                <div className="thought-book-inputs-grid">
+                  <div>
+                    <label className="thought-form-label">
+                      <BookOpen size={12} color="#60A5FA" />
+                      <span>Book Name (Optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Enter book name"
+                      value={bookName}
+                      onChange={(e) => setBookName(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="thought-form-label">
+                      <User size={12} color="#A78BFA" />
+                      <span>Author (Optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Enter author name"
+                      value={author}
+                      onChange={(e) => setAuthor(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Text Input with Rich WYSIWYG Editor */}
@@ -851,22 +923,57 @@ export function ThoughtsPage() {
             </div>
 
             <form onSubmit={handleSaveEdit} className="flex flex-col gap-3">
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  Category
-                </label>
-                <select
-                  value={editCategory}
-                  onChange={(e) => setEditCategory(e.target.value)}
-                  className="form-input thought-category-select"
-                >
-                  <option value="Motivation">Motivation</option>
-                  <option value="Discipline">Discipline</option>
-                  <option value="Mindset">Mindset</option>
-                  <option value="Productivity">Productivity</option>
-                  <option value="Wisdom">Wisdom</option>
-                  <option value="Tech">Tech & Engineering</option>
-                </select>
+              <div className="thought-form-section">
+                <div>
+                  <label className="thought-form-label">
+                    <Tag size={12} color="var(--primary-color)" />
+                    <span>Category<span className="required-star">*</span></span>
+                  </label>
+                  <CustomSelect
+                    value={editCategory}
+                    onChange={(val) => setEditCategory(val || '')}
+                    placeholder="Select category"
+                    isClearable={true}
+                    options={[
+                      { value: 'Motivation', label: 'Motivation', color: CATEGORY_COLORS.Motivation.color },
+                      { value: 'Discipline', label: 'Discipline', color: CATEGORY_COLORS.Discipline.color },
+                      { value: 'Mindset', label: 'Mindset', color: CATEGORY_COLORS.Mindset.color },
+                      { value: 'Productivity', label: 'Productivity', color: CATEGORY_COLORS.Productivity.color },
+                      { value: 'Wisdom', label: 'Wisdom', color: CATEGORY_COLORS.Wisdom.color },
+                      { value: 'Tech', label: 'Tech & Engineering', color: CATEGORY_COLORS.Tech.color },
+                    ]}
+                  />
+                </div>
+
+                {/* Optional Book Name & Author */}
+                <div className="thought-book-inputs-grid">
+                  <div>
+                    <label className="thought-form-label">
+                      <BookOpen size={12} color="#60A5FA" />
+                      <span>Book Name (Optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Enter book name"
+                      value={editBookName}
+                      onChange={(e) => setEditBookName(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="thought-form-label">
+                      <User size={12} color="#A78BFA" />
+                      <span>Author (Optional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Enter author name"
+                      value={editAuthor}
+                      onChange={(e) => setEditAuthor(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div>

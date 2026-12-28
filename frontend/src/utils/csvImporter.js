@@ -124,8 +124,8 @@ Personal & Admin,#EC4899,Smile,Personal finances and errands`,
     headers: ['title', 'targetDate', 'progress', 'status', 'category', 'description'],
     csv: `title,targetDate,progress,status,category,description
 Launch Full-Stack Web App,2026-11-30,45,in-progress,Deep Work,Deploy completed frontend and backend services
-Complete 10km Marathon,2026-12-15,60,in-progress,Health & Fitness,Cardio training and long runs
-Master System Architecture,2026-12-31,20,in-progress,Learning & Books,Finish microservices design patterns`,
+Complete 10km Marathon,2026-12-15,100,completed,Health & Fitness,Cardio training and long runs
+Master System Architecture,2026-12-31,0,pending,Learning & Books,Finish microservices design patterns`,
     json: [
       {
         title: 'Launch Full-Stack Web App',
@@ -138,10 +138,18 @@ Master System Architecture,2026-12-31,20,in-progress,Learning & Books,Finish mic
       {
         title: 'Complete 10km Marathon',
         targetDate: '2026-12-15',
-        progress: 60,
-        status: 'in-progress',
+        progress: 100,
+        status: 'completed',
         category: 'Health & Fitness',
         description: 'Cardio training and long runs',
+      },
+      {
+        title: 'Master System Architecture',
+        targetDate: '2026-12-31',
+        progress: 0,
+        status: 'pending',
+        category: 'Learning & Books',
+        description: 'Finish microservices design patterns',
       },
     ],
   },
@@ -149,9 +157,8 @@ Master System Architecture,2026-12-31,20,in-progress,Learning & Books,Finish mic
     headers: ['title', 'date', 'startTime', 'endTime', 'category', 'goal', 'priority', 'status', 'description'],
     csv: `title,date,startTime,endTime,category,goal,priority,status,description
 Architecture Review & Planning,${todayStr},09:00,10:30,Deep Work,Launch Full-Stack Web App,High,pending,Review database schemas and endpoints
-Daily Standup & Sync,${todayStr},11:00,11:30,Meetings & Syncs,,Medium,pending,Discuss blockers and daily commitments
-Implement Bulk Import UI,${todayStr},13:30,15:30,Deep Work,Launch Full-Stack Web App,High,in-progress,Add modal and CSV/JSON drag and drop
-Evening Gym Workout,${todayStr},18:00,19:15,Health & Fitness,Complete 10km Marathon,Medium,pending,Leg day and cardio warmup`,
+Implement Bulk Import UI,${todayStr},11:00,12:30,Deep Work,Launch Full-Stack Web App,Medium,in-progress,Add modal and Excel/CSV import
+Evening Gym Workout,${todayStr},18:00,19:15,Health & Fitness,Complete 10km Marathon,Low,completed,Leg day and cardio warmup`,
     json: [
       {
         title: 'Architecture Review & Planning',
@@ -165,15 +172,26 @@ Evening Gym Workout,${todayStr},18:00,19:15,Health & Fitness,Complete 10km Marat
         description: 'Review database schemas and endpoints',
       },
       {
-        title: 'Daily Standup & Sync',
+        title: 'Implement Bulk Import UI',
         date: todayStr,
         startTime: '11:00',
-        endTime: '11:30',
-        category: 'Meetings & Syncs',
-        goal: '',
+        endTime: '12:30',
+        category: 'Deep Work',
+        goal: 'Launch Full-Stack Web App',
         priority: 'Medium',
-        status: 'pending',
-        description: 'Discuss blockers and daily commitments',
+        status: 'in-progress',
+        description: 'Add modal and Excel/CSV import',
+      },
+      {
+        title: 'Evening Gym Workout',
+        date: todayStr,
+        startTime: '18:00',
+        endTime: '19:15',
+        category: 'Health & Fitness',
+        goal: 'Complete 10km Marathon',
+        priority: 'Low',
+        status: 'completed',
+        description: 'Leg day and cardio warmup',
       },
     ],
   },

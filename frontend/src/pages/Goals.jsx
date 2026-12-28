@@ -249,7 +249,14 @@ export function Goals() {
                 {/* Top Row: Status, Category, Linked Counter & Action Buttons */}
                 <div className="goal-card-top-row">
                   <div className="goal-badges-cluster">
-                    <span className={`goal-status-pill ${isCompleted ? 'completed' : 'in-progress'}`}>
+                    <span
+                      className={`goal-status-pill ${isCompleted ? 'completed' : 'in-progress'}`}
+                      style={!isCompleted ? {
+                        background: `${categoryColor}18`,
+                        color: categoryColor,
+                        borderColor: `${categoryColor}40`,
+                      } : undefined}
+                    >
                       <span className="goal-status-dot" />
                       {isCompleted ? 'Completed' : 'In Progress'}
                     </span>
@@ -268,7 +275,7 @@ export function Goals() {
                     )}
 
                     <span className="goal-linked-pill" title={`${relatedTasks.length} linked tasks`}>
-                      <Target size={11} color="var(--primary-color)" />
+                      <Target size={11} color={isCompleted ? '#10B981' : categoryColor} />
                       <span>{relatedTasks.length} linked</span>
                     </span>
                   </div>
@@ -318,6 +325,7 @@ export function Goals() {
                     </span>
                     <strong
                       className={`goal-percent-val ${isCompleted ? 'goal-percent-val--completed' : 'goal-percent-val--active'}`}
+                      style={!isCompleted ? { color: categoryColor } : undefined}
                     >
                       {effectiveProgress}%
                     </strong>
@@ -325,7 +333,7 @@ export function Goals() {
 
                   <ProgressBar
                     progress={effectiveProgress}
-                    color={isCompleted ? '#10B981' : 'var(--primary-color)'}
+                    color={isCompleted ? '#10B981' : categoryColor}
                     height={6}
                   />
                 </div>
@@ -338,7 +346,7 @@ export function Goals() {
                     title={isExpanded ? 'Click to collapse tasks' : 'Click to view tasks'}
                   >
                     <div className="goal-tasks-toggle-label">
-                      <CheckCircle2 size={14} className="goal-tasks-check-icon" />
+                      <CheckCircle2 size={14} className="goal-tasks-check-icon" style={{ color: isCompleted ? '#10B981' : categoryColor }} />
                       <span>Goal Tasks</span>
                       <span className="goal-tasks-counter-badge">
                         {completedLinkedCount}/{relatedTasks.length}
@@ -352,6 +360,7 @@ export function Goals() {
                       <button
                         type="button"
                         className="btn btn-primary btn-sm goal-add-task-btn"
+                        style={!isCompleted ? { background: categoryColor, borderColor: categoryColor } : undefined}
                         onClick={() => openModal('task', { goalId: goal.id })}
                         title="Add task to this goal"
                       >
