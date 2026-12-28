@@ -96,8 +96,14 @@
 
 .te-row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+}
+
+.te-row-2 > *,
+.te-row-2 .task-modal-group {
+  min-width: 0;
+  width: 100%;
 }
 
 @media (max-width: 540px) {

@@ -12,6 +12,8 @@ import {
   Trash2,
   MoreHorizontal,
   Radio,
+  X,
+  RotateCcw,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatDate, getTodayDateString } from '../../utils/dateUtils';
@@ -84,6 +86,8 @@ export function DailyScheduleTimeline({
     goals = [],
     settings = {},
     toggleTaskComplete,
+    updateTask,
+    showToast,
     openModal,
     deleteEvent,
     deleteTask,
@@ -245,6 +249,7 @@ export function DailyScheduleTimeline({
             };
 
             const isCompleted = !isEvent && getEffectiveStatus(item) === 'completed';
+            const isCancelled = !isEvent && getEffectiveStatus(item) === 'cancelled';
             const toList = !isEvent ? (item.rescheduledToMappings || []) : [];
             const fromList = !isEvent ? (item.rescheduledFromMappings || []) : [];
             const isRescheduledOut = toList.length > 0;
@@ -256,7 +261,11 @@ export function DailyScheduleTimeline({
               if (!itm) return null;
               if (itm.isEvent) return 'event';
               const eff = getEffectiveStatus(itm);
+              if (eff === 'cancelled') return 'cancelled';
               if (eff === 'completed') return 'completed';
+              if (eff === 'rescheduled' || itm.isRescheduled || (itm.rescheduledToMappings && itm.rescheduledToMappings.length > 0)) {
+                return 'rescheduled';
+              }
               if (itm.startTime) {
                 const [sH, sM] = itm.startTime.split(':').map(Number);
                 const startM = sH * 60 + (sM || 0);
@@ -333,8 +342,9 @@ export function DailyScheduleTimeline({
                   {/* Circular Node */}
                   <div
                     className={`timeline-node timeline-node--styled node-${itemState} ${readOnly ? 'timeline-node--readonly' : ''}`}
+                    style={itemState === 'cancelled' ? { background: '#EF4444', borderColor: '#EF4444', cursor: 'default' } : undefined}
                     onClick={() => {
-                      if (!readOnly && !isRescheduledOut) {
+                      if (!readOnly && !isRescheduledOut && !isCancelled) {
                         if (!isEvent) toggleTaskComplete(item.id);
                         else openModal('event', item);
                       }
@@ -342,6 +352,8 @@ export function DailyScheduleTimeline({
                     title={
                       isEvent
                         ? `Event: ${item.title}`
+                        : isCancelled
+                        ? 'Cancelled'
                         : isCompleted
                         ? 'Completed'
                         : itemState === 'in_progress'
@@ -351,7 +363,9 @@ export function DailyScheduleTimeline({
                         : 'Scheduled'
                     }
                   >
-                    {itemState === 'completed' ? (
+                    {itemState === 'cancelled' ? (
+                      <X size={11} strokeWidth={3} color="#ffffff" />
+                    ) : itemState === 'completed' ? (
                       <Check size={11} strokeWidth={3.2} color="#ffffff" />
                     ) : itemState === 'in_progress' ? (
                       <span className="timeline-node-pulse-dot" />
@@ -395,8 +409,21 @@ export function DailyScheduleTimeline({
                     </span>
                   </div>
 
-                  {/* Column 2: Quick Toggle Checkmark Button (or R badge if rescheduled) */}
-                  {!isEvent && isRescheduledOut ? (
+                  {/* Column 2: Quick Toggle Checkmark Button (or X if cancelled, R if rescheduled) */}
+                  {!isEvent && isCancelled ? (
+                    <span
+                      title={item.cancelRemarks ? `Cancelled: ${item.cancelRemarks}` : 'Cancelled'}
+                      className="timeline-quick-check"
+                      style={{
+                        borderColor: 'rgba(239, 68, 68, 0.7)',
+                        background: 'rgba(239, 68, 68, 0.16)',
+                        color: '#F87171',
+                        cursor: 'default',
+                      }}
+                    >
+                      <X size={12} strokeWidth={3} />
+                    </span>
+                  ) : !isEvent && isRescheduledOut ? (
                     <span
                       title={
                         latestTo
@@ -435,7 +462,7 @@ export function DailyScheduleTimeline({
                   <div className="timeline-item-body">
                     <div className="timeline-item-title-row">
                       <h4
-                        className={`timeline-item-title ${isCompleted ? 'timeline-item-title--completed' : ''}`}
+                        className={`timeline-item-title ${isCompleted || isCancelled ? 'timeline-item-title--completed' : ''}`}
                         title={item.title}
                       >
                         {item.title}
@@ -444,6 +471,18 @@ export function DailyScheduleTimeline({
                     <p className="timeline-item-desc" title={item.description}>
                       {item.description || 'No description provided'}
                     </p>
+                    {isCancelled && (
+                      <div
+                        style={{
+                          marginTop: '3px',
+                          fontSize: '0.72rem',
+                          fontWeight: 600,
+                          color: '#FCA5A5',
+                        }}
+                      >
+                        Cancelled{item.cancelRemarks ? ` — Reason: ${item.cancelRemarks}` : ''}
+                      </div>
+                    )}
                     {(latestTo || latestFrom) && (
                       <div
                         style={{
@@ -454,8 +493,8 @@ export function DailyScheduleTimeline({
                         }}
                       >
                         {latestTo
-                          ? `${toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → ${latestTo.newDate}${latestTo.newStartTime ? ` (${latestTo.newStartTime}${latestTo.newEndTime ? ` - ${latestTo.newEndTime}` : ''})` : ''}`
-                          : `Rescheduled from ${latestFrom.previousDate}${latestFrom.previousStartTime ? ` (${latestFrom.previousStartTime}${latestFrom.previousEndTime ? ` - ${latestFrom.previousEndTime}` : ''})` : ''}`}
+                          ? `${toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → ${latestTo.newDate}${latestTo.newStartTime ? ` (${formatPaddedTime(latestTo.newStartTime, true)}${latestTo.newEndTime ? ` - ${formatPaddedTime(latestTo.newEndTime, true)}` : ''})` : ''}`
+                          : `Rescheduled from ${latestFrom.previousDate}${latestFrom.previousStartTime ? ` (${formatPaddedTime(latestFrom.previousStartTime, true)}${latestFrom.previousEndTime ? ` - ${formatPaddedTime(latestFrom.previousEndTime, true)}` : ''})` : ''}`}
                       </div>
                     )}
                   </div>
@@ -494,7 +533,59 @@ export function DailyScheduleTimeline({
 
                   {/* Column 5: Status Badge & Duration */}
                   <div className="timeline-status-col">
-                    {isRescheduledOut ? (
+                    {isCancelled ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div
+                          className="timeline-status-pill"
+                          style={{
+                            background: 'rgba(239, 68, 68, 0.16)',
+                            color: '#F87171',
+                            border: '1px solid rgba(239, 68, 68, 0.35)',
+                            cursor: 'default',
+                          }}
+                        >
+                          <X size={11} strokeWidth={3} />
+                          Cancelled
+                        </div>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              updateTask(item.id, {
+                                status: 'pending',
+                                cancelRemarks: null,
+                                updatedAt: new Date().toISOString(),
+                              });
+                              if (showToast) {
+                                showToast({
+                                  type: 'info',
+                                  title: 'Task Restored',
+                                  message: `"${item.title}" restored to pending. You can now complete or reschedule it.`,
+                                });
+                              }
+                            }}
+                            title="Convert cancelled task back to active task (Re-Task)"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '3px 9px',
+                              borderRadius: '9999px',
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              border: '1px solid rgba(59, 130, 246, 0.45)',
+                              background: 'rgba(59, 130, 246, 0.16)',
+                              color: '#60A5FA',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <RotateCcw size={10} strokeWidth={2.5} />
+                            Re-Task
+                          </button>
+                        )}
+                      </div>
+                    ) : isRescheduledOut ? (
                       <div
                         className="timeline-status-pill"
                         style={{
@@ -601,17 +692,42 @@ export function DailyScheduleTimeline({
                         />
                         <div className="timeline-action-dropdown">
                           {!isEvent && (
-                            <button
-                              type="button"
-                              className="btn btn-ghost btn-sm timeline-action-item"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                toggleTaskComplete(item.id);
-                              }}
-                            >
-                              <Check size={13} />
-                              {isCompleted ? 'Mark Pending' : 'Mark Completed'}
-                            </button>
+                            isCancelled ? (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm timeline-action-item"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  updateTask(item.id, {
+                                    status: 'pending',
+                                    cancelRemarks: null,
+                                    updatedAt: new Date().toISOString(),
+                                  });
+                                  if (showToast) {
+                                    showToast({
+                                      type: 'info',
+                                      title: 'Task Restored',
+                                      message: `"${item.title}" restored to pending.`,
+                                    });
+                                  }
+                                }}
+                              >
+                                <RotateCcw size={13} />
+                                Re-Task (Restore)
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm timeline-action-item"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  toggleTaskComplete(item.id);
+                                }}
+                              >
+                                <Check size={13} />
+                                {isCompleted ? 'Mark Pending' : 'Mark Completed'}
+                              </button>
+                            )
                           )}
                           <button
                             type="button"

@@ -107,7 +107,14 @@ export function Header() {
     if (!tasks || !Array.isArray(tasks)) return [];
     const timeframe = settings?.notificationTimeframe || 'today';
     return tasks.filter((t) => {
-      if (t.status === 'completed' || t.status === 'cancelled') return false;
+      if (
+        t.status === 'completed' ||
+        t.status === 'cancelled' ||
+        t.isRescheduled ||
+        (Array.isArray(t.rescheduledToMappings) && t.rescheduledToMappings.length > 0)
+      ) {
+        return false;
+      }
       return isTaskOverdue(t) && isTaskInNotificationTimeframe(t, timeframe);
     });
   }, [tasks, settings]);

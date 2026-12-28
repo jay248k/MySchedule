@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { formatTime } from '../../utils/dateUtils';
 import CancelRemarksModal from '../requests/CancelRemarksModal';
 import RescheduleRequestModal from '../requests/RescheduleRequestModal';
 import '../../styles/components/all-missed-tasks-modal.css';
@@ -153,49 +154,42 @@ export default function AllMissedTasksModal({
             ) : (
               filteredItems.map((item, idx) => {
                 const isReq = item.isRequest;
-                const timeString = item.timeSlot || `${item.startTime || ''}${item.endTime ? ` - ${item.endTime}` : ''}`.trim();
+                const formattedStart = item.startTime ? formatTime(item.startTime, true) : '';
+                const formattedEnd = item.endTime ? formatTime(item.endTime, true) : '';
+                const timeString = item.timeSlot || `${formattedStart}${formattedEnd ? ` - ${formattedEnd}` : ''}`.trim();
 
                 return (
                   <div
                     key={item.id || idx}
-                    className="all-missed-card"
+                    className={`all-missed-card ${isReq ? 'all-missed-card--request' : 'all-missed-card--overdue'}`}
                   >
-                    {/* Top Row: Type Pill + Sequence Index + Time & Date Tags */}
-                    <div className="all-missed-card-top">
-                      <div className="all-missed-card-badges">
+                    <div className="all-missed-card-main">
+                      <div className="all-missed-card-header-row">
+                        <span className="all-missed-index">#{idx + 1}</span>
+                        <h4 className="all-missed-card-title">{item.title}</h4>
                         <span
                           className={`all-missed-type-pill ${
                             isReq ? 'all-missed-type-pill--request' : 'all-missed-type-pill--overdue'
                           }`}
                         >
-                          <AlertTriangle size={10} strokeWidth={2.6} />
-                          {isReq ? 'Pending Request' : 'Overdue Task'}
-                        </span>
-
-                        <span className="all-missed-index">
-                          #{idx + 1}
+                          <AlertTriangle size={10} strokeWidth={2.4} />
+                          {isReq ? 'Request' : 'Overdue'}
                         </span>
                       </div>
 
                       <div className="all-missed-meta">
                         {timeString ? (
                           <span className="all-missed-meta-item">
-                            <Clock size={12} color="#0284C7" /> {timeString}
+                            <Clock size={11} color="#38BDF8" /> {timeString}
                           </span>
                         ) : null}
                         {item.date && (
                           <span className="all-missed-meta-item">
-                            <Calendar size={12} color="#7C3AED" /> {item.date}
+                            <Calendar size={11} color="#A78BFA" /> {item.date}
                           </span>
                         )}
                       </div>
-                    </div>
 
-                    {/* Middle: Title & Reason/Notes */}
-                    <div>
-                      <h4 className="all-missed-card-title">
-                        {item.title}
-                      </h4>
                       {item.reason && (
                         <div className="all-missed-reason-box">
                           <strong className="all-missed-reason-label">Reason: </strong>
@@ -204,30 +198,32 @@ export default function AllMissedTasksModal({
                       )}
                     </div>
 
-                    {/* Bottom: 3 Actions Grid */}
                     <div className="all-missed-actions">
                       <button
                         onClick={() => onComplete(item)}
                         className="all-missed-btn-complete"
+                        title="Mark as Completed"
                       >
-                        <Check size={13} strokeWidth={2.6} />
-                        <span>Completed</span>
+                        <Check size={12} strokeWidth={2.6} />
+                        <span>Complete</span>
                       </button>
 
                       <button
                         onClick={() => setReschedulingItem(item)}
                         className="all-missed-btn-reschedule"
+                        title="Reschedule Task"
                       >
-                        <Calendar size={13} strokeWidth={2.4} />
+                        <Calendar size={12} strokeWidth={2.3} />
                         <span>Reschedule</span>
                       </button>
 
                       <button
                         onClick={() => setCancellingItem(item)}
                         className="all-missed-btn-cancel"
+                        title="Cancel Task"
                       >
-                        <X size={12} strokeWidth={2.6} />
-                        <span>Canceled</span>
+                        <X size={12} strokeWidth={2.5} />
+                        <span>Cancel</span>
                       </button>
                     </div>
                   </div>

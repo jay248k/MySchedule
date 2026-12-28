@@ -2,7 +2,7 @@
 .cancel-remarks-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 10100;
   background-color: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(6px);
   display: flex;

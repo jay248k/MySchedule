@@ -1070,6 +1070,7 @@ export function Settings() {
                                     '/reports/completed',
                                     '/reports/missed',
                                     '/reports/rescheduled',
+                                    '/reports/cancelled',
                                     '/reports/habits',
                                     '/reports/goals',
                                     '/reports/red-flags',

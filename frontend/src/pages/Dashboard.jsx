@@ -888,7 +888,6 @@ export function Dashboard() {
           readOnly={false}
           animatedCascade={true}
           includeEvents={true}
-          maxItems={10}
         />
       </motion.div>
 

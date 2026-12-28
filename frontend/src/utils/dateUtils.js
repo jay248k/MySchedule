@@ -52,6 +52,9 @@ export function getDayPeriod(timeStr) {
 
 export function isTaskOverdue(task) {
   if (!task || task.status === 'completed' || task.status === 'cancelled') return false;
+  if (task.isRescheduled || (Array.isArray(task.rescheduledToMappings) && task.rescheduledToMappings.length > 0)) {
+    return false;
+  }
   
   const todayStr = getTodayDateString();
   if (task.date && task.date < todayStr) return true;

@@ -22,6 +22,7 @@ import {
   GitBranch,
   Smartphone,
   HelpCircle,
+  XCircle,
 } from 'lucide-react';
 
 /**
@@ -34,6 +35,7 @@ export const REPORTS_SUB_ITEMS = [
   { path: '/reports/completed', key: 'completed', name: 'Completed Tasks', label: 'Completed Tasks Report', color: '#10B981', icon: CheckCircle2 },
   { path: '/reports/missed', key: 'missed', name: 'Missed & Overdue', label: 'Missed & Overdue Report', color: '#EF4444', icon: AlertTriangle },
   { path: '/reports/rescheduled', key: 'rescheduled', name: 'Rescheduled Tasks', label: 'Rescheduled Tasks Report', color: '#3B82F6', icon: RefreshCw },
+  { path: '/reports/cancelled', key: 'cancelled', name: 'Cancelled Tasks', label: 'Cancelled Tasks Report', color: '#EF4444', icon: XCircle },
   { path: '/reports/habits', key: 'habits', name: 'Habits', label: 'Habits Mastery Report', color: '#10B981', icon: Flame },
   { path: '/reports/goals', key: 'goals', name: 'Goal Progression', label: 'Goal Progression & Milestones', color: '#A855F7', icon: Target },
   { path: '/reports/red-flags', key: 'red-flags', name: 'Red Flag Report', label: 'Red Flag Diagnostic Report', color: '#DC2626', icon: Flag },

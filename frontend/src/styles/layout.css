@@ -928,12 +928,24 @@ body.calendar-fullpage-active .page-container,
 }
 
 /* 7-column header row */
+.calendar-month-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
 .calendar-days-header-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   background: var(--card-bg);
   border-bottom: 1px solid var(--border-color);
   width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  flex-shrink: 0;
 }
 
 .calendar-day-header-cell {
@@ -2149,7 +2161,8 @@ body.calendar-fullpage-active .page-container,
   background: var(--card-bg);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 15;
+  flex-shrink: 0;
 }
 
 .gcal-timezone-cell {
@@ -2390,6 +2403,7 @@ body.calendar-fullpage-active .page-container,
   position: sticky;
   top: 0;
   z-index: 15;
+  flex-shrink: 0;
 }
 
 .gcal-week-tz-cell {

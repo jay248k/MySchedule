@@ -771,6 +771,15 @@ export function AppProvider({ children }) {
   const toggleTaskComplete = useCallback(
     async (taskId) => {
       const target = tasks.find((t) => t.id === taskId);
+      const st = String(target?.status || '').toLowerCase();
+      if (st === 'cancelled' || st === 'canceled') {
+        showToast({
+          type: 'warning',
+          title: 'Task is Cancelled',
+          message: 'Restore this task (Re-Task) before marking it complete.',
+        });
+        return;
+      }
       const isDone = target?.status === 'completed';
 
       // 1. Instant optimistic state update

@@ -37,6 +37,7 @@ import {
   Flame,
   Zap,
   X,
+  XCircle,
   CalendarCheck,
   Smartphone,
 } from 'lucide-react';
@@ -107,6 +108,7 @@ export function Reports() {
       { key: 'completed', path: '/reports/completed', label: 'Completed Tasks Report', shortLabel: 'Completed Tasks', icon: CheckCircle2, color: '#10B981' },
       { key: 'missed', path: '/reports/missed', label: 'Missed & Overdue Report', shortLabel: 'Missed & Overdue', icon: AlertTriangle, color: '#EF4444' },
       { key: 'rescheduled', path: '/reports/rescheduled', label: 'Rescheduled Tasks Audit Report', shortLabel: 'Rescheduled Tasks', icon: RefreshCw, color: '#3B82F6' },
+      { key: 'cancelled', path: '/reports/cancelled', label: 'Cancelled Tasks Report', shortLabel: 'Cancelled Tasks', icon: XCircle, color: '#EF4444' },
       { key: 'goals', path: '/reports/goals', label: 'Goal Progression & Milestones', shortLabel: 'Goal Progression', icon: Target, color: '#A855F7' },
       { key: 'red-flags', path: '/reports/red-flags', label: 'Red Flag Diagnostic Report', shortLabel: 'Red Flag Report', icon: Flag, color: '#DC2626' },
       { key: 'tracker-logs', path: '/reports/tracker-logs', label: 'Tracker & Gap Logs', shortLabel: 'Tracker & Gap Logs', icon: Timer, color: '#06B6D4' },
@@ -127,16 +129,16 @@ export function Reports() {
     });
   }, [settings?.reportsOrder]);
 
-  // Active view: sync with route param if present ('pending', 'completed', 'missed', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits')
+  // Active view: sync with route param if present ('pending', 'completed', 'missed', 'rescheduled', 'cancelled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits')
   const [activeTab, setActiveTab] = useState(() => {
-    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
+    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'cancelled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
       return reportType;
     }
     return 'today-report';
   });
 
   useEffect(() => {
-    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
+    if (reportType && ['pending', 'completed', 'missed', 'rescheduled', 'cancelled', 'goals', 'red-flags', 'tracker-logs', 'screen-time', 'screen-time-overdue', 'today-report', 'analytics', 'habits'].includes(reportType)) {
       setActiveTab(reportType);
     } else if (!reportType) {
       setActiveTab('today-report');
@@ -879,11 +881,156 @@ export function Reports() {
     },
   ], []);
 
+  // Cancelled Tasks Report Data
+  const cancelledData = useMemo(() => {
+    const list = [];
+    const seenTaskIds = new Set();
+
+    (tasks || []).forEach((t) => {
+      const st = String(t.status || '').toLowerCase();
+      if (st === 'cancelled' || st === 'canceled') {
+        seenTaskIds.add(String(t.id));
+        const cat = categories.find((c) => c.id === t.categoryId);
+        const goal = goals.find((g) => g.id === t.goalId);
+        const linkedReq = (requests || []).find((r) => String(r.taskId) === String(t.id) && String(r.status || '').toLowerCase().startsWith('cancel'));
+        const startFmt = t.startTime ? formatTime(t.startTime, true) : '';
+        const endFmt = t.endTime ? formatTime(t.endTime, true) : '';
+        const timeSlot = startFmt && endFmt ? `${startFmt} - ${endFmt}` : (startFmt || t.timeSlot || 'Flexible');
+
+        list.push({
+          id: `task-cancel-${t.id}`,
+          title: t.title || 'Cancelled Task',
+          source: 'Schedule Task',
+          date: t.date || '-',
+          timeSlot,
+          category: cat?.name || 'General',
+          categoryColor: cat?.color || '#EF4444',
+          priority: (t.priority || 'medium').toUpperCase(),
+          goal: goal?.title || 'None',
+          remarks: t.cancelRemarks || linkedReq?.actionRemarks || linkedReq?.remarks || 'No cancellation remarks provided',
+          cancelledAt: t.updatedAt ? formatDate(t.updatedAt) : (t.date || '-'),
+          hasRemarks: Boolean(t.cancelRemarks || linkedReq?.actionRemarks || linkedReq?.remarks),
+        });
+      }
+    });
+
+    (requests || []).forEach((r) => {
+      const st = String(r.status || '').toLowerCase();
+      if ((st === 'cancelled' || st === 'canceled') && (!r.taskId || !seenTaskIds.has(String(r.taskId)))) {
+        const cat = categories.find((c) => c.id === r.categoryId);
+        const goal = goals.find((g) => g.id === r.goalId);
+        const startFmt = r.startTime ? formatTime(r.startTime, true) : '';
+        const endFmt = r.endTime ? formatTime(r.endTime, true) : '';
+        const timeSlot = startFmt && endFmt ? `${startFmt} - ${endFmt}` : (startFmt || r.timeSlot || 'Flexible');
+
+        list.push({
+          id: `req-cancel-${r.id}`,
+          title: r.title || r.taskTitle || 'Cancelled Request',
+          source: 'Work Request',
+          date: r.date || '-',
+          timeSlot,
+          category: cat?.name || 'General',
+          categoryColor: cat?.color || '#EF4444',
+          priority: (r.priority || 'medium').toUpperCase(),
+          goal: goal?.title || 'None',
+          remarks: r.actionRemarks || r.remarks || r.reason || 'No cancellation remarks provided',
+          cancelledAt: r.updatedAt ? formatDate(r.updatedAt) : (r.date || '-'),
+          hasRemarks: Boolean(r.actionRemarks || r.remarks || r.reason),
+        });
+      }
+    });
+
+    list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    return list;
+  }, [tasks, requests, categories, goals]);
+
+  const cancelledSummary = useMemo(() => {
+    const total = cancelledData.length;
+    const fromTasks = cancelledData.filter((r) => r.source === 'Schedule Task').length;
+    const fromRequests = cancelledData.filter((r) => r.source === 'Work Request').length;
+    const withRemarks = cancelledData.filter((r) => r.hasRemarks).length;
+
+    return [
+      { label: 'Total Cancelled', value: total, badge: 'All Time', color: '#EF4444' },
+      { label: 'Schedule Tasks', value: fromTasks, badge: 'Tasks', color: '#F97316' },
+      { label: 'Work Requests', value: fromRequests, badge: 'Requests', color: '#8B5CF6' },
+      { label: 'With Remarks', value: withRemarks, badge: 'Documented', color: '#06B6D4' },
+    ];
+  }, [cancelledData]);
+
+  const cancelledColumns = useMemo(() => [
+    {
+      key: 'title',
+      label: 'Cancelled Task',
+      sortable: true,
+      wrap: true,
+      width: '26%',
+      render: (val) => (
+        <div className="reports-cell-title-row">
+          <XCircle size={14} color="#EF4444" style={{ flexShrink: 0 }} />
+          <span className="table-task-title">{val}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'source',
+      label: 'Source',
+      sortable: true,
+      width: '12%',
+      render: (val) => (
+        <span className={`reports-shift-badge ${val === 'Schedule Task' ? 'reports-shift-badge--normal' : 'reports-shift-badge--high'}`}>
+          {val}
+        </span>
+      ),
+    },
+    {
+      key: 'date',
+      label: 'Scheduled Slot',
+      sortable: true,
+      width: '16%',
+      render: (val, row) => (
+        <div className="reports-cell-col">
+          <span className="reports-cell-orig-date">📅 {val}</span>
+          <span className="reports-cell-orig-time">⏰ {row.timeSlot}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'category',
+      label: 'Category',
+      sortable: true,
+      width: '12%',
+    },
+    {
+      key: 'priority',
+      label: 'Priority',
+      sortable: true,
+      width: '10%',
+      render: (val) => (
+        <span className={`table-priority-pill ${String(val).toLowerCase()}`}>
+          {val}
+        </span>
+      ),
+    },
+    {
+      key: 'remarks',
+      label: 'Cancellation Remarks',
+      sortable: true,
+      wrap: true,
+      width: '24%',
+      render: (val) => (
+        <span className="reports-cell-reason" title={val}>
+          {val}
+        </span>
+      ),
+    },
+  ], []);
+
   // 1. Pending Tasks Report Data
   const pendingTasks = useMemo(() => {
     return dateRangeTasks.filter((t) => {
       const eff = getEffectiveStatus(t);
-      return eff === 'pending' || (!t.completed && eff !== 'overdue');
+      return eff === 'pending' || (!t.completed && eff !== 'overdue' && eff !== 'cancelled' && eff !== 'rescheduled');
     });
   }, [dateRangeTasks]);
 
@@ -1749,6 +1896,22 @@ export function Reports() {
           defaultSortKey="rescheduledAt"
           exportFileName="MySchedule_Rescheduled_Tasks_Report"
           sheetName="RescheduledTasks"
+        />
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW: CANCELLED TASKS REPORT                                              */}
+      {/* ========================================================================= */}
+      {activeTab === 'cancelled' && (
+        <ExcelReportTable
+          title="Cancelled Tasks Report"
+          subtitle="Complete record of all cancelled schedule tasks and work requests with cancellation remarks"
+          summaryCards={cancelledSummary}
+          columns={cancelledColumns}
+          data={cancelledData}
+          defaultSortKey="date"
+          exportFileName="MySchedule_Cancelled_Tasks_Report"
+          sheetName="CancelledTasks"
         />
       )}
 

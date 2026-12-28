@@ -274,7 +274,7 @@ export function CalendarPage() {
       <div className="calendar-fullpage-body">
           {/* MONTH VIEW */}
           {viewMode === 'month' && (
-            <div>
+            <div className="calendar-month-scroll">
               {/* Day of Week Header Row (Sun to Sat) */}
               <div className="calendar-days-header-row">
                 {daysHeader.map((d) => (

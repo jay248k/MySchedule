@@ -12,6 +12,7 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
   const effectiveStatus = getEffectiveStatus(task);
   const isCompleted = effectiveStatus === 'completed';
+  const isCancelled = effectiveStatus === 'cancelled';
   const isRescheduledOut = (task.rescheduledToMappings?.length || 0) > 0;
   const isOverdue = effectiveStatus === 'overdue';
 
@@ -55,7 +56,7 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
           {/* Action Menu */}
           <div className="task-menu-wrap" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {!isCompleted && !isRescheduledOut && (
+            {!isCompleted && !isRescheduledOut && !isCancelled && (
               <button
                 type="button"
                 className="task-reschedule-r-btn"
@@ -122,7 +123,23 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
         {/* Card Body: Checkbox, Title & Description */}
         <div className="task-card-body">
-          {!isRescheduledOut ? (
+          {isCancelled ? (
+            <span
+              className="custom-checkbox task-item-checkbox"
+              style={{
+                borderRadius: '50%',
+                borderColor: 'rgba(239, 68, 68, 0.7)',
+                background: 'rgba(239, 68, 68, 0.16)',
+                color: '#F87171',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                cursor: 'default',
+              }}
+              title={task.cancelRemarks ? `Cancelled: ${task.cancelRemarks}` : 'Cancelled'}
+            >
+              ✕
+            </span>
+          ) : !isRescheduledOut ? (
             <div
               className={`custom-checkbox task-item-checkbox ${isCompleted ? 'checked' : ''}`}
               onClick={(e) => {
@@ -162,12 +179,17 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
 
           <div className="task-card-content">
             <span
-              className={`task-card-title ${isCompleted ? 'task-card-title--completed' : ''}`}
+              className={`task-card-title ${isCompleted || isCancelled ? 'task-card-title--completed' : ''}`}
               onClick={() => openModal('task', task)}
               title="Click to edit task"
             >
               {task.title}
             </span>
+            {isCancelled && (
+              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#FCA5A5', marginTop: '3px' }}>
+                Cancelled{task.cancelRemarks ? ` — Reason: ${task.cancelRemarks}` : ''}
+              </div>
+            )}
             {task.description && (
               <p className="task-card-desc">
                 {task.description}
@@ -183,13 +205,13 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
                   {latestTo && (
                     <div style={{ marginTop: 4, fontSize: '0.72rem', fontWeight: 600, color: '#FBBF24' }}>
                       {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}
-                      {latestTo.newStartTime ? ` (${latestTo.newStartTime}${latestTo.newEndTime ? ` - ${latestTo.newEndTime}` : ''})` : ''}
+                      {latestTo.newStartTime ? ` (${formatTime(latestTo.newStartTime, true)}${latestTo.newEndTime ? ` - ${formatTime(latestTo.newEndTime, true)}` : ''})` : ''}
                     </div>
                   )}
                   {latestFrom && (
                     <div style={{ marginTop: 4, fontSize: '0.72rem', fontWeight: 600, color: '#38BDF8' }}>
                       Rescheduled from {latestFrom.previousDate}
-                      {latestFrom.previousStartTime ? ` (${latestFrom.previousStartTime}${latestFrom.previousEndTime ? ` - ${latestFrom.previousEndTime}` : ''})` : ''}
+                      {latestFrom.previousStartTime ? ` (${formatTime(latestFrom.previousStartTime, true)}${latestFrom.previousEndTime ? ` - ${formatTime(latestFrom.previousEndTime, true)}` : ''})` : ''}
                     </div>
                   )}
                 </>
@@ -241,22 +263,40 @@ export function TaskItem({ task, showDate = false, compact = false, asCard = fal
       />
 
       {/* Custom Checkbox aligned with first line */}
-      <div
-        className={`custom-checkbox task-item-checkbox ${isCompleted ? 'checked' : ''}`}
-        onClick={() => toggleTaskComplete(task.id)}
-        role="checkbox"
-        aria-checked={isCompleted}
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            toggleTaskComplete(task.id);
-          }
-        }}
-        title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
-      >
-        {isCompleted && <Check size={14} strokeWidth={3} />}
-      </div>
+      {isCancelled ? (
+        <span
+          className="custom-checkbox task-item-checkbox"
+          style={{
+            borderRadius: '50%',
+            borderColor: 'rgba(239, 68, 68, 0.7)',
+            background: 'rgba(239, 68, 68, 0.16)',
+            color: '#F87171',
+            fontSize: '0.72rem',
+            fontWeight: 800,
+            cursor: 'default',
+          }}
+          title={task.cancelRemarks ? `Cancelled: ${task.cancelRemarks}` : 'Cancelled'}
+        >
+          ✕
+        </span>
+      ) : (
+        <div
+          className={`custom-checkbox task-item-checkbox ${isCompleted ? 'checked' : ''}`}
+          onClick={() => toggleTaskComplete(task.id)}
+          role="checkbox"
+          aria-checked={isCompleted}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              toggleTaskComplete(task.id);
+            }
+          }}
+          title={isCompleted ? 'Mark as incomplete' : 'Mark as completed'}
+        >
+          {isCompleted && <Check size={14} strokeWidth={3} />}
+        </div>
+      )}
 
       {/* Task Content */}
       <div className="task-row-content">

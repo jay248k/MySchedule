@@ -1,8 +1,18 @@
 import { isTaskOverdue, getDayPeriod } from './dateUtils';
 
+export function isTaskRescheduled(task) {
+  return Boolean(
+    task?.isRescheduled ||
+      (Array.isArray(task?.rescheduledToMappings) && task.rescheduledToMappings.length > 0)
+  );
+}
+
 export function getEffectiveStatus(task) {
   if (!task) return 'pending';
+  const st = String(task.status || '').toLowerCase();
+  if (st === 'cancelled' || st === 'canceled') return 'cancelled';
   if (task.status === 'completed' || task.completed === true || Boolean(task.completedAt)) return 'completed';
+  if (isTaskRescheduled(task)) return 'rescheduled';
   if (task.status === 'overdue' || isTaskOverdue(task)) return 'overdue';
   return 'pending';
 }

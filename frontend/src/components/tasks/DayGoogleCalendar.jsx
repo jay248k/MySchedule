@@ -480,6 +480,7 @@ export function DayGoogleCalendar({
 
             const effectiveStatus = isEvent ? 'scheduled' : getEffectiveStatus(item);
             const isCompleted = !isEvent && effectiveStatus === 'completed';
+            const isCancelled = !isEvent && effectiveStatus === 'cancelled';
             const isOverdue = !isEvent && effectiveStatus === 'overdue';
             const isRescheduledOut = !isEvent && (item.rescheduledToMappings?.length > 0);
 
@@ -508,7 +509,9 @@ export function DayGoogleCalendar({
             const isShortBlock = blockHeight < 40 || activeDuration <= 30;
 
             // Google Calendar vibrant solid color palette (respects item.color)
-            const baseColor = item.color
+            const baseColor = isCancelled
+              ? '#475569'
+              : item.color
               ? item.color
               : isCompleted
               ? '#059669' // rich emerald
@@ -521,7 +524,7 @@ export function DayGoogleCalendar({
             return (
               <div
                 key={item.id}
-                draggable={!isBeingResized && !isEvent}
+                draggable={!isBeingResized && !isEvent && !isCancelled}
                 onDragStart={(e) => handleDragStart(e, item)}
                 onDragEnd={handleDragEnd}
                 onClick={() => (isEvent ? openModal('event', item) : openModal('task', item))}
@@ -534,8 +537,10 @@ export function DayGoogleCalendar({
                   left: `${leftPct}%`,
                   width: `${widthPct}%`,
                   backgroundColor: baseColor,
+                  opacity: isCancelled ? 0.78 : undefined,
+                  borderLeft: isCancelled ? '3px solid #EF4444' : undefined,
                 }}
-                title={`${item.title} • ${timeDisplay} • Drag to reschedule • Click to edit`}
+                title={isCancelled ? `${item.title} • Cancelled${item.cancelRemarks ? ` (${item.cancelRemarks})` : ''}` : `${item.title} • ${timeDisplay} • Drag to reschedule • Click to edit`}
               >
                 {/* Top Resize Handle: Drag Up/Down to Adjust Start Time */}
                 <div
@@ -549,7 +554,7 @@ export function DayGoogleCalendar({
 
                 {/* Line 1: Checkbox + Full Width Title - Perfectly Centered */}
                 <div className="gcal-block-header">
-                  {!isEvent && !isRescheduledOut && (
+                  {!isEvent && !isRescheduledOut && !isCancelled && (
                     <button
                       type="button"
                       className={`gcal-card-check gcal-card-check--sized ${isCompleted ? 'checked' : ''}`}
@@ -562,14 +567,35 @@ export function DayGoogleCalendar({
                       {isCompleted && <Check size={10} strokeWidth={3.5} color="#FFFFFF" />}
                     </button>
                   )}
+                  {isCancelled && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '15px',
+                        height: '15px',
+                        borderRadius: '4px',
+                        background: 'rgba(239, 68, 68, 0.25)',
+                        border: '1px solid rgba(239, 68, 68, 0.7)',
+                        color: '#FCA5A5',
+                        fontSize: '0.62rem',
+                        fontWeight: 800,
+                        flexShrink: 0,
+                      }}
+                      title="Cancelled"
+                    >
+                      ✕
+                    </span>
+                  )}
 
                   <span
-                    className={`gcal-block-title ${isCompleted ? 'gcal-block-title--completed' : ''}`}
+                    className={`gcal-block-title ${isCompleted || isCancelled ? 'gcal-block-title--completed' : ''}`}
                   >
                     {item.title}
                   </span>
 
-                  {!isEvent && !isCompleted && !isRescheduledOut && (
+                  {!isEvent && !isCompleted && !isRescheduledOut && !isCancelled && (
                     <button
                       type="button"
                       className="gcal-reschedule-r-btn"
@@ -591,6 +617,12 @@ export function DayGoogleCalendar({
                   </div>
                 )}
 
+                {isCancelled && blockHeight >= 46 && (
+                  <div className="gcal-reschedule-badge" style={{ background: 'rgba(239, 68, 68, 0.25)', color: '#FECACA', borderColor: 'rgba(239, 68, 68, 0.5)' }}>
+                    Cancelled{item.cancelRemarks ? `: ${item.cancelRemarks}` : ''}
+                  </div>
+                )}
+
                 {!isEvent && (item.rescheduledToMappings?.length > 0 || item.rescheduledFromMappings?.length > 0) && blockHeight >= 52 && (() => {
                   const toList = item.rescheduledToMappings || [];
                   const fromList = item.rescheduledFromMappings || [];
@@ -600,12 +632,12 @@ export function DayGoogleCalendar({
                     <>
                       {latestTo && (
                         <div className="gcal-reschedule-badge">
-                          {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}{latestTo.newStartTime ? ` ${latestTo.newStartTime}` : ''}
+                          {toList.length > 1 ? `Rescheduled (${toList.length}×)` : 'Rescheduled'} → {latestTo.newDate}{latestTo.newStartTime ? ` ${formatTime(latestTo.newStartTime, true)}` : ''}
                         </div>
                       )}
                       {latestFrom && (
                         <div className="gcal-reschedule-badge">
-                          Rescheduled from {latestFrom.previousDate}{latestFrom.previousStartTime ? ` ${latestFrom.previousStartTime}` : ''}
+                          Rescheduled from {latestFrom.previousDate}{latestFrom.previousStartTime ? ` ${formatTime(latestFrom.previousStartTime, true)}` : ''}
                         </div>
                       )}
                     </>

@@ -1,7 +1,101 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, Clock, AlertCircle, RotateCcw } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { getTodayDateString } from '../../utils/dateUtils';
+import { getTodayDateString, formatTime } from '../../utils/dateUtils';
+
+const to12hParts = (hhmm = '09:00') => {
+  const [rawH, rawM] = String(hhmm || '09:00').split(':').map(Number);
+  const h24 = Number.isFinite(rawH) ? rawH : 9;
+  const m = Number.isFinite(rawM) ? rawM : 0;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return {
+    hour12: String(h12).padStart(2, '0'),
+    minute: String(m).padStart(2, '0'),
+    period,
+  };
+};
+
+const to24hString = (hour12, minute, period) => {
+  let h = parseInt(hour12, 10) || 12;
+  if (period === 'AM') {
+    if (h === 12) h = 0;
+  } else if (h < 12) {
+    h += 12;
+  }
+  const m = Math.max(0, Math.min(59, parseInt(minute, 10) || 0));
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
+const HOURS_12 = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+const MINUTES_60 = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+function TimePicker12h({ value, onChange }) {
+  const { hour12, minute, period } = to12hParts(value);
+
+  const update = (nextH, nextM, nextP) => {
+    onChange(to24hString(nextH, nextM, nextP));
+  };
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <select
+        className="form-input"
+        style={{ flex: 1, padding: '8px 6px', textAlign: 'center', fontWeight: 700 }}
+        value={hour12}
+        onChange={(e) => update(e.target.value, minute, period)}
+        aria-label="Hour"
+      >
+        {HOURS_12.map((h) => (
+          <option key={h} value={h}>{h}</option>
+        ))}
+      </select>
+      <span style={{ fontWeight: 800, color: 'var(--text-muted)' }}>:</span>
+      <select
+        className="form-input"
+        style={{ flex: 1, padding: '8px 6px', textAlign: 'center', fontWeight: 700 }}
+        value={minute}
+        onChange={(e) => update(hour12, e.target.value, period)}
+        aria-label="Minute"
+      >
+        {MINUTES_60.map((m) => (
+          <option key={m} value={m}>{m}</option>
+        ))}
+      </select>
+      <div
+        style={{
+          display: 'inline-flex',
+          borderRadius: 8,
+          border: '1px solid var(--border-color)',
+          overflow: 'hidden',
+          flexShrink: 0,
+        }}
+      >
+        {['AM', 'PM'].map((p) => {
+          const active = period === p;
+          return (
+            <button
+              key={p}
+              type="button"
+              onClick={() => update(hour12, minute, p)}
+              style={{
+                padding: '8px 8px',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                border: 'none',
+                cursor: 'pointer',
+                background: active ? 'var(--primary-color)' : 'transparent',
+                color: active ? '#FFFFFF' : 'var(--text-secondary)',
+              }}
+            >
+              {p}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const getCurrentHHMM = () => {
   const now = new Date();
@@ -70,7 +164,7 @@ export function RescheduleTaskModal() {
       return;
     }
     if (date === todayStr && startTime < nowTime) {
-      setError(`Cannot select a past time (${startTime}). Choose ${nowTime} or later.`);
+      setError(`Cannot select a past time (${formatTime(startTime, true)}). Choose ${formatTime(nowTime, true)} or later.`);
       return;
     }
     if (endTime <= startTime) {
@@ -169,8 +263,8 @@ export function RescheduleTaskModal() {
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <Clock size={13} color="#38BDF8" />
               <span>
-                {task.startTime}
-                {task.endTime ? ` - ${task.endTime}` : ''}
+                {formatTime(task.startTime, true)}
+                {task.endTime ? ` - ${formatTime(task.endTime, true)}` : ''}
               </span>
             </span>
           )}
@@ -194,30 +288,16 @@ export function RescheduleTaskModal() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
               <label className="form-label">
-                Start Time <span style={{ color: '#EF4444' }}>*</span>
+                Start Time (AM/PM) <span style={{ color: '#EF4444' }}>*</span>
               </label>
-              <input
-                type="time"
-                className="form-input"
-                value={startTime}
-                min={date === todayStr ? currentHHMM : undefined}
-                onChange={(e) => setStartTime(e.target.value)}
-                required
-              />
+              <TimePicker12h value={startTime} onChange={setStartTime} />
             </div>
 
             <div className="form-group">
               <label className="form-label">
-                End Time <span style={{ color: '#EF4444' }}>*</span>
+                End Time (AM/PM) <span style={{ color: '#EF4444' }}>*</span>
               </label>
-              <input
-                type="time"
-                className="form-input"
-                value={endTime}
-                min={startTime || undefined}
-                onChange={(e) => setEndTime(e.target.value)}
-                required
-              />
+              <TimePicker12h value={endTime} onChange={setEndTime} />
             </div>
           </div>
 
