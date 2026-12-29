@@ -9,6 +9,7 @@ import {
   Search,
   CheckCircle2,
   Trash2,
+  Edit2,
   LayoutGrid,
   List,
   CalendarDays,
@@ -188,19 +189,17 @@ export function ReportsArchive() {
     <div className="archive-container">
       {/* Page Header */}
       <div className="archive-header">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="archive-header-icon-box">
-              <Archive size={20} />
-            </div>
-            <div>
-              <h1 className="archive-header-title">
-                Work Reports Archive
-              </h1>
-              <p className="archive-header-sub">
-                Historical log of submitted daily standup notes, logged hours, and task accomplishments
-              </p>
-            </div>
+        <div className="archive-header-left">
+          <div className="archive-header-icon-box">
+            <Archive size={16} />
+          </div>
+          <div>
+            <h1 className="archive-header-title">
+              Work Reports Archive
+            </h1>
+            <p className="archive-header-sub">
+              Submitted daily standup notes, logged hours, and accomplishments
+            </p>
           </div>
         </div>
 
@@ -208,38 +207,38 @@ export function ReportsArchive() {
         <div className="archive-header-actions">
           <button
             type="button"
-            className="btn btn-primary btn-sm btn-no-print archive-auto-create-btn"
+            className="archive-hdr-btn archive-hdr-btn--primary btn-no-print"
             onClick={handleAutoCreateTodayReport}
             title="Auto-generates report with today's timer start-stops & completed works, and submits it immediately"
           >
-            <Sparkles size={14} /> ⚡ Auto-Create Today's Report
+            <Sparkles size={13} /> Auto-Create Today's Report
           </button>
 
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="archive-hdr-btn"
             onClick={() => setShowKPIs(!showKPIs)}
             title={showKPIs ? 'Hide summary statistics' : 'Show summary statistics'}
           >
-            <TrendingUp size={14} /> {showKPIs ? 'Hide Stats' : 'Show Stats'}
+            <TrendingUp size={13} /> {showKPIs ? 'Hide Stats' : 'Show Stats'}
           </button>
 
           <button
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="archive-hdr-btn"
             onClick={handleExportJSON}
             title="Download full archive as JSON"
           >
-            <Download size={14} /> Export JSON
+            <Download size={13} /> Export JSON
           </button>
 
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="archive-hdr-btn"
             onClick={() => navigate('/reports')}
             title="Return to today's report editor"
           >
-            <FileText size={14} /> Daily Report Editor
+            <FileText size={13} /> Daily Report Editor
           </button>
         </div>
       </div>
@@ -329,31 +328,6 @@ export function ReportsArchive() {
                 <X size={12} />
               </button>
             )}
-          </div>
-
-          {/* Velocity Mood Filter Pills */}
-          <div className="archive-velocity-pills">
-            <span className="text-xs text-muted font-semibold mr-1">
-              Velocity:
-            </span>
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'fire', label: '🔥 High Velocity' },
-              { id: 'rocket', label: '🚀 On Track' },
-              { id: 'coffee', label: '☕ Steady' },
-              { id: 'blocked', label: '⚠️ Blocked' },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setArchiveMoodFilter(f.id)}
-                className={`badge text-xs px-2.5 py-1 cursor-pointer transition-all ${
-                  archiveMoodFilter === f.id ? 'archive-mood-filter-btn--active' : 'archive-mood-filter-btn'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
           </div>
 
           {/* View Mode Switcher (Cards | Table | Timeline) */}
@@ -447,7 +421,7 @@ export function ReportsArchive() {
                         '--card-accent': moodMeta.color || 'var(--primary-color)',
                       }}
                     >
-                      {/* Card Header: Row 1 = Date + Delete, Row 2 = Velocity + Hours + Done */}
+                      {/* Card Header: Date + Done Count + Delete */}
                       <div className="archive-card-top-row">
                         <div className="archive-card-date-line">
                           <Calendar size={14} color="var(--primary-color)" style={{ flexShrink: 0 }} />
@@ -457,61 +431,48 @@ export function ReportsArchive() {
                           )}
                         </div>
 
-                        <button
-                          type="button"
-                          className="archive-action-btn delete"
-                          title="Delete report"
-                          aria-label="Delete report"
-                          onClick={() => deleteDailyReport(report.id)}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-
-                      <div className="archive-card-meta-line">
-                        <span
-                          className="archive-velocity-pill"
-                          style={{
-                            background: moodMeta.bg,
-                            color: moodMeta.color,
-                            borderColor: moodMeta.border,
-                          }}
-                        >
-                          {moodMeta.emoji} {moodMeta.label}
-                        </span>
-                        <span className="archive-meta-item">
-                          <Clock size={12} color="#38BDF8" />
-                          <span>{report.hoursLogged || '7.0'} hrs</span>
-                        </span>
-                        {bullets.length > 0 && (
-                          <span className="archive-meta-item archive-meta-item--done">
-                            <CheckCircle2 size={12} color="#10B981" />
-                            <span>{bullets.length} done</span>
-                          </span>
-                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                          {bullets.length > 0 && (
+                            <span
+                              className="archive-meta-item archive-meta-item--done"
+                              style={{ fontSize: '0.68rem', gap: '3px' }}
+                            >
+                              <CheckCircle2 size={10} color="#10B981" />
+                              <span>{bullets.length} done</span>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            className="archive-action-btn"
+                            title="Inspect / Edit Day"
+                            aria-label="Edit report"
+                            onClick={() => navigate(`/reports?date=${report.date}`)}
+                          >
+                            <Edit2 size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            className="archive-action-btn delete"
+                            title="Delete report"
+                            aria-label="Delete report"
+                            onClick={() => deleteDailyReport(report.id)}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
                       </div>
 
                       {/* Accomplishments Clean Glass Container */}
                       {bullets.length > 0 && (
                         <div className="archive-accomplishments-box">
                           <div className="archive-accomplishments-list">
-                            {displayedBullets.map((bullet, idx) => (
+                            {bullets.map((bullet, idx) => (
                               <div key={idx} className="archive-bullet-item">
                                 <span className="archive-bullet-dot">•</span>
                                 <span className="archive-bullet-text">{bullet}</span>
                               </div>
                             ))}
                           </div>
-
-                          {hasMore && (
-                            <button
-                              type="button"
-                              onClick={() => toggleExpandReport(report.id || report.date)}
-                              className="archive-expand-btn"
-                            >
-                              {isExpanded ? '▲ Show Less' : `▼ +${bullets.length - 3} more accomplishments`}
-                            </button>
-                          )}
                         </div>
                       )}
 
@@ -522,17 +483,6 @@ export function ReportsArchive() {
                           <span className="truncate">{report.blockers}</span>
                         </div>
                       )}
-
-                      {/* Footer: Inspect / Edit Button */}
-                      <div className="archive-card-footer">
-                        <button
-                          type="button"
-                          className="archive-inspect-btn"
-                          onClick={() => navigate(`/reports?date=${report.date}`)}
-                        >
-                          <ArrowRight size={13} /> Inspect / Edit Day
-                        </button>
-                      </div>
                     </div>
                   );
                 })}

@@ -16,6 +16,7 @@ import {
   Award,
   Sparkles,
   UploadCloud,
+  X,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -213,7 +214,8 @@ export function Categories() {
       }, 3000);
     }
   }, [searchParams]);
-  const [viewMode, setViewMode] = useState('both'); // 'both', 'charts', 'cards'
+  const [viewMode, setViewMode] = useState('cards'); // 'both', 'charts', 'cards'
+  const [showChartsModal, setShowChartsModal] = useState(false);
   const [selectedChartCat, setSelectedChartCat] = useState('all');
   const [trendRange, setTrendRange] = useState('7d'); // '7d', '15d', '1m', '1y'
 
@@ -359,6 +361,15 @@ export function Categories() {
             <button
               type="button"
               className="btn btn-secondary btn-sm categories-action-btn"
+              onClick={() => setShowChartsModal(true)}
+              id="btn-view-category-charts"
+            >
+              <BarChart3 size={13} />
+              <span>View Charts</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm categories-action-btn"
               onClick={() => openModal('bulk-import', { type: 'categories' })}
               id="btn-bulk-import-categories"
             >
@@ -429,9 +440,66 @@ export function Categories() {
         </div>
       </div>
 
-      {/* 3. Dedicated Charts Section (Compact, Sleek & Space-Efficient) */}
-      {(viewMode === 'both' || viewMode === 'charts') && (
-        <div className="categories-charts-section">
+      {/* 3. Analytics Charts Modal (All 3 Charts) */}
+      {showChartsModal && (
+        <div
+          className="modal-backdrop"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 10000,
+            background: 'rgba(5, 10, 20, 0.72)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowChartsModal(false);
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '1240px',
+              maxHeight: '90vh',
+              overflow: 'hidden',
+              background: 'var(--page-bg)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '18px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '16px 20px', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div className="categories-chart-icon categories-chart-icon--blue">
+                  <BarChart3 size={16} strokeWidth={2.4} />
+                </div>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                    Category Analytics &amp; Charts
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                    Trajectory trend, workload distribution, and completion volume across categories
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowChartsModal(false)}
+                className="btn btn-secondary btn-sm"
+                style={{ width: '32px', height: '32px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px' }}
+                title="Close Charts"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 20px 20px' }}>
+              <div className="categories-charts-section">
           {/* Main 2-Column Chart Row */}
           <div className="categories-charts-row">
             {/* Chart 1: Weekly Trajectory Trend */}
@@ -508,12 +576,12 @@ export function Categories() {
                           <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(226, 232, 240, 0.1)" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.18)" />
                       <XAxis
                         dataKey="day"
                         stroke="var(--text-muted)"
                         fontSize={11}
-                        axisLine={{ stroke: 'rgba(226, 232, 240, 0.12)' }}
+                        axisLine={{ stroke: 'var(--border-color)' }}
                         tickLine={false}
                       />
                       <YAxis
@@ -525,7 +593,7 @@ export function Categories() {
                       />
                       <Tooltip
                         content={<TrajectoryTooltip />}
-                        cursor={{ stroke: 'rgba(255, 255, 255, 0.15)', strokeWidth: 1, strokeDasharray: '4 4' }}
+                        cursor={{ stroke: 'var(--border-color)', strokeWidth: 1, strokeDasharray: '4 4' }}
                       />
                       <Area
                         type="monotone"
@@ -533,8 +601,8 @@ export function Categories() {
                         stroke="#10B981"
                         strokeWidth={2.5}
                         fill="url(#trendCompletedArea)"
-                        dot={{ r: 3.5, fill: '#10B981', stroke: '#0F172A', strokeWidth: 1.5 }}
-                        activeDot={{ r: 5.5, fill: '#34D399', stroke: '#0F172A', strokeWidth: 2 }}
+                        dot={{ r: 3.5, fill: '#10B981', stroke: 'var(--card-bg)', strokeWidth: 1.5 }}
+                        activeDot={{ r: 5.5, fill: '#34D399', stroke: 'var(--card-bg)', strokeWidth: 2 }}
                         name="Completed"
                       />
                       <Area
@@ -543,8 +611,8 @@ export function Categories() {
                         stroke="#F59E0B"
                         strokeWidth={2.5}
                         fill="url(#trendPendingArea)"
-                        dot={{ r: 3.5, fill: '#F59E0B', stroke: '#0F172A', strokeWidth: 1.5 }}
-                        activeDot={{ r: 5.5, fill: '#FBBF24', stroke: '#0F172A', strokeWidth: 2 }}
+                        dot={{ r: 3.5, fill: '#F59E0B', stroke: 'var(--card-bg)', strokeWidth: 1.5 }}
+                        activeDot={{ r: 5.5, fill: '#FBBF24', stroke: 'var(--card-bg)', strokeWidth: 2 }}
                         name="Pending"
                       />
                     </AreaChart>
@@ -751,6 +819,9 @@ export function Categories() {
             </div>
           </div>
         </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* 4. Categories Cards Grid */}
@@ -778,36 +849,31 @@ export function Categories() {
                   id={`cat-card-${cat.id}`}
                   key={cat.id}
                   className={`card categories-card ${isChartSelected ? 'categories-card--selected' : ''}`}
+                  style={{ '--cat-color': cat.color || '#3B82F6' }}
                   onClick={() => {
                     setSelectedChartCat(cat.id);
-                    if (viewMode === 'cards') setViewMode('both');
+                    setShowChartsModal(true);
                   }}
-                  title="Click to view weekly trend for this category"
+                  title="Click to view analytics for this category"
                 >
                   <div className="categories-card__header">
                     <div className="categories-card__title-group">
                       <div
                         className="categories-card__icon"
                         style={{
-                          backgroundColor: `${cat.color}18`,
+                          backgroundColor: `${cat.color}1A`,
                           color: cat.color,
                         }}
                       >
-                        <Tag size={16} />
+                        <Tag size={15} />
                       </div>
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         <h3 className="categories-card__name">
                           {cat.name}
                         </h3>
-                        <div className="categories-card__color-meta">
-                          <span
-                            className="categories-card__color-dot"
-                            style={{ backgroundColor: cat.color }}
-                          />
-                          <span className="categories-card__color-hex">
-                            {cat.color}
-                          </span>
-                        </div>
+                        <p className="categories-card__description">
+                          {cat.description || 'No description added'}
+                        </p>
                       </div>
                     </div>
 
@@ -834,37 +900,30 @@ export function Categories() {
                     </div>
                   </div>
 
-                  {cat.description && (
-                    <p className="categories-card__description">
-                      {cat.description}
-                    </p>
-                  )}
-
-                  {/* Metrics & Progress */}
+                  {/* Compact Metrics & Progress */}
                   <div className="categories-card__metrics">
-                    <div className="categories-card__stats-row">
-                      <div className="categories-card__stat-item">
-                        <span className="categories-card__metric-label">
-                          <ListTodo size={13} /> Total Tasks
+                    <div className="categories-card__stats-line">
+                      <div className="categories-card__stat-pills">
+                        <span className="categories-card__stat-pill">
+                          <ListTodo size={12} />
+                          <strong>{totalCount}</strong> Tasks
                         </span>
-                        <strong className="categories-card__stat-value">{totalCount}</strong>
-                      </div>
-
-                      <div className="categories-card__stat-item">
-                        <span className="categories-card__metric-label">
-                          <CheckCircle2 size={13} color="var(--success)" /> Completed
+                        <span className="categories-card__stat-pill categories-card__stat-pill--done">
+                          <CheckCircle2 size={12} color="#10B981" />
+                          <strong>{completedCount}</strong> Done
                         </span>
-                        <strong className="categories-card__stat-value categories-card__completed-count">{completedCount}</strong>
                       </div>
+                      <span
+                        className="categories-card__rate-badge"
+                        style={{
+                          backgroundColor: `${cat.color}18`,
+                          color: cat.color,
+                        }}
+                      >
+                        {percentage}%
+                      </span>
                     </div>
-
-                    <div className="categories-card__progress-wrap">
-                      <div className="categories-card__progress-header">
-                        <span className="categories-card__progress-label">Completion Rate</span>
-                        <strong>{percentage}%</strong>
-                      </div>
-                      <ProgressBar progress={percentage} color={cat.color} height={6} />
-                    </div>
+                    <ProgressBar progress={percentage} color={cat.color} height={6} />
                   </div>
                 </div>
               );

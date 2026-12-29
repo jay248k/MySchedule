@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import '../styles/pages/dashboard.css';
@@ -1148,13 +1149,13 @@ export function Dashboard() {
           </div>
         </div>
 
-        {/* Floating Tooltip */}
-        {heatmapTooltip && (
+        {/* Floating Tooltip (rendered in portal so it is never clipped by card overflow/transform) */}
+        {heatmapTooltip && typeof document !== 'undefined' && createPortal(
           <div
             className="dash-heatmap-tooltip"
             style={{
-              left: `${heatmapTooltip.x}px`,
-              top: `${heatmapTooltip.y}px`,
+              left: `${Math.min(Math.max(heatmapTooltip.x, 120), (typeof window !== 'undefined' ? window.innerWidth : 1200) - 135)}px`,
+              top: `${Math.max(heatmapTooltip.y, 70)}px`,
             }}
           >
             <div className="dash-heatmap-tooltip__head">
@@ -1174,7 +1175,8 @@ export function Dashboard() {
                 ? `${heatmapTooltip.count} / ${heatmapTooltip.total} completed (${heatmapTooltip.pct}%)`
                 : 'No Data (0 tasks)'}
             </div>
-          </div>
+          </div>,
+          document.body
         )}
       </motion.div>
     </motion.div>

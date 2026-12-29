@@ -18,6 +18,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .habits-header-deck {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(59, 130, 246, 0.05) 100%);
   border: 1px solid rgba(16, 185, 129, 0.2);
 }
@@ -536,7 +542,8 @@
 
 .habit-cal-day-cell.is-today {
   border-color: #3B82F6 !important;
-  box-shadow: 0 0 0 1.5px #3B82F6, 0 0 8px rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow: 0 0 0 1.5px #3B82F6, 0 0 8px rgba(59, 130, 246, 0.25);
 }
 
 .habit-cal-day-cell.is-completed {
@@ -544,19 +551,26 @@
 }
 
 .habit-cal-day-cell.is-missed {
+  border-color: #FCA5A5;
+  background: #FFF5F5;
+}
+
+.habit-cal-day-cell.is-missed .habit-cal-day-num {
+  color: #991B1B;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .habit-cal-day-cell.is-today {
+  background: rgba(59, 130, 246, 0.12);
+  box-shadow: 0 0 0 1.5px #3B82F6, 0 0 8px rgba(59, 130, 246, 0.35);
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .habit-cal-day-cell.is-missed {
   border-color: rgba(239, 68, 68, 0.32);
   background: rgba(239, 68, 68, 0.1);
 }
 
-.habit-cal-day-cell.is-missed .habit-cal-day-num {
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .habit-cal-day-cell.is-missed .habit-cal-day-num {
   color: #FCA5A5;
-}
-
-.habit-cal-mark--missed {
-  background: rgba(239, 68, 68, 0.2);
-  color: #F87171;
-  border: 1px solid rgba(239, 68, 68, 0.42);
-  box-shadow: none;
 }
 
 .habit-cal-day-num {
@@ -589,6 +603,19 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s ease;
   flex-shrink: 0;
+}
+
+.habit-cal-mark.habit-cal-mark--missed {
+  background: #EF4444;
+  color: #FFFFFF;
+  border: none;
+  box-shadow: none;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .habit-cal-mark.habit-cal-mark--missed {
+  background: rgba(239, 68, 68, 0.2);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.42);
 }
 
 .habit-calendar-section.comfortable .habit-cal-mark {
@@ -917,32 +944,49 @@
 .habit-pro-metrics {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--page-bg);
-  border: 1px solid var(--border-subtle);
-}
-
-.habit-pro-metrics-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.72rem;
-  color: var(--text-secondary);
 }
 
-.habit-pro-metrics-row span {
+.habit-pro-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.habit-pro-metric-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--page-bg);
+  border: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+.habit-pro-metric-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
 }
 
-.habit-pro-metrics-row strong {
-  color: var(--text-primary);
+.habit-pro-metric-value {
+  font-size: 0.85rem;
   font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.habit-pro-metric-pct {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .habit-pro-progress-track {

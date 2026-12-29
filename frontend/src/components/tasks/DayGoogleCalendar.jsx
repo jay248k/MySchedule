@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { formatTime, formatDate, getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
 import { cookieUtils } from '../../utils/cookieUtils';
+import { RescheduleInfoModal } from './RescheduleInfoModal';
 import '../../styles/components/day-google-calendar.css';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -17,6 +18,7 @@ export function DayGoogleCalendar({
   const { updateTask, updateEvent, toggleTaskComplete, openModal, showToast, settings } = useApp();
   const is12Hour = settings?.timeFormat !== '24h';
   const scrollRef = useRef(null);
+  const [rescheduleInfoItem, setRescheduleInfoItem] = useState(null);
 
   // Spacious mode by default for clear time-slot spacing; user can toggle 'No Scroll' anytime
   const [fitToScreen, setFitToScreen] = useState(() => {
@@ -483,6 +485,7 @@ export function DayGoogleCalendar({
             const isCancelled = !isEvent && effectiveStatus === 'cancelled';
             const isOverdue = !isEvent && effectiveStatus === 'overdue';
             const isRescheduledOut = !isEvent && (item.rescheduledToMappings?.length > 0);
+            const hasRescheduleHistory = !isEvent && ((item.rescheduledToMappings?.length || 0) > 0 || (item.rescheduledFromMappings?.length || 0) > 0);
 
             const isBeingResized = resizingItem?.id === item.id;
             const activeStartMins = isBeingResized ? resizingItem.startMins : item.startMins;
@@ -594,6 +597,35 @@ export function DayGoogleCalendar({
                   >
                     {item.title}
                   </span>
+
+                  {hasRescheduleHistory && blockHeight < 52 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setRescheduleInfoItem(item);
+                      }}
+                      title="View reschedule details"
+                      style={{
+                        width: '18px',
+                        height: '18px',
+                        borderRadius: '50%',
+                        border: '1px solid rgba(255, 255, 255, 0.75)',
+                        background: 'rgba(15, 23, 42, 0.45)',
+                        color: '#FFFFFF',
+                        fontSize: '0.62rem',
+                        fontWeight: 800,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                        padding: 0,
+                      }}
+                    >
+                      R
+                    </button>
+                  )}
 
                   {!isEvent && !isCompleted && !isRescheduledOut && !isCancelled && (
                     <button
@@ -778,6 +810,11 @@ export function DayGoogleCalendar({
           </div>
         </div>
       )}
+
+      <RescheduleInfoModal
+        item={rescheduleInfoItem}
+        onClose={() => setRescheduleInfoItem(null)}
+      />
     </div>
   );
 }

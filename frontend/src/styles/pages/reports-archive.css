@@ -15,19 +15,26 @@
   justify-content: space-between;
   flex-wrap: nowrap;
   gap: 12px;
-  padding: 12px 18px;
-  border-radius: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
 }
 
+.archive-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .archive-header-icon-box {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(var(--primary-rgb, 59, 130, 246), 0.14);
-  border: 1px solid rgba(var(--primary-rgb, 59, 130, 246), 0.28);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(var(--primary-rgb, 59, 130, 246), 0.12);
+  border: 1px solid rgba(var(--primary-rgb, 59, 130, 246), 0.25);
   color: var(--primary-color);
   display: flex;
   align-items: center;
@@ -36,27 +43,61 @@
 }
 
 .archive-header-title {
-  font-size: 1.15rem;
+  font-size: 1.02rem;
   font-weight: 800;
   margin: 0;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 .archive-header-sub {
-  margin: 2px 0 0 0;
-  font-size: 0.78rem;
+  margin: 1px 0 0 0;
+  font-size: 0.73rem;
   color: var(--text-secondary);
 }
 
 .archive-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: nowrap;
   margin-left: auto;
   flex-shrink: 0;
+}
+
+.archive-hdr-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.archive-hdr-btn:hover {
+  background: var(--card-hover, rgba(148, 163, 184, 0.12));
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.archive-hdr-btn--primary {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.archive-hdr-btn--primary:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%);
+  border-color: transparent;
 }
 
 @media (max-width: 1120px) {
@@ -267,35 +308,29 @@
 }
 
 .archive-modern-card {
-  height: 310px;
+  height: 420px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   position: relative;
   background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-top: 2.5px solid var(--card-accent, #3B82F6);
+  border: 1px solid rgba(100, 116, 139, 0.28);
   border-radius: 14px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.2s ease;
 }
 
 [data-theme='dark'] .archive-modern-card,
 html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .archive-modern-card {
   background: linear-gradient(145deg, rgba(18, 24, 38, 0.85) 0%, rgba(11, 16, 28, 0.98) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 2.5px solid var(--card-accent, #3B82F6);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme='oled'] .archive-modern-card {
   background: #0A0A0A;
   border: 1px solid #222222;
-  border-top: 2.5px solid var(--card-accent, #3B82F6);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 
@@ -309,18 +344,6 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .archive-moder
   background: radial-gradient(ellipse at top, var(--card-accent, #3B82F6) 0%, transparent 72%);
   opacity: 0.12;
   pointer-events: none;
-}
-
-.archive-modern-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--primary-color);
-  box-shadow: var(--shadow-md);
-}
-
-[data-theme='dark'] .archive-modern-card:hover,
-html.dark-mode .archive-modern-card:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
 }
 
 /* Top Row */
@@ -821,9 +844,9 @@ html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .archive-accom
 
 .daily-report-studio-card {
   background: var(--card-bg);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(100, 116, 139, 0.28);
   border-radius: 14px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   padding: 14px 18px;
   display: flex;
   flex-direction: column;

@@ -11,8 +11,9 @@
 
 /* Banner */
 .knowledge-banner-card {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.06) 100%);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   border-radius: 12px;
   padding: 10px 16px;
   margin-bottom: 0;
@@ -21,6 +22,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .knowledge-banner-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.06) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
 .knowledge-badge-emerald {
@@ -2342,54 +2348,80 @@ html.dark-mode .knowledge-table-cell {
 }
 
 /* Light mode overrides */
-html.light-mode .lesson-reader-shell {
+html[data-theme='light'] .lesson-reader-shell,
+html[data-theme='warm'] .lesson-reader-shell,
+html:not(.dark-mode) .lesson-reader-shell {
   background: #FFFFFF;
   border-color: #E2E8F0;
   box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.06);
 }
 
-html.light-mode .lesson-pathway-rail {
+html[data-theme='light'] .lesson-pathway-rail,
+html[data-theme='warm'] .lesson-pathway-rail,
+html:not(.dark-mode) .lesson-pathway-rail {
   background: #F8FAFC;
   border-right-color: #E2E8F0;
 }
 
-html.light-mode .pathway-rail-step:hover {
+html[data-theme='light'] .pathway-rail-step:hover,
+html[data-theme='warm'] .pathway-rail-step:hover,
+html:not(.dark-mode) .pathway-rail-step:hover {
   background: #F1F5F9;
   color: #0F172A;
 }
 
-html.light-mode .pathway-rail-step.current {
+html[data-theme='light'] .pathway-rail-step.current,
+html[data-theme='warm'] .pathway-rail-step.current,
+html:not(.dark-mode) .pathway-rail-step.current {
   background: #EFF6FF;
   border-color: #BFDBFE;
   color: #1E40AF;
 }
 
-html.light-mode .lesson-article-header,
-html.light-mode .lesson-nav-cards,
-html.light-mode .lesson-standalone-footer {
+html[data-theme='light'] .lesson-article-header,
+html[data-theme='warm'] .lesson-article-header,
+html:not(.dark-mode) .lesson-article-header,
+html[data-theme='light'] .lesson-nav-cards,
+html[data-theme='warm'] .lesson-nav-cards,
+html:not(.dark-mode) .lesson-nav-cards,
+html[data-theme='light'] .lesson-standalone-footer,
+html[data-theme='warm'] .lesson-standalone-footer,
+html:not(.dark-mode) .lesson-standalone-footer {
   border-color: #E2E8F0;
 }
 
-html.light-mode .lesson-article-title,
-html.light-mode .nav-card-title {
+html[data-theme='light'] .lesson-article-title,
+html[data-theme='warm'] .lesson-article-title,
+html:not(.dark-mode) .lesson-article-title,
+html[data-theme='light'] .nav-card-title,
+html[data-theme='warm'] .nav-card-title,
+html:not(.dark-mode) .nav-card-title {
   color: #0F172A;
 }
 
-html.light-mode .lesson-prose-content {
+html[data-theme='light'] .lesson-prose-content,
+html[data-theme='warm'] .lesson-prose-content,
+html:not(.dark-mode) .lesson-prose-content {
   color: #334155;
 }
 
-html.light-mode .lesson-nav-card {
+html[data-theme='light'] .lesson-nav-card,
+html[data-theme='warm'] .lesson-nav-card,
+html:not(.dark-mode) .lesson-nav-card {
   background: #F8FAFC;
   border-color: #E2E8F0;
 }
 
-html.light-mode .lesson-nav-card.next {
+html[data-theme='light'] .lesson-nav-card.next,
+html[data-theme='warm'] .lesson-nav-card.next,
+html:not(.dark-mode) .lesson-nav-card.next {
   background: #ECFDF5;
   border-color: #A7F3D0;
 }
 
-html.light-mode .pathway-rail-select {
+html[data-theme='light'] .pathway-rail-select,
+html[data-theme='warm'] .pathway-rail-select,
+html:not(.dark-mode) .pathway-rail-select {
   background: #FFFFFF;
   border-color: #CBD5E1;
   color: #0F172A;

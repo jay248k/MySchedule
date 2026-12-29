@@ -607,149 +607,167 @@ export function ScreenTimePage() {
                 key={entry.id}
                 className="card st-entry-card"
               >
-                {/* Card Header: Date, Total Screen Time & Actions */}
+                {/* Card Header: Top Bar, Hero Total & Color Breakdown Bar */}
                 <div className="st-entry-header">
-                  <div className="st-entry-header-left">
-                    <button
-                      type="button"
-                      onClick={() => toggleEntryExpand(entry.id)}
-                      title={isExpanded ? 'Hide apps' : 'Show apps'}
-                      className="st-expand-arrow-btn"
-                    >
-                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    </button>
-                    <div className="st-date-badge">
-                      <Calendar size={12} />
-                      <span>{entry.date}</span>
-                    </div>
-                    <div className="st-entry-summary">
-                      <div className="st-total-row">
-                        <span className="st-total-text">
-                          Total: {formatDuration(entry.totalMinutes)}
-                        </span>
-                        {effectiveLimit && (
-                          <span className={`st-limit-badge ${entryIsOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
-                            {entryIsOverLimit ? <AlertTriangle size={11} /> : <CheckCircle2 size={11} />}
-                            {entryIsOverLimit
-                              ? `Exceeded ${formatDuration(effectiveLimit)} (+${formatDuration(entryExceededMinutes)})`
-                              : `Within ${formatDuration(effectiveLimit)} limit`}
-                          </span>
-                        )}
-                        {entry.apps && entry.apps.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => toggleEntryExpand(entry.id)}
-                            className="st-apps-count-pill st-apps-count-btn"
-                            title="Click to view apps"
-                          >
-                            {entry.apps.length} {entry.apps.length === 1 ? 'app' : 'apps'} • {formatDuration(allocatedMins)}
-                          </button>
-                        )}
+                  <div className="st-entry-top-bar">
+                    <div className="st-entry-top-left">
+                      <div className="st-date-badge">
+                        <Calendar size={11} />
+                        <span>{entry.date}</span>
                       </div>
-                      {entry.notes && (
-                        <p className="st-entry-notes">{entry.notes}</p>
+                      {effectiveLimit && (
+                        <span className={`st-limit-badge ${entryIsOverLimit ? 'st-limit-badge--over' : 'st-limit-badge--within'}`}>
+                          {entryIsOverLimit ? <AlertTriangle size={10} /> : <CheckCircle2 size={10} />}
+                          {entryIsOverLimit
+                            ? `+${formatDuration(entryExceededMinutes)} over`
+                            : `Within ${formatDuration(effectiveLimit)}`}
+                        </span>
                       )}
                     </div>
+
+                    <div className="st-entry-actions">
+                      <button
+                        type="button"
+                        onClick={() => openAddAppModal(entry)}
+                        className="st-btn-add-app"
+                        title="Add App Time"
+                      >
+                        <Plus size={12} /> App
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditTotalModal(entry)}
+                        title="Edit Total Screen Time"
+                        className="st-btn-edit-total"
+                      >
+                        <Edit2 size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTotal(entry.id)}
+                        title="Delete Daily Record"
+                        className="st-btn-delete-total"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="st-entry-actions">
-                    <button
-                      type="button"
-                      onClick={() => openAddAppModal(entry)}
-                      className="st-btn-add-app"
-                    >
-                      <Plus size={13} /> Add App Time
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEditTotalModal(entry)}
-                      title="Edit Total Screen Time"
-                      className="st-btn-edit-total"
-                    >
-                      <Edit2 size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteTotal(entry.id)}
-                      title="Delete Daily Record"
-                      className="st-btn-delete-total"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                  <div className="st-entry-hero-row">
+                    <div className="st-total-metric">
+                      <span className="st-total-label">Total</span>
+                      <span className="st-total-text">
+                        {formatDuration(entry.totalMinutes)}
+                      </span>
+                    </div>
+                    {entry.apps && entry.apps.length > 0 && (
+                      <span className="st-apps-count-pill">
+                        {entry.apps.length} {entry.apps.length === 1 ? 'app' : 'apps'} • {formatDuration(allocatedMins)}
+                      </span>
+                    )}
                   </div>
+
+                  {entry.apps && entry.apps.length > 0 && totalMins > 0 && (
+                    <div className="st-breakdown-bar">
+                      {entry.apps.map((app) => {
+                        const appKey = (app.appName || '').toLowerCase();
+                        const appColor = appColorMap[appKey] || '#EC4899';
+                        const pct = Math.max(2, ((Number(app.spentMinutes) || 0) / totalMins) * 100);
+                        return (
+                          <div
+                            key={app.id}
+                            className="st-breakdown-seg"
+                            style={{ width: `${pct}%`, backgroundColor: appColor }}
+                            title={`${app.appName}: ${formatDuration(app.spentMinutes)}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {entry.notes && (
+                    <p className="st-entry-notes">{entry.notes}</p>
+                  )}
                 </div>
 
-                {/* Nested Apps Breakdown (Only shown when user clicks the arrow button) */}
-                {isExpanded && (
-                  <>
-                    {entry.apps && entry.apps.length > 0 ? (
-                      <div className="st-apps-grid">
-                        {entry.apps.map((app) => {
-                          const appKey = (app.appName || '').toLowerCase();
-                          const appColor = appColorMap[appKey] || '#EC4899';
-                          const spent = Number(app.spentMinutes) || 0;
-                          const sharePct = totalMins > 0 ? Math.round((spent / totalMins) * 100) : 0;
+                {/* Apps Breakdown (Scrollable inside fixed-height card) */}
+                {entry.apps && entry.apps.length > 0 ? (
+                  <div className="st-apps-grid">
+                    {entry.apps.map((app) => {
+                      const appKey = (app.appName || '').toLowerCase();
+                      const appColor = appColorMap[appKey] || '#EC4899';
+                      const spent = Number(app.spentMinutes) || 0;
+                      const sharePct = totalMins > 0 ? Math.round((spent / totalMins) * 100) : 0;
 
-                          return (
-                            <div
-                              key={app.id}
-                              className="st-app-card"
-                            >
-                              <div className="st-app-top">
-                                <div className="st-app-title-row">
-                                  <span
-                                    className="st-app-dot"
-                                    style={{ '--app-color': appColor }}
-                                  />
-                                  <span className="st-app-name">
-                                    {app.appName}
-                                  </span>
-                                </div>
-                                <div className="st-app-actions">
-                                  <button
-                                    type="button"
-                                    onClick={() => openEditAppModal(entry, app)}
-                                    title="Edit App Time"
-                                    className="st-icon-btn st-icon-btn--secondary"
-                                  >
-                                    <Edit2 size={13} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteApp(app.id)}
-                                    title="Remove App"
-                                    className="st-icon-btn st-icon-btn--danger"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </div>
-                              </div>
-
-                              <div className="st-app-stats">
-                                <div className="st-app-meta">
-                                  <strong
-                                    className="st-app-spent"
-                                    style={{ color: appColor }}
-                                  >
-                                    {formatDuration(spent)}
-                                  </strong>
-                                  <span className="st-app-share">{sharePct}% of total</span>
-                                </div>
-                              </div>
-
-                              {app.notes && (
-                                <div className="st-app-notes">{app.notes}</div>
-                              )}
+                      return (
+                        <div
+                          key={app.id}
+                          className="st-app-card"
+                          style={{ '--app-color': appColor }}
+                        >
+                          <div className="st-app-top">
+                            <div className="st-app-title-row">
+                              <span
+                                className="st-app-dot"
+                                style={{ '--app-color': appColor }}
+                              />
+                              <span className="st-app-name">
+                                {app.appName}
+                              </span>
                             </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="st-no-apps">
-                        <span>No apps added under this total yet.</span>
-                      </div>
-                    )}
-                  </>
+
+                            <div className="st-app-right">
+                              <div className="st-app-meta">
+                                <strong
+                                  className="st-app-spent"
+                                  style={{ color: appColor }}
+                                >
+                                  {formatDuration(spent)}
+                                </strong>
+                                <span className="st-app-share">{sharePct}%</span>
+                              </div>
+                              <div className="st-app-actions">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditAppModal(entry, app)}
+                                  title="Edit App Time"
+                                  className="st-icon-btn st-icon-btn--secondary"
+                                >
+                                  <Edit2 size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteApp(app.id)}
+                                  title="Remove App"
+                                  className="st-icon-btn st-icon-btn--danger"
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="st-app-progress-track">
+                            <div
+                              className="st-app-progress-fill"
+                              style={{
+                                width: `${Math.min(100, Math.max(4, sharePct))}%`,
+                                backgroundColor: appColor,
+                              }}
+                            />
+                          </div>
+
+                          {app.notes && (
+                            <div className="st-app-notes">{app.notes}</div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="st-no-apps" style={{ flex: 1 }}>
+                    <span>No apps added under this total yet.</span>
+                  </div>
                 )}
               </div>
             );

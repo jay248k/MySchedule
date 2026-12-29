@@ -729,11 +729,33 @@ export function HabitsPage() {
 
                 {/* Compact Metrics + Progress Bar */}
                 <div className="habit-pro-metrics">
-                  <div className="habit-pro-metrics-row">
-                    <span><Flame size={12} color="#10B981" /> <strong>{currentStreak}d</strong> streak</span>
-                    <span><Trophy size={12} color="#F59E0B" /> <strong>{bestStreak}d</strong> best</span>
-                    <span><Target size={12} color="#3B82F6" /> <strong>{thisMonthCount}</strong>/{daysInMonth} ({monthPct}%)</span>
-                    <span><CheckCircle2 size={12} color="#8B5CF6" /> <strong>{totalCount}</strong> total</span>
+                  <div className="habit-pro-metrics-grid">
+                    <div className="habit-pro-metric-tile">
+                      <span className="habit-pro-metric-label">
+                        <Flame size={11} color="#10B981" /> Streak
+                      </span>
+                      <strong className="habit-pro-metric-value">{currentStreak}d</strong>
+                    </div>
+                    <div className="habit-pro-metric-tile">
+                      <span className="habit-pro-metric-label">
+                        <Trophy size={11} color="#F59E0B" /> Best
+                      </span>
+                      <strong className="habit-pro-metric-value">{bestStreak}d</strong>
+                    </div>
+                    <div className="habit-pro-metric-tile">
+                      <span className="habit-pro-metric-label">
+                        <Target size={11} color="#3B82F6" /> Month
+                      </span>
+                      <strong className="habit-pro-metric-value">
+                        {thisMonthCount}/{daysInMonth} <span className="habit-pro-metric-pct">({monthPct}%)</span>
+                      </strong>
+                    </div>
+                    <div className="habit-pro-metric-tile">
+                      <span className="habit-pro-metric-label">
+                        <CheckCircle2 size={11} color="#8B5CF6" /> Total
+                      </span>
+                      <strong className="habit-pro-metric-value">{totalCount}</strong>
+                    </div>
                   </div>
                   <div className="habit-pro-progress-track">
                     <div

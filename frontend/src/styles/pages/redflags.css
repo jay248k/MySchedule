@@ -18,6 +18,12 @@
   flex-wrap: wrap;
   gap: 10px;
   border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .redflag-header-card {
   background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(30, 41, 59, 0.25) 100%);
   border: 1px solid rgba(239, 68, 68, 0.2);
 }

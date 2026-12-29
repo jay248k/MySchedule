@@ -11,8 +11,9 @@
 
 /* Header Banner */
 .thoughts-banner-card {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(139, 92, 246, 0.06) 100%);
-  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   border-radius: 10px;
   padding: 10px 16px;
   margin-bottom: 0;
@@ -21,6 +22,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .thoughts-banner-card {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(139, 92, 246, 0.06) 100%);
+  border: 1px solid rgba(37, 99, 235, 0.25);
 }
 
 .thoughts-banner-tag {

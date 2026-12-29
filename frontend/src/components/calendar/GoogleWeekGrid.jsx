@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { formatTime, formatDate, getTodayDateString } from '../../utils/dateUtils';
 import { getEffectiveStatus } from '../../utils/taskUtils';
 import { cookieUtils } from '../../utils/cookieUtils';
+import { RescheduleInfoModal } from '../tasks/RescheduleInfoModal';
 import '../../styles/components/google-week-grid.css';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -41,6 +42,7 @@ export function GoogleWeekGrid({
 
   const is12Hour = settings?.timeFormat !== '24h';
   const scrollRef = useRef(null);
+  const [rescheduleInfoItem, setRescheduleInfoItem] = useState(null);
   const timezoneStr = useMemo(() => getTimezoneString(), []);
   const todayStr = getTodayDateString();
 
@@ -580,6 +582,7 @@ export function GoogleWeekGrid({
                   const isCancelled = !isEvent && effectiveStatus === 'cancelled';
                   const isOverdue = !isEvent && effectiveStatus === 'overdue';
                   const isRescheduledOut = !isEvent && (item.rescheduledToMappings?.length > 0);
+                  const hasRescheduleHistory = !isEvent && ((item.rescheduledToMappings?.length || 0) > 0 || (item.rescheduledFromMappings?.length || 0) > 0);
 
                   // Dynamic duration if actively resizing this item
                   const isBeingResized = resizingItem?.id === item.id;
@@ -685,6 +688,35 @@ export function GoogleWeekGrid({
                           {item.title}
                         </span>
 
+                        {hasRescheduleHistory && blockHeight < 52 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRescheduleInfoItem(item);
+                            }}
+                            title="View reschedule details"
+                            style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '50%',
+                              border: '1px solid rgba(255, 255, 255, 0.75)',
+                              background: 'rgba(15, 23, 42, 0.45)',
+                              color: '#FFFFFF',
+                              fontSize: '0.62rem',
+                              fontWeight: 800,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                              flexShrink: 0,
+                              padding: 0,
+                            }}
+                          >
+                            R
+                          </button>
+                        )}
+
                         {!isEvent && !isCompleted && !isRescheduledOut && !isCancelled && (
                           <button
                             type="button"
@@ -767,6 +799,11 @@ export function GoogleWeekGrid({
           })}
         </div>
       </div>
+
+      <RescheduleInfoModal
+        item={rescheduleInfoItem}
+        onClose={() => setRescheduleInfoItem(null)}
+      />
     </div>
   );
 }

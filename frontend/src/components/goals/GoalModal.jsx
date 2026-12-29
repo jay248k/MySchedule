@@ -70,7 +70,7 @@ export function GoalModal() {
 
   return (
     <div className="modal-backdrop" onClick={closeModal}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card goal-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">{isEditing ? 'Edit Goal' : 'Create New Goal'}</h3>
           <button type="button" className="btn-icon" onClick={closeModal} aria-label="Close modal">
@@ -147,28 +147,6 @@ export function GoalModal() {
                 options={['Study', 'Work', 'Health', 'Learning', 'Development', 'Personal', 'General']}
                 showSearch={false}
               />
-            </div>
-
-            {/* Related Tasks */}
-            <div className="form-group">
-              <label className="form-label">Link Related Tasks ({selectedTaskIds.length} selected)</label>
-              <div className="goal-modal-tasks-list">
-                {tasks.slice(0, 10).map((t) => (
-                  <label
-                    key={t.id}
-                    className={`goal-modal-task-item ${selectedTaskIds.includes(t.id) ? 'goal-modal-task-item--selected' : ''}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedTaskIds.includes(t.id)}
-                      onChange={() => handleToggleTask(t.id)}
-                    />
-                    <span className="goal-modal-task-title">
-                      {t.title}
-                    </span>
-                  </label>
-                ))}
-              </div>
             </div>
           </div>
 

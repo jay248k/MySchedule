@@ -69,14 +69,27 @@
   text-overflow: ellipsis;
 }
 
+.goal-modal-card .modal-header {
+  padding: 12px 18px;
+}
+
+.goal-modal-card .modal-title {
+  font-size: 0.98rem;
+}
+
+.goal-modal-card .modal-body {
+  padding: 14px 18px;
+}
+
 .goal-modal-footer {
-  padding: 18px 24px;
-  gap: 14px;
+  padding: 12px 18px;
+  gap: 10px;
   justify-content: flex-end;
 }
 
 .goal-modal-btn {
-  min-width: 116px;
-  padding: 10px 20px;
+  min-width: 88px;
+  padding: 7px 14px;
+  font-size: 0.8rem;
   justify-content: center;
 }

@@ -7,8 +7,9 @@
 
 /* Theme-matched Banner Card */
 .curriculum-banner-card {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.06) 100%);
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   border-radius: 11px;
   padding: 10px 16px;
   margin-bottom: 12px;
@@ -17,6 +18,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .curriculum-banner-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.06) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
 .curriculum-banner-left {
