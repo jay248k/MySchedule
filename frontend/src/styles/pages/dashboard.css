@@ -928,15 +928,16 @@
 }
 
 .dash-heatmap-card__grid-inner {
+  width: 100%;
   min-width: 780px;
 }
 
 .dash-heatmap-card__months-row {
   display: grid;
-  grid-template-columns: 36px repeat(52, minmax(0, 1fr));
+  grid-template-columns: 34px repeat(53, minmax(0, 1fr));
   gap: 3px;
-  margin-bottom: 8px;
-  font-size: 0.72rem;
+  margin-bottom: 6px;
+  font-size: 0.7rem;
   color: var(--text-muted);
   font-weight: 600;
   align-items: center;
@@ -965,7 +966,7 @@
 
 .dash-heatmap-card__main-grid {
   display: grid;
-  grid-template-columns: 36px repeat(52, minmax(0, 1fr));
+  grid-template-columns: 34px repeat(53, minmax(0, 1fr));
   gap: 3px;
   align-items: stretch;
 }
@@ -1002,17 +1003,22 @@
 .dash-heatmap-card__cell {
   width: 100%;
   aspect-ratio: 1 / 1;
-  min-width: 10px;
-  min-height: 10px;
+  max-width: 18px;
+  max-height: 18px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #EBEDF0;
+  border: 1px solid #E2E8F0;
   outline: none;
   opacity: 1;
   box-shadow: none;
   cursor: pointer;
   position: relative;
   transition: transform 0.15s ease, filter 0.15s ease, opacity 0.2s ease;
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .dash-heatmap-card__cell {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .dash-heatmap-card__cell--future {
