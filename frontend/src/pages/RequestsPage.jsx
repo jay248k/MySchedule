@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { formatTime } from '../utils/dateUtils';
 import {
   FileText,
   PlusCircle,
@@ -13,6 +14,7 @@ import {
   AlertCircle,
   AlertTriangle,
   RotateCcw,
+  ArrowRight,
   CheckCircle2,
   Trash2,
   HelpCircle,
@@ -271,14 +273,52 @@ export default function RequestsPage() {
                   isPending ? 'status-pending' : isCompleted ? 'status-completed' : isCancelled ? 'status-cancelled' : 'status-rescheduled'
                 }`}
               >
-                {/* Header: Title & Status Badge & Actions */}
+                {/* Header: Icon + Title + Pill Status Badge & Actions */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        background: isPending
+                          ? 'rgba(245, 158, 11, 0.14)'
+                          : isCompleted
+                          ? 'rgba(16, 185, 129, 0.14)'
+                          : isCancelled
+                          ? 'rgba(239, 68, 68, 0.14)'
+                          : 'rgba(59, 130, 246, 0.14)',
+                        color: isPending
+                          ? '#D97706'
+                          : isCompleted
+                          ? '#059669'
+                          : isCancelled
+                          ? '#DC2626'
+                          : '#2563EB',
+                      }}
+                    >
+                      {isRescheduled ? (
+                        <RotateCcw size={14} />
+                      ) : isCompleted ? (
+                        <CheckCircle2 size={14} />
+                      ) : isCancelled ? (
+                        <X size={14} />
+                      ) : (
+                        <Clock size={14} />
+                      )}
+                    </div>
                     <h3 className="m-0 text-sm font-extrabold text-primary truncate" title={req.title}>
                       {req.title}
                     </h3>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <span
-                      className={`text-xs font-extrabold px-1.5 py-0.5 rounded uppercase shrink-0 ${
+                      className={`text-xs font-bold px-2.5 py-0.5 uppercase ${
                         isPending
                           ? 'requests-status-badge--pending'
                           : isCompleted
@@ -287,63 +327,82 @@ export default function RequestsPage() {
                           ? 'requests-status-badge--cancelled'
                           : 'requests-status-badge--rescheduled'
                       }`}
+                      style={{ borderRadius: 999, fontSize: '0.66rem', letterSpacing: '0.04em' }}
                     >
                       {req.status}
                     </span>
-                  </div>
 
-                  {!isPending && (
-                    <button
-                      onClick={() => deleteWorkRequest(req.id)}
-                      title="Delete request"
-                      className="btn-icon p-1 text-secondary opacity-60 hover:opacity-100"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
+                    {!isPending && (
+                      <button
+                        onClick={() => deleteWorkRequest(req.id)}
+                        title="Delete request"
+                        className="btn-icon p-1 text-secondary opacity-60 hover:opacity-100"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Inline Metadata (Previous & Next Date/Time for Rescheduled, or standard Date/Time) */}
+                {/* Inline Metadata (Connected From -> To Shift Timeline for Rescheduled) */}
                 {isRescheduled ? (
                   <div
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                      gap: 8,
-                      padding: '8px 10px',
-                      borderRadius: 10,
-                      background: 'rgba(255, 255, 255, 0.03)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: 'var(--page-bg)',
                       border: '1px solid var(--border-color)',
                       fontSize: '0.75rem',
                     }}
                   >
-                    <div>
-                      <div style={{ color: 'var(--text-muted)', fontWeight: 700, fontSize: '0.68rem', textTransform: 'uppercase', marginBottom: 3 }}>
-                        Previous Time
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ color: 'var(--text-muted)', fontWeight: 700, fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 3 }}>
+                        From
                       </div>
-                      <div className="flex items-center gap-1.5 text-secondary">
-                        <Calendar size={12} color="#94A3B8" />
-                        <strong>{req.date}</strong>
+                      <div className="flex items-center gap-1 text-secondary" style={{ fontWeight: 600 }}>
+                        <Calendar size={11} />
+                        <span>{req.date}</span>
                       </div>
                       {(req.startTime || req.endTime) && (
-                        <div className="flex items-center gap-1.5 text-secondary mt-0.5">
-                          <Clock size={12} color="#94A3B8" />
-                          <span>{req.startTime}{req.endTime ? ` - ${req.endTime}` : ''}</span>
+                        <div className="text-secondary mt-0.5" style={{ fontSize: '0.72rem', textDecoration: 'line-through', opacity: 0.75 }}>
+                          {req.startTime ? formatTime(req.startTime, true) : ''}
+                          {req.endTime ? ` – ${formatTime(req.endTime, true)}` : ''}
                         </div>
                       )}
                     </div>
-                    <div>
-                      <div style={{ color: '#60A5FA', fontWeight: 700, fontSize: '0.68rem', textTransform: 'uppercase', marginBottom: 3 }}>
-                        Next Time
+
+                    <div
+                      style={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: '50%',
+                        background: 'rgba(59, 130, 246, 0.14)',
+                        color: '#2563EB',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <ArrowRight size={13} strokeWidth={2.5} />
+                    </div>
+
+                    <div style={{ minWidth: 0, flex: 1, textAlign: 'right' }}>
+                      <div style={{ color: '#2563EB', fontWeight: 800, fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 3 }}>
+                        Rescheduled To
                       </div>
-                      <div className="flex items-center gap-1.5 text-primary">
-                        <Calendar size={12} color="#3B82F6" />
-                        <strong>{req.rescheduledDate || req.date}</strong>
+                      <div className="flex items-center justify-end gap-1 text-primary" style={{ fontWeight: 700 }}>
+                        <Calendar size={11} color="#3B82F6" />
+                        <span>{req.rescheduledDate || req.date}</span>
                       </div>
                       {(req.rescheduledStartTime || req.rescheduledEndTime) && (
-                        <div className="flex items-center gap-1.5 text-primary mt-0.5">
-                          <Clock size={12} color="#38BDF8" />
-                          <span>{req.rescheduledStartTime}{req.rescheduledEndTime ? ` - ${req.rescheduledEndTime}` : ''}</span>
+                        <div className="mt-0.5" style={{ fontSize: '0.73rem', fontWeight: 700, color: '#2563EB' }}>
+                          {req.rescheduledStartTime ? formatTime(req.rescheduledStartTime, true) : ''}
+                          {req.rescheduledEndTime ? ` – ${formatTime(req.rescheduledEndTime, true)}` : ''}
                         </div>
                       )}
                     </div>
@@ -357,17 +416,33 @@ export default function RequestsPage() {
                     {(req.startTime || req.endTime) && (
                       <span className="inline-flex items-center gap-1">
                         <Clock size={12} color="#38BDF8" />
-                        <span>{req.startTime}{req.endTime ? ` - ${req.endTime}` : ''}</span>
+                        <span>
+                          {req.startTime ? formatTime(req.startTime, true) : ''}
+                          {req.endTime ? ` – ${formatTime(req.endTime, true)}` : ''}
+                        </span>
                       </span>
                     )}
                   </div>
                 )}
 
-                {/* Compact Reason Snippet */}
+                {/* Compact Reason Line */}
                 {req.reason && (
-                  <div className="requests-card-reason">
-                    <span className="font-bold text-secondary text-xs">Reason: </span>
-                    {req.reason}
+                  <div
+                    className="requests-card-reason"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '2px 0',
+                      fontSize: '0.76rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <FileText size={12} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+                    <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Reason:</span>
+                    <span className="text-primary truncate" style={{ fontWeight: 500 }} title={req.reason}>
+                      {req.reason}
+                    </span>
                   </div>
                 )}
 

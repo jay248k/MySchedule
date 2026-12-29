@@ -18,6 +18,12 @@
 }
 
 .work-hours-clock--running {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+html.dark-mode:not([data-theme='light']):not([data-theme='warm']) .work-hours-clock--running {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--card-bg) 100%);
   border: 1px solid rgba(16, 185, 129, 0.5);
   box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);

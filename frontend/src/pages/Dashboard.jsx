@@ -591,23 +591,23 @@ export function Dashboard() {
               <AreaChart data={trendData} margin={{ top: 12, right: 12, left: -20, bottom: 4 }}>
                 <defs>
                   <linearGradient id="totalTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.25} />
+                    <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.14} />
                     <stop offset="95%" stopColor="#38BDF8" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="pendingTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#EF4444" stopOpacity={0.25} />
+                    <stop offset="5%" stopColor="#EF4444" stopOpacity={0.12} />
                     <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="completedGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.2} />
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.12} />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="catTotalGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={currentCategory?.color || '#38BDF8'} stopOpacity={0.28} />
+                    <stop offset="5%" stopColor={currentCategory?.color || '#38BDF8'} stopOpacity={0.16} />
                     <stop offset="95%" stopColor={currentCategory?.color || '#38BDF8'} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.05)" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.16)" vertical={false} />
                 <XAxis
                   dataKey="day"
                   stroke="#94A3B8"
@@ -969,113 +969,151 @@ export function Dashboard() {
         {/* Heatmap Grid */}
         <div className="dash-heatmap-card__scroll">
           <div className="dash-heatmap-card__grid-inner">
-            {/* Months row */}
-            <div className="dash-heatmap-card__months-row">
-              <div />
-              {monthLabels.map((m, idx) => {
-                const isSelectedMonth = selectedHeatmapMonth === m.monthIndex;
-                return (
-                  <div
-                    key={idx}
-                    onClick={() => setSelectedHeatmapMonth(isSelectedMonth ? null : m.monthIndex)}
-                    className={`dash-heatmap-card__month-label ${m.isYearTransition ? 'dash-heatmap-card__month-label--year' : ''} ${isSelectedMonth ? 'dash-heatmap-card__month-label--selected' : ''}`}
-                    style={{ gridColumnStart: m.col + 2 }}
-                    title={`${m.fullLabel} - Click to filter month`}
-                  >
-                    {m.label}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Main Heatmap: 36px Day Labels Column + 52 Week Columns */}
-            <div className="dash-heatmap-card__main-grid">
-              {/* Day labels column - Exactly 7 rows matching the 7 cell rows */}
-              <div className="dash-heatmap-card__day-labels">
-                <div className="dash-heatmap-card__day-label">Mon</div>
-                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Tue</div>
-                <div className="dash-heatmap-card__day-label">Wed</div>
-                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Thu</div>
-                <div className="dash-heatmap-card__day-label">Fri</div>
-                <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Sat</div>
-                <div className="dash-heatmap-card__day-label">Sun</div>
+            {/* Separate Month Slots (Each month shows only its own days starting on its exact weekday) */}
+            <div className="dash-heatmap-card__months-flex">
+              {/* Day labels column - Pixel-aligned with the 7 cell rows */}
+              <div className="dash-heatmap-card__day-labels-col">
+                <div className="dash-heatmap-card__month-spacer" />
+                <div className="dash-heatmap-card__day-labels">
+                  <div className="dash-heatmap-card__day-label">Mon</div>
+                  <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Tue</div>
+                  <div className="dash-heatmap-card__day-label">Wed</div>
+                  <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Thu</div>
+                  <div className="dash-heatmap-card__day-label">Fri</div>
+                  <div className="dash-heatmap-card__day-label dash-heatmap-card__day-label--muted">Sat</div>
+                  <div className="dash-heatmap-card__day-label">Sun</div>
+                </div>
               </div>
 
-              {/* 52 Columns */}
-              {Array.from({ length: 52 }).map((_, colIdx) => {
-                const weekDays = heatmapDays.slice(colIdx * 7, colIdx * 7 + 7);
-                return (
-                  <div
-                    key={colIdx}
-                    className="dash-heatmap-card__week-col"
-                  >
-                    {weekDays.map((day) => {
-                      const st = dailyTaskStatsByDate[day.dateStr] || { total: 0, completed: 0 };
-                      const count = st.completed;
-                      const total = st.total;
-                      const pct = total > 0 ? Math.round((count / total) * 100) : null;
-                      const isTodayDate = day.dateStr === todayStr;
-                      const isSelected = selectedHeatmapDay === day.dateStr;
-                      const isMonthMatch = selectedHeatmapMonth === null || day.month === selectedHeatmapMonth;
+              {(() => {
+                const todayObj = new Date(`${todayStr}T00:00:00`);
+                const endYear = todayObj.getFullYear();
+                const endMonth = todayObj.getMonth();
+                const monthsToRender = [];
+                for (let offset = 11; offset >= 0; offset--) {
+                  const d = new Date(endYear, endMonth - offset, 1);
+                  monthsToRender.push({
+                    year: d.getFullYear(),
+                    monthIndex: d.getMonth(),
+                    label:
+                      offset === 11 || d.getMonth() === 0
+                        ? `${d.toLocaleDateString('en-US', { month: 'short' })} '${String(d.getFullYear()).slice(-2)}`
+                        : d.toLocaleDateString('en-US', { month: 'short' }),
+                    fullLabel: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+                    isYearTransition: offset === 11 || d.getMonth() === 0,
+                  });
+                }
 
-                      const levelClass = day.isFuture
-                        ? 'dash-heatmap-card__cell--future'
-                        : pct === null
-                          ? ''
-                          : pct >= 90
-                            ? 'dash-heatmap-card__cell--pct-90'
-                            : pct >= 75
-                              ? 'dash-heatmap-card__cell--pct-75'
-                              : pct >= 60
-                                ? 'dash-heatmap-card__cell--pct-60'
-                                : 'dash-heatmap-card__cell--pct-low';
+                return monthsToRender.map((m) => {
+                  const daysInMonth = new Date(m.year, m.monthIndex + 1, 0).getDate();
+                  const firstOffset = (new Date(m.year, m.monthIndex, 1).getDay() + 6) % 7; // Mon=0 .. Sun=6
+                  const totalSlots = firstOffset + daysInMonth;
+                  const numCols = Math.ceil(totalSlots / 7);
+                  const isSelectedMonth = selectedHeatmapMonth === m.monthIndex;
 
-                      return (
-                        <div
-                          key={day.dateStr}
-                          onClick={() => {
-                            if (day.isFuture) return;
-                            setSelectedHeatmapDay(isSelected ? null : day.dateStr);
-                          }}
-                          onMouseEnter={(e) => {
-                            if (day.isFuture) return;
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            const dayName = day.date.toLocaleDateString('en-US', { weekday: 'long' });
-                            const formattedDate = day.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                            setHeatmapTooltip({
-                              x: rect.left + rect.width / 2,
-                              y: rect.top - 8,
-                              dateStr: day.dateStr,
-                              dayName,
-                              formattedDate,
-                              count,
-                              total,
-                              pct,
-                            });
-                            setHoveredDay({
-                              ...day,
-                              count,
-                              total,
-                              pct,
-                              dayName,
-                              formattedDate: day.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-                            });
-                          }}
-                          onMouseLeave={() => {
-                            setHeatmapTooltip(null);
-                            setHoveredDay(null);
-                          }}
-                          className={`dash-heatmap-card__cell ${levelClass} ${!isMonthMatch ? 'dash-heatmap-card__cell--dimmed' : ''} ${isTodayDate ? 'dash-heatmap-card__cell--today' : ''} ${isSelected ? 'dash-heatmap-card__cell--selected' : ''}`}
-                        >
-                          {isTodayDate && (
-                            <div className="dash-heatmap-card__today-dot" />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
+                  return (
+                    <div key={`${m.year}-${m.monthIndex}`} className="dash-heatmap-card__month-slot">
+                      <div
+                        onClick={() => setSelectedHeatmapMonth(isSelectedMonth ? null : m.monthIndex)}
+                        className={`dash-heatmap-card__month-label ${m.isYearTransition ? 'dash-heatmap-card__month-label--year' : ''} ${isSelectedMonth ? 'dash-heatmap-card__month-label--selected' : ''}`}
+                        title={`${m.fullLabel} - Click to filter month`}
+                      >
+                        {m.label}
+                      </div>
+                      <div className="dash-heatmap-card__month-weeks">
+                        {Array.from({ length: numCols }).map((_, colIdx) => (
+                          <div key={colIdx} className="dash-heatmap-card__week-col">
+                            {Array.from({ length: 7 }).map((__, rowIdx) => {
+                              const slotIdx = colIdx * 7 + rowIdx;
+                              const dayNum = slotIdx - firstOffset + 1;
+
+                              if (dayNum < 1 || dayNum > daysInMonth) {
+                                return (
+                                  <div
+                                    key={`empty-${colIdx}-${rowIdx}`}
+                                    className="dash-heatmap-card__cell dash-heatmap-card__cell--placeholder"
+                                  />
+                                );
+                              }
+
+                              const dateStr = `${m.year}-${String(m.monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                              const dayDate = new Date(m.year, m.monthIndex, dayNum);
+                              const isFuture = dateStr > todayStr;
+                              const st = dailyTaskStatsByDate[dateStr] || { total: 0, completed: 0 };
+                              const count = st.completed;
+                              const total = st.total;
+                              const pct = total > 0 ? Math.round((count / total) * 100) : null;
+                              const isTodayDate = dateStr === todayStr;
+                              const isSelected = selectedHeatmapDay === dateStr;
+                              const isMonthMatch = selectedHeatmapMonth === null || m.monthIndex === selectedHeatmapMonth;
+
+                              const levelClass = isFuture
+                                ? 'dash-heatmap-card__cell--future'
+                                : pct === null
+                                  ? ''
+                                  : pct >= 90
+                                    ? 'dash-heatmap-card__cell--pct-90'
+                                    : pct >= 75
+                                      ? 'dash-heatmap-card__cell--pct-75'
+                                      : pct >= 60
+                                        ? 'dash-heatmap-card__cell--pct-60'
+                                        : 'dash-heatmap-card__cell--pct-low';
+
+                              return (
+                                <div
+                                  key={dateStr}
+                                  onClick={() => {
+                                    if (isFuture) return;
+                                    setSelectedHeatmapDay(isSelected ? null : dateStr);
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    if (isFuture) return;
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    const dayName = dayDate.toLocaleDateString('en-US', { weekday: 'long' });
+                                    const formattedDate = dayDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                                    setHeatmapTooltip({
+                                      x: rect.left + rect.width / 2,
+                                      y: rect.top - 8,
+                                      dateStr,
+                                      dayName,
+                                      formattedDate,
+                                      count,
+                                      total,
+                                      pct,
+                                    });
+                                    setHoveredDay({
+                                      date: dayDate,
+                                      dateStr,
+                                      month: m.monthIndex,
+                                      year: m.year,
+                                      dayNumber: dayNum,
+                                      isFuture,
+                                      count,
+                                      total,
+                                      pct,
+                                      dayName,
+                                      formattedDate: dayDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                                    });
+                                  }}
+                                  onMouseLeave={() => {
+                                    setHeatmapTooltip(null);
+                                    setHoveredDay(null);
+                                  }}
+                                  className={`dash-heatmap-card__cell ${levelClass} ${!isMonthMatch ? 'dash-heatmap-card__cell--dimmed' : ''} ${isTodayDate ? 'dash-heatmap-card__cell--today' : ''} ${isSelected ? 'dash-heatmap-card__cell--selected' : ''}`}
+                                >
+                                  {isTodayDate && (
+                                    <div className="dash-heatmap-card__today-dot" />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
             </div>
           </div>
         </div>
