@@ -83,17 +83,41 @@ class ExcelImportService {
     const normalized = {};
     const keyMap = {
       'category': 'Category',
+      'categorydescription': 'CategoryDescription',
+      'categorycolor': 'CategoryColor',
+      'categoryicon': 'CategoryIcon',
       'goal': 'Goal',
+      'goaldescription': 'GoalDescription',
+      'goaltargetdate': 'GoalTargetDate',
+      'goalprogress': 'GoalProgress',
+      'goalstatus': 'GoalStatus',
       'plan': 'Plan',
+      'plandescription': 'PlanDescription',
+      'planstartdate': 'PlanStartDate',
+      'planenddate': 'PlanEndDate',
+      'planstatus': 'PlanStatus',
       'section': 'Section',
+      'sectiondescription': 'SectionDescription',
+      'sectionorder': 'SectionOrder',
       'subsection': 'Subsection',
+      'subsectiondescription': 'SubsectionDescription',
+      'subsectionorder': 'SubsectionOrder',
       'topic': 'Topic',
+      'topicdescription': 'TopicDescription',
+      'topicorder': 'TopicOrder',
       'subtopic': 'Subtopic',
+      'subtopicdescription': 'SubtopicDescription',
+      'subtopicorder': 'SubtopicOrder',
       'lesson title': 'Lesson Title',
+      'lessontitle': 'Lesson Title',
       'lesson order': 'Lesson Order',
+      'lessonorder': 'Lesson Order',
       'lesson type': 'Lesson Type',
+      'lessontype': 'Lesson Type',
       'lesson content': 'Lesson Content',
+      'lessoncontent': 'Lesson Content',
       'lesson tags': 'Lesson Tags',
+      'lessontags': 'Lesson Tags',
       'order': 'Lesson Order',
       'title': 'Lesson Title',
       'type': 'Lesson Type',
@@ -102,7 +126,8 @@ class ExcelImportService {
     };
 
     for (const [key, value] of Object.entries(row)) {
-      const normalizedKey = keyMap[key.toLowerCase().trim()] || key.trim();
+      const compactKey = key.toLowerCase().trim().replace(/[\s_-]+/g, '');
+      const normalizedKey = keyMap[key.toLowerCase().trim()] || keyMap[compactKey] || key.trim();
       normalized[normalizedKey] = value;
     }
 
@@ -418,19 +443,23 @@ class ExcelImportService {
     const transaction = await this.models.sequelize.transaction();
 
     try {
+      // Preload existing hierarchy into memory (7 parallel queries instead of N*7)
+      const cache = await this.hierarchyService.preloadCache(effectiveUserId, transaction);
+
       // Group rows by subtopic for chain building
       const rowsBySubtopic = new Map();
 
       // Context to carry forward hierarchy from previous rows
       const hierarchyContext = {};
+      const resolvedLessons = [];
 
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
         const rowNum = i + 2;
 
-        // Resolve hierarchy with context from previous rows
+        // Resolve hierarchy with context from previous rows and O(1) cache
         const { results: hierarchy, errors: hierarchyErrors } =
-          await this.hierarchyService.resolveHierarchy(row, effectiveUserId, hierarchyContext);
+          await this.hierarchyService.resolveHierarchy(row, effectiveUserId, hierarchyContext, { transaction, cache });
 
         hierarchyErrors.forEach(e => result.errors.push(`Row ${rowNum}: ${e}`));
 
@@ -448,61 +477,6 @@ class ExcelImportService {
           continue;
         }
 
-        // Create/update lesson
-        const lessonTitle = (row['Lesson Title'] || row['Lesson'] || row['Title']).trim();
-        const lessonOrder = row.lessonOrder || 1;
-        const lessonContent = row['Lesson Content'] || row['Content'] || '';
-        const lessonTags = row['Lesson Tags'] || row['Tags'] || '';
-        const lessonType = row['Lesson Type'] || row['Type'] || 'lesson';
-
-        // Check if lesson already exists (by title + subtopicId + order)
-        const userIdCondition = effectiveUserId
-          ? { [this.models.Sequelize.Op.or]: [{ userId: effectiveUserId }, { userId: null }] }
-          : { userId: null };
-
-        let lesson = await this.models.KnowledgeItem.findOne({
-          where: {
-            title: lessonTitle,
-            subtopicId: hierarchy.subtopicId,
-            lessonOrder,
-            type: 'lesson',
-            ...userIdCondition,
-          },
-          transaction,
-        });
-
-        if (lesson) {
-          // Update existing
-          await lesson.update({
-            content: lessonContent,
-            tags: lessonTags,
-            type: lessonType,
-            lessonOrder,
-            subtopicId: hierarchy.subtopicId,
-          }, { transaction });
-          result.stats.lessons.updated++;
-        } else {
-          // Create new
-          lesson = await this.models.KnowledgeItem.create({
-            title: lessonTitle,
-            type: lessonType,
-            content: lessonContent,
-            tags: lessonTags,
-            lessonOrder,
-            subtopicId: hierarchy.subtopicId,
-            userId: effectiveUserId,
-            orderIndex: lessonOrder, // Also set orderIndex for backward compatibility
-          }, { transaction });
-          result.stats.lessons.created++;
-        }
-
-        // Track for chain rebuilding
-        const subtopicKey = hierarchy.subtopicId;
-        if (!rowsBySubtopic.has(subtopicKey)) {
-          rowsBySubtopic.set(subtopicKey, { subtopicId: hierarchy.subtopicId, userId: effectiveUserId, lessons: [] });
-        }
-        rowsBySubtopic.get(subtopicKey).lessons.push(lesson);
-
         // Update stats for hierarchy
         if (hierarchy.created.category) result.stats.categories.created++;
         if (hierarchy.reused.category) result.stats.categories.reused++;
@@ -518,6 +492,80 @@ class ExcelImportService {
         if (hierarchy.reused.topic) result.stats.topics.reused++;
         if (hierarchy.created.subtopic) result.stats.subtopics.created++;
         if (hierarchy.reused.subtopic) result.stats.subtopics.reused++;
+
+        resolvedLessons.push({
+          title: (row['Lesson Title'] || row['Lesson'] || row['Title']).trim(),
+          lessonOrder: row.lessonOrder || 1,
+          content: row['Lesson Content'] || row['Content'] || '',
+          tags: row['Lesson Tags'] || row['Tags'] || '',
+          type: row['Lesson Type'] || row['Type'] || 'lesson',
+          subtopicId: hierarchy.subtopicId,
+        });
+      }
+
+      // Batch fetch existing lessons for all touched subtopics in 1 query
+      const uniqueSubtopicIds = [...new Set(resolvedLessons.map(l => l.subtopicId))];
+      const userIdCondition = effectiveUserId
+        ? { [this.models.Sequelize.Op.or]: [{ userId: effectiveUserId }, { userId: null }] }
+        : { userId: null };
+
+      const existingLessons = uniqueSubtopicIds.length > 0
+        ? await this.models.KnowledgeItem.findAll({
+            where: {
+              subtopicId: { [this.models.Sequelize.Op.in]: uniqueSubtopicIds },
+              type: 'lesson',
+              ...userIdCondition,
+            },
+            transaction,
+          })
+        : [];
+
+      const existingMap = new Map();
+      existingLessons.forEach((l) => {
+        existingMap.set(`${l.subtopicId}:${l.title}:${l.lessonOrder}`, l);
+      });
+
+      const toCreate = [];
+      for (const item of resolvedLessons) {
+        const key = `${item.subtopicId}:${item.title}:${item.lessonOrder}`;
+        const existing = existingMap.get(key);
+        if (existing) {
+          await existing.update({
+            content: item.content,
+            tags: item.tags,
+            type: item.type,
+            lessonOrder: item.lessonOrder,
+            subtopicId: item.subtopicId,
+          }, { transaction });
+          result.stats.lessons.updated++;
+
+          if (!rowsBySubtopic.has(item.subtopicId)) {
+            rowsBySubtopic.set(item.subtopicId, { subtopicId: item.subtopicId, userId: effectiveUserId, lessons: [] });
+          }
+          rowsBySubtopic.get(item.subtopicId).lessons.push(existing);
+        } else {
+          toCreate.push({
+            title: item.title,
+            type: item.type,
+            content: item.content,
+            tags: item.tags,
+            lessonOrder: item.lessonOrder,
+            subtopicId: item.subtopicId,
+            userId: effectiveUserId,
+            orderIndex: item.lessonOrder,
+          });
+        }
+      }
+
+      if (toCreate.length > 0) {
+        const createdLessons = await this.models.KnowledgeItem.bulkCreate(toCreate, { transaction, returning: true });
+        result.stats.lessons.created += createdLessons.length;
+        createdLessons.forEach((lesson) => {
+          if (!rowsBySubtopic.has(lesson.subtopicId)) {
+            rowsBySubtopic.set(lesson.subtopicId, { subtopicId: lesson.subtopicId, userId: effectiveUserId, lessons: [] });
+          }
+          rowsBySubtopic.get(lesson.subtopicId).lessons.push(lesson);
+        });
       }
 
       // Rebuild chains for each subtopic

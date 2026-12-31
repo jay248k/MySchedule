@@ -10,32 +10,38 @@ const getModels = () => require('../models');
 exports.importCurriculum = async (req, res, next) => {
   try {
     const models = getModels();
-
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'No file uploaded' });
-    }
-
     const userId = req.userId;
-    const fileBuffer = req.file.buffer;
-    const filename = req.file.originalname;
-
     const importService = new ExcelImportService(models);
 
-    // Parse the file
-    const { headers, rows, detectedTitle } = await importService.parseFile(fileBuffer, filename);
+    let normalizedRows = [];
+    let detectedTitle = '';
 
-    if (rows.length === 0) {
-      return res.status(400).json({ success: false, message: 'No data rows found in file' });
-    }
+    if (req.file) {
+      const fileBuffer = req.file.buffer;
+      const filename = req.file.originalname;
 
-    // Normalize rows
-    const normalizedRows = rows.map((row, idx) => {
-      const obj = {};
-      headers.forEach((header, i) => {
-        obj[header] = row[i];
+      // Parse the file
+      const parsed = await importService.parseFile(fileBuffer, filename);
+      detectedTitle = parsed.detectedTitle;
+
+      if (parsed.rows.length === 0) {
+        return res.status(400).json({ success: false, message: 'No data rows found in file' });
+      }
+
+      // Normalize rows
+      normalizedRows = parsed.rows.map((row) => {
+        const obj = {};
+        parsed.headers.forEach((header, i) => {
+          obj[header] = row[i];
+        });
+        return importService.normalizeRow(obj);
       });
-      return importService.normalizeRow(obj);
-    });
+    } else if (Array.isArray(req.body?.rows) && req.body.rows.length > 0) {
+      detectedTitle = req.body.title || 'Bulk Curriculum Import';
+      normalizedRows = req.body.rows.map((obj) => importService.normalizeRow(obj || {}));
+    } else {
+      return res.status(400).json({ success: false, message: 'No file or rows provided' });
+    }
 
     // Validate each row - validateRow sets lessonOrder on the row
     const allErrors = [];
@@ -62,6 +68,15 @@ exports.importCurriculum = async (req, res, next) => {
     // Execute import using validated rows (which now have lessonOrder set)
     const result = await importService.executeImport(normalizedRows, userId);
 
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: result.errors?.[0] || 'Curriculum import failed',
+        errors: result.errors,
+        warnings: allWarnings,
+      });
+    }
+
     res.json({
       success: true,
       message: 'Curriculum imported successfully',
@@ -81,30 +96,41 @@ exports.importCurriculum = async (req, res, next) => {
 exports.previewImport = async (req, res, next) => {
   try {
     const models = getModels();
-
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'No file uploaded' });
-    }
-
     const userId = req.userId;
-    const fileBuffer = req.file.buffer;
-    const filename = req.file.originalname;
-
     const importService = new ExcelImportService(models);
 
-    const { headers, rows, detectedTitle } = await importService.parseFile(fileBuffer, filename);
+    let headers = [];
+    let rawRows = [];
+    let detectedTitle = '';
+    let normalizedRows = [];
 
-    if (rows.length === 0) {
-      return res.status(400).json({ success: false, message: 'No data rows found in file' });
-    }
+    if (req.file) {
+      const fileBuffer = req.file.buffer;
+      const filename = req.file.originalname;
+      const parsed = await importService.parseFile(fileBuffer, filename);
+      headers = parsed.headers;
+      rawRows = parsed.rows;
+      detectedTitle = parsed.detectedTitle;
 
-    const normalizedRows = rows.map((row, idx) => {
-      const obj = {};
-      headers.forEach((header, i) => {
-        obj[header] = row[i];
+      if (rawRows.length === 0) {
+        return res.status(400).json({ success: false, message: 'No data rows found in file' });
+      }
+
+      normalizedRows = rawRows.map((row) => {
+        const obj = {};
+        headers.forEach((header, i) => {
+          obj[header] = row[i];
+        });
+        return importService.normalizeRow(obj);
       });
-      return importService.normalizeRow(obj);
-    });
+    } else if (Array.isArray(req.body?.rows) && req.body.rows.length > 0) {
+      rawRows = req.body.rows;
+      headers = Object.keys(rawRows[0] || {});
+      detectedTitle = req.body.title || 'Bulk Curriculum Import';
+      normalizedRows = rawRows.map((obj) => importService.normalizeRow(obj || {}));
+    } else {
+      return res.status(400).json({ success: false, message: 'No file or rows provided' });
+    }
 
     // Validate
     const allErrors = [];
@@ -125,7 +151,7 @@ exports.previewImport = async (req, res, next) => {
       success: true,
       detectedTitle,
       headers,
-      rowCount: rows.length,
+      rowCount: rawRows.length,
       preview,
       validation: {
         valid: allErrors.length === 0,
@@ -177,114 +203,215 @@ exports.getImportTemplate = async (req, res, next) => {
       'Lesson Tags',
     ];
 
-    // Sample data
+    // Sample data (all 31 columns aligned, showcasing multi-section, multi-topic, and lesson types)
     const sampleData = [
       [
-        'Semiconductor',
-        'Semiconductor technology learning',
+        'Semiconductor Study',
+        'Semiconductor physics, devices, and chip manufacturing',
         '#1769FF',
-        'Tag',
-        'Learn Semiconductor Fundamentals',
-        'Master the basics of semiconductor physics',
-        '2025-12-31',
+        'Code',
+        'Master Semiconductor Fundamentals',
+        'Build end-to-end mastery from atomic structure to CMOS fabrication',
+        '2027-03-31',
         0,
         'in-progress',
-        'Semiconductor Roadmap',
-        'Complete learning path for semiconductors',
-        '2025-01-01',
-        '2025-12-31',
+        'Semiconductor Engineering Roadmap',
+        'Structured curriculum covering devices, transistors, and fabrication',
+        '2027-01-01',
+        '2027-03-31',
         'in-progress',
         'Fundamentals',
-        'Basic semiconductor concepts',
+        'Atomic bonding, energy bands, and carrier physics',
         1,
         'Electronic Devices',
-        'Diodes, transistors, etc.',
+        'PN junctions, diodes, and rectifiers',
         1,
-        'Diode',
-        'PN Junction diode',
+        'PN Junction Diode',
+        'Physics and I-V characteristics of PN junctions',
         1,
-        'PN Junction',
-        'Physics of PN junction',
+        'Junction Formation',
+        'Diffusion, drift, and built-in potential',
         1,
-        'Introduction',
+        'What Is a PN Junction?',
         1,
         'lesson',
-        'Introduction to PN junctions',
-        'semiconductor,diode',
+        'A PN junction is formed by joining p-type and n-type semiconductors. Carrier diffusion creates a depletion region with a built-in electric field.',
+        'semiconductor,diode,pn-junction',
       ],
       [
-        'Semiconductor',
-        '',
-        '',
-        '',
-        'Learn Semiconductor Fundamentals',
-        '',
-        '',
-        '',
-        '',
-        'Semiconductor Roadmap',
-        '',
-        '',
-        '',
+        'Semiconductor Study',
+        'Semiconductor physics, devices, and chip manufacturing',
+        '#1769FF',
+        'Code',
+        'Master Semiconductor Fundamentals',
+        'Build end-to-end mastery from atomic structure to CMOS fabrication',
+        '2027-03-31',
+        0,
+        'in-progress',
+        'Semiconductor Engineering Roadmap',
+        'Structured curriculum covering devices, transistors, and fabrication',
+        '2027-01-01',
+        '2027-03-31',
+        'in-progress',
         'Fundamentals',
-        '',
-        '',
+        'Atomic bonding, energy bands, and carrier physics',
+        1,
         'Electronic Devices',
-        '',
-        '',
-        'Diode',
-        '',
-        '',
-        'PN Junction',
-        '',
-        '',
-        'Formation',
+        'PN junctions, diodes, and rectifiers',
+        1,
+        'PN Junction Diode',
+        'Physics and I-V characteristics of PN junctions',
+        1,
+        'Junction Formation',
+        'Diffusion, drift, and built-in potential',
+        1,
+        'Depletion Region & Built-in Potential',
         2,
         'lesson',
-        'How PN junctions form',
-        'semiconductor,diode',
+        'Under zero bias, drift and diffusion currents balance. The depletion width widens under reverse bias and narrows under forward bias.',
+        'semiconductor,diode,depletion',
       ],
       [
-        'Semiconductor',
+        'Semiconductor Study',
         '',
         '',
         '',
-        'Learn Semiconductor Fundamentals',
+        'Master Semiconductor Fundamentals',
         '',
         '',
         '',
         '',
-        'Semiconductor Roadmap',
+        'Semiconductor Engineering Roadmap',
+        '',
         '',
         '',
         '',
         'Fundamentals',
         '',
-        '',
+        1,
         'Electronic Devices',
         '',
+        1,
+        'PN Junction Diode',
         '',
-        'Diode',
-        '',
-        '',
-        'PN Junction',
-        '',
-        '',
-        'Depletion Region',
-        3,
+        1,
+        'Biasing & Applications',
+        'Forward bias, reverse bias, and rectification',
+        2,
+        'Forward & Reverse Biasing',
+        1,
         'lesson',
-        'Depletion region physics',
-        'semiconductor,diode',
+        'Forward bias (~0.7 V for silicon) allows exponential current flow; reverse bias blocks current except tiny saturation leakage until breakdown.',
+        'semiconductor,diode,biasing',
+      ],
+      [
+        'Semiconductor Study',
+        '',
+        '',
+        '',
+        'Master Semiconductor Fundamentals',
+        '',
+        '',
+        '',
+        '',
+        'Semiconductor Engineering Roadmap',
+        '',
+        '',
+        '',
+        '',
+        'Fundamentals',
+        '',
+        1,
+        'Electronic Devices',
+        '',
+        1,
+        'PN Junction Diode',
+        '',
+        1,
+        'Biasing & Applications',
+        'Forward bias, reverse bias, and rectification',
+        2,
+        'Practice: Diode Rectifier Circuit',
+        2,
+        'exercise',
+        'Given a 5 V AC peak input and 0.7 V silicon diode drop, calculate the peak output voltage across a load resistor. Answer: 4.3 V.',
+        'semiconductor,diode,practice',
+      ],
+      [
+        'Semiconductor Study',
+        '',
+        '',
+        '',
+        'Master Semiconductor Fundamentals',
+        '',
+        '',
+        '',
+        '',
+        'Semiconductor Engineering Roadmap',
+        '',
+        '',
+        '',
+        '',
+        'Transistors & CMOS',
+        'BJT, MOSFET, and CMOS digital logic',
+        2,
+        'MOSFET Devices',
+        'Enhancement MOSFET operation and scaling',
+        1,
+        'MOSFET Fundamentals',
+        'Gate-oxide control and threshold voltage',
+        1,
+        'Channel Inversion',
+        'Gate voltage and inversion layer formation',
+        1,
+        'NMOS & PMOS Operation',
+        1,
+        'lesson',
+        'An NMOS turns on when Vgs > Vth forming an n-channel; a PMOS turns on when Vsg > |Vth| forming a p-channel.',
+        'semiconductor,mosfet,cmos',
+      ],
+      [
+        'Semiconductor Study',
+        '',
+        '',
+        '',
+        'Master Semiconductor Fundamentals',
+        '',
+        '',
+        '',
+        '',
+        'Semiconductor Engineering Roadmap',
+        '',
+        '',
+        '',
+        '',
+        'Transistors & CMOS',
+        'BJT, MOSFET, and CMOS digital logic',
+        2,
+        'MOSFET Devices',
+        'Enhancement MOSFET operation and scaling',
+        1,
+        'MOSFET Fundamentals',
+        'Gate-oxide control and threshold voltage',
+        1,
+        'Channel Inversion',
+        'Gate voltage and inversion layer formation',
+        1,
+        'Revision: Diode vs MOSFET Summary',
+        2,
+        'revision',
+        'Review key differences: two-terminal PN diode conduction vs three/four-terminal voltage-controlled MOSFET channel switching.',
+        'semiconductor,revision',
       ],
     ];
 
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Curriculum Template', {
+    const worksheet = workbook.addWorksheet('Curriculum', {
       views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }],
     });
 
     const headerRow = worksheet.addRow(templateHeaders);
-    headerRow.height = 26;
+    headerRow.height = 28;
     headerRow.eachCell((cell) => {
       cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
@@ -294,17 +421,54 @@ exports.getImportTemplate = async (req, res, next) => {
 
     sampleData.forEach((rowArr, idx) => {
       const dataRow = worksheet.addRow(rowArr);
-      dataRow.height = 20;
-      if (idx % 2 === 1) {
-        dataRow.eachCell({ includeEmpty: true }, (cell) => {
+      dataRow.height = 22;
+      dataRow.eachCell({ includeEmpty: true }, (cell) => {
+        cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false };
+        if (idx % 2 === 1) {
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-        });
-      }
+        }
+      });
     });
 
     worksheet.columns = templateHeaders.map((h) => ({
-      width: Math.min(Math.max(String(h).length + 6, 16), 36),
+      width: h === 'Lesson Content' ? 48 : Math.min(Math.max(String(h).length + 6, 16), 34),
     }));
+
+    // Add Instructions sheet for clear column reference
+    const guideSheet = workbook.addWorksheet('Instructions', {
+      views: [{ state: 'frozen', xSplit: 0, ySplit: 1 }],
+    });
+    const guideHeader = guideSheet.addRow(['Column', 'Required', 'Allowed Values / Format', 'Notes']);
+    guideHeader.height = 26;
+    guideHeader.eachCell((cell) => {
+      cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'left' };
+    });
+
+    const guideRows = [
+      ['Category', 'Recommended', 'Text (e.g., Semiconductor Study)', 'Carries forward from previous row if left blank'],
+      ['CategoryColor / CategoryIcon', 'Optional', 'Hex #RRGGBB / Lucide icon (Code, Tag, BookOpen)', 'Defaults to #1769FF and Tag'],
+      ['Goal / GoalTargetDate', 'Recommended', 'Text / YYYY-MM-DD', 'GoalTargetDate defaults to today if omitted'],
+      ['GoalProgress / GoalStatus', 'Optional', '0-100 / in-progress, completed, behind', 'Defaults to 0 and in-progress'],
+      ['Plan / PlanStartDate / PlanEndDate', 'Recommended', 'Text / YYYY-MM-DD', 'Required if Section is specified'],
+      ['PlanStatus', 'Optional', 'in-progress, completed, archived, draft', 'Defaults to in-progress'],
+      ['Section / Subsection / Topic / Subtopic', 'Recommended', 'Text + numeric *Order (1, 2, ...)', 'Hierarchy auto-created and deduplicated per user'],
+      ['Lesson Title', 'Required', 'Text', 'Required on every row'],
+      ['Lesson Order', 'Optional', 'Positive integer (1, 2, 3...)', 'Unique per Subtopic; auto-incremented if omitted'],
+      ['Lesson Type', 'Optional', 'lesson, exercise, revision, video, reading', 'Defaults to lesson'],
+      ['Lesson Content / Lesson Tags', 'Optional', 'Markdown/text / comma-separated tags', 'Stored on the KnowledgeItem lesson'],
+    ];
+    guideRows.forEach((r, idx) => {
+      const row = guideSheet.addRow(r);
+      row.height = 22;
+      if (idx % 2 === 1) {
+        row.eachCell({ includeEmpty: true }, (c) => {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+        });
+      }
+    });
+    guideSheet.columns = [{ width: 32 }, { width: 16 }, { width: 42 }, { width: 48 }];
 
     const buffer = await workbook.xlsx.writeBuffer();
 

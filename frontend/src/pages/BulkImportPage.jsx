@@ -12,6 +12,7 @@ import {
   Layers,
   Target,
   ListTodo,
+  BookOpen,
   RotateCcw,
   History,
   Trash2,
@@ -28,6 +29,7 @@ import {
   TEMPLATES,
 } from '../utils/csvImporter';
 import { exportTableToExcel } from '../utils/reportExporter';
+import { api } from '../services/api';
 import '../styles/pages/bulk-import-page.css';
 
 const COLUMN_GUIDE = {
@@ -56,6 +58,20 @@ const COLUMN_GUIDE = {
     { name: 'icon', required: false, desc: 'Lucide icon name', example: 'Code' },
     { name: 'description', required: false, desc: 'Category purpose', example: 'Focused coding' },
   ],
+  curriculum: [
+    { name: 'Lesson Title', required: true, desc: 'Title of the lesson or exercise', example: 'What Is a PN Junction?' },
+    { name: 'Category', required: false, desc: 'Category name (carries forward)', example: 'Semiconductor Study' },
+    { name: 'Goal', required: false, desc: 'Goal title (carries forward)', example: 'Master Semiconductor Fundamentals' },
+    { name: 'Plan', required: false, desc: 'Plan title (carries forward)', example: 'Semiconductor Engineering Roadmap' },
+    { name: 'Section', required: false, desc: 'Section + SectionOrder', example: 'Fundamentals' },
+    { name: 'Subsection', required: false, desc: 'Subsection + SubsectionOrder', example: 'Electronic Devices' },
+    { name: 'Topic', required: false, desc: 'Topic + TopicOrder', example: 'PN Junction Diode' },
+    { name: 'Subtopic', required: false, desc: 'Subtopic + SubtopicOrder', example: 'Junction Formation' },
+    { name: 'Lesson Order', required: false, desc: 'Positive integer per Subtopic', example: '1' },
+    { name: 'Lesson Type', required: false, desc: 'lesson, exercise, revision', example: 'lesson' },
+    { name: 'Lesson Content', required: false, desc: 'Lesson body / markdown', example: 'A PN junction is formed...' },
+    { name: 'Lesson Tags', required: false, desc: 'Comma-separated tags', example: 'semiconductor,diode' },
+  ],
 };
 
 export function BulkImportPage() {
@@ -74,7 +90,7 @@ export function BulkImportPage() {
 
   const initialType = searchParams.get('type');
   const [importType, setImportType] = useState(
-    ['tasks', 'goals', 'categories'].includes(initialType) ? initialType : 'tasks'
+    ['tasks', 'goals', 'categories', 'curriculum'].includes(initialType) ? initialType : 'tasks'
   );
   const [inputMode, setInputMode] = useState('file'); // 'file' | 'paste' | 'history'
   const [rawText, setRawText] = useState('');
@@ -101,7 +117,7 @@ export function BulkImportPage() {
 
   useEffect(() => {
     const paramType = searchParams.get('type');
-    if (['tasks', 'goals', 'categories'].includes(paramType) && paramType !== importType) {
+    if (['tasks', 'goals', 'categories', 'curriculum'].includes(paramType) && paramType !== importType) {
       setImportType(paramType);
     }
   }, [searchParams]);
@@ -196,6 +212,22 @@ export function BulkImportPage() {
   };
 
   const handleDownloadExcelTemplate = async () => {
+    if (importType === 'curriculum') {
+      try {
+        const res = await api.downloadImportTemplate();
+        const url = window.URL.createObjectURL(new Blob([res]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'MySchedule_Curriculum_Template.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+        return;
+      } catch (err) {
+        // Fallback to client-side Excel generation if backend download fails
+      }
+    }
     const config = TEMPLATES?.[importType];
     if (!config?.headers) return;
     const parsedRows = parseImportText(config.csv || '');
@@ -231,45 +263,76 @@ export function BulkImportPage() {
 
     const itemsToImport = parsedData.validItems;
     const totalItems = itemsToImport.length;
-    const BATCH_SIZE = importType === 'tasks' ? 50 : 30;
-    const totalBatches = Math.ceil(totalItems / BATCH_SIZE);
 
     try {
-      let insertedAccumulator = [];
-      for (let b = 0; b < totalBatches; b++) {
-        const start = b * BATCH_SIZE;
-        const end = Math.min(start + BATCH_SIZE, totalItems);
-        const chunk = itemsToImport.slice(start, end);
+      let successCount = 0;
+      let createdItems = itemsToImport;
+
+      if (importType === 'curriculum') {
+        setImportProgress({
+          active: true,
+          current: 0,
+          total: totalItems,
+          percent: 25,
+          statusText: `Importing ${totalItems} curriculum lessons & rebuilding hierarchy...`,
+        });
+
+        const res = await api.importCurriculumRows(
+          itemsToImport,
+          fileName || 'Bulk Curriculum Import'
+        );
+
+        const stats = res?.stats || {};
+        successCount = (stats.lessons?.created || 0) + (stats.lessons?.updated || 0) || totalItems;
 
         setImportProgress({
           active: true,
-          current: start,
+          current: totalItems,
           total: totalItems,
-          percent: Math.round((start / totalItems) * 100),
-          statusText: `Importing batch ${b + 1} of ${totalBatches} (${start + 1}–${end} of ${totalItems})...`,
+          percent: 100,
+          statusText: `Completed ${totalItems} curriculum lessons...`,
         });
+      } else {
+        const BATCH_SIZE = importType === 'tasks' ? 50 : 30;
+        const totalBatches = Math.ceil(totalItems / BATCH_SIZE);
 
-        let res;
-        if (importType === 'categories') res = await bulkImportCategories(chunk, { silent: true });
-        else if (importType === 'goals') res = await bulkImportGoals(chunk, { silent: true });
-        else res = await bulkImportTasks(chunk, { silent: true });
+        let insertedAccumulator = [];
+        for (let b = 0; b < totalBatches; b++) {
+          const start = b * BATCH_SIZE;
+          const end = Math.min(start + BATCH_SIZE, totalItems);
+          const chunk = itemsToImport.slice(start, end);
 
-        if (res?.data) insertedAccumulator = insertedAccumulator.concat(res.data);
+          setImportProgress({
+            active: true,
+            current: start,
+            total: totalItems,
+            percent: Math.round((start / totalItems) * 100),
+            statusText: `Importing batch ${b + 1} of ${totalBatches} (${start + 1}–${end} of ${totalItems})...`,
+          });
 
-        setImportProgress({
-          active: true,
-          current: end,
-          total: totalItems,
-          percent: Math.round((end / totalItems) * 100),
-          statusText: `Completed ${end} of ${totalItems} records...`,
-        });
+          let res;
+          if (importType === 'categories') res = await bulkImportCategories(chunk, { silent: true });
+          else if (importType === 'goals') res = await bulkImportGoals(chunk, { silent: true });
+          else res = await bulkImportTasks(chunk, { silent: true });
+
+          if (res?.data) insertedAccumulator = insertedAccumulator.concat(res.data);
+
+          setImportProgress({
+            active: true,
+            current: end,
+            total: totalItems,
+            percent: Math.round((end / totalItems) * 100),
+            statusText: `Completed ${end} of ${totalItems} records...`,
+          });
+        }
+
+        successCount = insertedAccumulator.length || totalItems;
+        createdItems = insertedAccumulator.length ? insertedAccumulator : itemsToImport;
       }
 
-      const successCount = insertedAccumulator.length || totalItems;
-      const createdItems = insertedAccumulator.length ? insertedAccumulator : itemsToImport;
       const failedItems = (parsedData.invalidItems || []).map((inv) => ({
         rowNum: inv.rowNum,
-        name: inv.raw?.name || inv.raw?.title || `Row ${inv.rowNum}`,
+        name: inv.raw?.name || inv.raw?.title || inv.raw?.['Lesson Title'] || inv.raw?.lessontitle || `Row ${inv.rowNum}`,
         reason: inv.errors?.join('; ') || 'Invalid fields',
       }));
 
@@ -345,6 +408,7 @@ export function BulkImportPage() {
               { id: 'tasks', label: 'Tasks', icon: ListTodo },
               { id: 'goals', label: 'Goals', icon: Target },
               { id: 'categories', label: 'Categories', icon: Layers },
+              { id: 'curriculum', label: 'Curriculum', icon: BookOpen },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -410,6 +474,8 @@ export function BulkImportPage() {
                         ? '/categories'
                         : importResult.type === 'goals'
                         ? '/goals'
+                        : importResult.type === 'curriculum'
+                        ? '/curriculum'
                         : '/today'
                     )
                   }
@@ -630,6 +696,18 @@ export function BulkImportPage() {
                               <th>Description</th>
                             </>
                           )}
+                          {importType === 'curriculum' && (
+                            <>
+                              <th>Plan</th>
+                              <th>Section</th>
+                              <th>Topic</th>
+                              <th>Subtopic</th>
+                              <th>Lesson Title</th>
+                              <th>Order</th>
+                              <th>Type</th>
+                              <th>Tags</th>
+                            </>
+                          )}
                           <th>Validation / Reason</th>
                         </tr>
                       </thead>
@@ -823,6 +901,87 @@ export function BulkImportPage() {
                                 </>
                               )}
 
+                              {importType === 'curriculum' && (
+                                <>
+                                  <td className={cellCls('plan')}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input"
+                                      value={getVal(['Plan', 'plan'], rec._displayPlan === '—' ? '' : rec._displayPlan || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Plan', e.target.value)}
+                                      placeholder="Plan (carries forward)"
+                                    />
+                                  </td>
+                                  <td className={row.valid ? 'bi-cell-valid' : ''}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input"
+                                      value={getVal(['Section', 'section'], rec._displaySection === '—' ? '' : rec._displaySection || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Section', e.target.value)}
+                                      placeholder="Section"
+                                    />
+                                  </td>
+                                  <td className={cellCls('topic')}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input"
+                                      value={getVal(['Topic', 'topic'], rec._displayTopic === '—' ? '' : rec._displayTopic || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Topic', e.target.value)}
+                                      placeholder="Topic"
+                                    />
+                                  </td>
+                                  <td className={cellCls('subtopic')}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input"
+                                      value={getVal(['Subtopic', 'subtopic'], rec._displaySubtopic === '—' ? '' : rec._displaySubtopic || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Subtopic', e.target.value)}
+                                      placeholder="Subtopic"
+                                    />
+                                  </td>
+                                  <td className={cellCls('lessonTitle')}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input bi-cell-input--bold"
+                                      value={getVal(['Lesson Title', 'lessontitle', 'lessonTitle', 'title'], rec['Lesson Title'] || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Lesson Title', e.target.value)}
+                                      placeholder="Lesson title"
+                                    />
+                                  </td>
+                                  <td className={cellCls('lessonOrder')}>
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      className="bi-cell-input bi-cell-input--xs"
+                                      value={getVal(['Lesson Order', 'lessonorder', 'lessonOrder', 'order'], String(rec['Lesson Order'] ?? 1))}
+                                      onChange={(e) => handleCellChange(idx, 'Lesson Order', e.target.value)}
+                                    />
+                                  </td>
+                                  <td className={row.valid ? 'bi-cell-valid' : ''}>
+                                    <select
+                                      className="bi-cell-select"
+                                      value={rec['Lesson Type'] || 'lesson'}
+                                      onChange={(e) => handleCellChange(idx, 'Lesson Type', e.target.value)}
+                                    >
+                                      <option value="lesson">lesson</option>
+                                      <option value="exercise">exercise</option>
+                                      <option value="revision">revision</option>
+                                      <option value="video">video</option>
+                                      <option value="reading">reading</option>
+                                    </select>
+                                  </td>
+                                  <td className={row.valid ? 'bi-cell-valid' : ''}>
+                                    <input
+                                      type="text"
+                                      className="bi-cell-input"
+                                      value={getVal(['Lesson Tags', 'lessontags', 'lessonTags', 'tags'], rec['Lesson Tags'] || '')}
+                                      onChange={(e) => handleCellChange(idx, 'Lesson Tags', e.target.value)}
+                                      placeholder="tag1,tag2"
+                                    />
+                                  </td>
+                                </>
+                              )}
+
                               <td className={row.valid ? 'bi-cell-valid' : 'bi-cell-invalid'}>
                                 {row.valid ? (
                                   <span className="bi-count-pill bi-count-pill--valid">✓ Valid</span>
@@ -981,6 +1140,7 @@ export function BulkImportPage() {
                   { id: 'tasks', title: 'Tasks', icon: ListTodo, color: '#3B82F6' },
                   { id: 'goals', title: 'Goals', icon: Target, color: '#8B5CF6' },
                   { id: 'categories', title: 'Categories', icon: Layers, color: '#10B981' },
+                  { id: 'curriculum', title: 'Curriculum', icon: BookOpen, color: '#F59E0B' },
                 ].map((mod) => {
                   const ModIcon = mod.icon;
                   const cols = COLUMN_GUIDE[mod.id] || [];

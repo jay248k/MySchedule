@@ -10,24 +10,89 @@ class CurriculumHierarchyService {
     this.models = models;
   }
 
+  normalizeGoalStatus(status) {
+    if (!status) return null;
+    const s = String(status).trim().toLowerCase();
+    if (['in-progress', 'completed', 'behind'].includes(s)) return s;
+    if (['planned', 'pending', 'active', 'todo'].includes(s)) return 'in-progress';
+    return 'in-progress';
+  }
+
+  normalizePlanStatus(status) {
+    if (!status) return null;
+    const s = String(status).trim().toLowerCase();
+    if (['in-progress', 'completed', 'archived', 'draft'].includes(s)) return s;
+    if (['planned', 'pending', 'active', 'todo'].includes(s)) return 'in-progress';
+    return 'in-progress';
+  }
+
+  /**
+   * Preload user's existing hierarchy into O(1) lookup maps to avoid N+1 queries during bulk import.
+   */
+  async preloadCache(userId, transaction = null) {
+    const userOrNull = userId ? { [Op.or]: [{ userId }, { userId: null }] } : { userId: null };
+    const userOnly = userId ? { userId } : { userId: null };
+
+    const [categories, goals, plans, sections, subsections, topics, subtopics] = await Promise.all([
+      this.models.Category.findAll({ where: userOrNull, transaction }),
+      this.models.Goal.findAll({ where: userOrNull, transaction }),
+      this.models.Plan.findAll({ where: userOrNull, transaction }),
+      this.models.Section.findAll({ where: userOnly, transaction }),
+      this.models.Subsection.findAll({ where: userOnly, transaction }),
+      this.models.Topic.findAll({ where: userOnly, transaction }),
+      this.models.Subtopic.findAll({ where: userOnly, transaction }),
+    ]);
+
+    const cache = {
+      categories: new Map(),
+      goals: new Map(),
+      plans: new Map(),
+      sections: new Map(),
+      subsections: new Map(),
+      topics: new Map(),
+      subtopics: new Map(),
+    };
+
+    categories.forEach((c) => cache.categories.set(c.name.trim(), c));
+    goals.forEach((g) => {
+      cache.goals.set(`${g.category || ''}:${g.title.trim()}`, g);
+      cache.goals.set(`any:${g.title.trim()}`, g);
+    });
+    plans.forEach((p) => {
+      cache.plans.set(`${p.goalId || p.categoryId || ''}:${p.title.trim()}`, p);
+      cache.plans.set(`any:${p.title.trim()}`, p);
+    });
+    sections.forEach((s) => cache.sections.set(`${s.planId}:${s.title.trim()}`, s));
+    subsections.forEach((ss) => cache.subsections.set(`${ss.sectionId}:${ss.title.trim()}`, ss));
+    topics.forEach((t) => cache.topics.set(`${t.subsectionId}:${t.title.trim()}`, t));
+    subtopics.forEach((st) => cache.subtopics.set(`${st.topicId}:${st.title.trim()}`, st));
+
+    return cache;
+  }
+
   /**
    * Find or create a Category by name and userId
-   * @param {Object} params - { name, userId, description, color, icon }
+   * @param {Object} params - { name, userId, description, color, icon, transaction, cache }
    * @returns {Object} Category instance
    */
-  async findOrCreateCategory({ name, userId, description, color, icon }) {
+  async findOrCreateCategory({ name, userId, description, color, icon, transaction = null, cache = null }) {
     if (!name || !name.trim()) {
       throw new Error('Category name is required');
     }
     const trimmedName = name.trim();
+
+    if (cache?.categories?.has(trimmedName)) {
+      return { category: cache.categories.get(trimmedName), created: false, reused: true };
+    }
 
     const where = { name: trimmedName };
     if (userId) {
       where[Op.or] = [{ userId }, { userId: null }];
     }
 
-    let category = await this.models.Category.findOne({ where });
+    let category = await this.models.Category.findOne({ where, transaction });
     if (category) {
+      cache?.categories?.set(trimmedName, category);
       return { category, created: false, reused: true };
     }
 
@@ -37,17 +102,18 @@ class CurriculumHierarchyService {
       color: color || '#1769FF',
       icon: icon || 'Tag',
       userId: userId || null,
-    });
+    }, { transaction });
 
+    cache?.categories?.set(trimmedName, category);
     return { category, created: true, reused: false };
   }
 
   /**
    * Find or create a Goal by title and category/userId
-   * @param {Object} params - { title, categoryId, userId, description, targetDate, progress, status }
+   * @param {Object} params - { title, categoryId, userId, description, targetDate, progress, status, transaction, cache }
    * @returns {Object} Goal instance
    */
-  async findOrCreateGoal({ title, categoryId, userId, description, targetDate, progress, status }) {
+  async findOrCreateGoal({ title, categoryId, userId, description, targetDate, progress, status, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Goal title is required');
     }
@@ -55,6 +121,11 @@ class CurriculumHierarchyService {
       throw new Error('Goal targetDate is required');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${categoryId || ''}:${trimmedTitle}`;
+
+    if (cache?.goals?.has(cacheKey)) {
+      return { goal: cache.goals.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle };
     if (categoryId) {
@@ -64,46 +135,54 @@ class CurriculumHierarchyService {
       where[Op.or] = [{ userId }, { userId: null }];
     }
 
-    let goal = await this.models.Goal.findOne({ where });
+    let goal = await this.models.Goal.findOne({ where, transaction });
     if (goal) {
+      cache?.goals?.set(cacheKey, goal);
       return { goal, created: false, reused: true };
     }
 
     const validProgress = Math.min(100, Math.max(0, Number(progress) || 0));
+    const normalizedStatus = this.normalizeGoalStatus(status) || (validProgress >= 100 ? 'completed' : 'in-progress');
     goal = await this.models.Goal.create({
       title: trimmedTitle,
       description: description?.trim() || null,
       targetDate,
       progress: validProgress,
-      status: status || (validProgress >= 100 ? 'completed' : 'in-progress'),
+      status: normalizedStatus,
       category: categoryId || null, // Goal model uses 'category' field
       userId: userId || null,
-    }).catch(() => {
+    }, { transaction }).catch(() => {
       // If userId FK fails, try without userId
       return this.models.Goal.create({
         title: trimmedTitle,
         description: description?.trim() || null,
         targetDate,
         progress: validProgress,
-        status: status || (validProgress >= 100 ? 'completed' : 'in-progress'),
+        status: normalizedStatus,
         category: categoryId || null,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.goals?.set(cacheKey, goal);
     return { goal, created: true, reused: false };
   }
 
   /**
    * Find or create a Plan by title and goal/category/userId
-   * @param {Object} params - { title, goalId, categoryId, userId, description, startDate, endDate, status }
+   * @param {Object} params - { title, goalId, categoryId, userId, description, startDate, endDate, status, transaction, cache }
    * @returns {Object} Plan instance
    */
-  async findOrCreatePlan({ title, goalId, categoryId, userId, description, startDate, endDate, status }) {
+  async findOrCreatePlan({ title, goalId, categoryId, userId, description, startDate, endDate, status, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Plan title is required');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${goalId || categoryId || ''}:${trimmedTitle}`;
+
+    if (cache?.plans?.has(cacheKey)) {
+      return { plan: cache.plans.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle };
     if (goalId) {
@@ -115,11 +194,13 @@ class CurriculumHierarchyService {
       where[Op.or] = [{ userId }, { userId: null }];
     }
 
-    let plan = await this.models.Plan.findOne({ where });
+    let plan = await this.models.Plan.findOne({ where, transaction });
     if (plan) {
+      cache?.plans?.set(cacheKey, plan);
       return { plan, created: false, reused: true };
     }
 
+    const normalizedStatus = this.normalizePlanStatus(status) || 'in-progress';
     plan = await this.models.Plan.create({
       title: trimmedTitle,
       description: description?.trim() || null,
@@ -127,10 +208,10 @@ class CurriculumHierarchyService {
       categoryId: categoryId || null,
       startDate: startDate || null,
       endDate: endDate || null,
-      status: status || 'in-progress',
+      status: normalizedStatus,
       progress: 0,
       userId: userId || null,
-    }).catch(() => {
+    }, { transaction }).catch(() => {
       // If userId FK fails, try without userId
       return this.models.Plan.create({
         title: trimmedTitle,
@@ -139,12 +220,13 @@ class CurriculumHierarchyService {
         categoryId: categoryId || null,
         startDate: startDate || null,
         endDate: endDate || null,
-        status: status || 'in-progress',
+        status: normalizedStatus,
         progress: 0,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.plans?.set(cacheKey, plan);
     return { plan, created: true, reused: false };
   }
 
@@ -153,7 +235,7 @@ class CurriculumHierarchyService {
    * @param {Object} params - { title, planId, userId, description, orderIndex }
    * @returns {Object} Section instance
    */
-  async findOrCreateSection({ title, planId, userId, description, orderIndex }) {
+  async findOrCreateSection({ title, planId, userId, description, orderIndex, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Section title is required');
     }
@@ -161,14 +243,20 @@ class CurriculumHierarchyService {
       throw new Error('Section requires a planId');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${planId}:${trimmedTitle}`;
+
+    if (cache?.sections?.has(cacheKey)) {
+      return { section: cache.sections.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle, planId };
     if (userId) {
       where.userId = userId;
     }
 
-    let section = await this.models.Section.findOne({ where });
+    let section = await this.models.Section.findOne({ where, transaction });
     if (section) {
+      cache?.sections?.set(cacheKey, section);
       return { section, created: false, reused: true };
     }
 
@@ -178,17 +266,17 @@ class CurriculumHierarchyService {
       planId,
       orderIndex: Number(orderIndex) || 0,
       userId: userId || null,
-    }).catch(() => {
-      // If userId FK fails, try without userId
+    }, { transaction }).catch(() => {
       return this.models.Section.create({
         title: trimmedTitle,
         description: description?.trim() || null,
         planId,
         orderIndex: Number(orderIndex) || 0,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.sections?.set(cacheKey, section);
     return { section, created: true, reused: false };
   }
 
@@ -197,7 +285,7 @@ class CurriculumHierarchyService {
    * @param {Object} params - { title, sectionId, userId, description, orderIndex }
    * @returns {Object} Subsection instance
    */
-  async findOrCreateSubsection({ title, sectionId, userId, description, orderIndex }) {
+  async findOrCreateSubsection({ title, sectionId, userId, description, orderIndex, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Subsection title is required');
     }
@@ -205,14 +293,20 @@ class CurriculumHierarchyService {
       throw new Error('Subsection requires a sectionId');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${sectionId}:${trimmedTitle}`;
+
+    if (cache?.subsections?.has(cacheKey)) {
+      return { subsection: cache.subsections.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle, sectionId };
     if (userId) {
       where.userId = userId;
     }
 
-    let subsection = await this.models.Subsection.findOne({ where });
+    let subsection = await this.models.Subsection.findOne({ where, transaction });
     if (subsection) {
+      cache?.subsections?.set(cacheKey, subsection);
       return { subsection, created: false, reused: true };
     }
 
@@ -222,17 +316,17 @@ class CurriculumHierarchyService {
       sectionId,
       orderIndex: Number(orderIndex) || 0,
       userId: userId || null,
-    }).catch(() => {
-      // If userId FK fails, try without userId
+    }, { transaction }).catch(() => {
       return this.models.Subsection.create({
         title: trimmedTitle,
         description: description?.trim() || null,
         sectionId,
         orderIndex: Number(orderIndex) || 0,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.subsections?.set(cacheKey, subsection);
     return { subsection, created: true, reused: false };
   }
 
@@ -241,7 +335,7 @@ class CurriculumHierarchyService {
    * @param {Object} params - { title, subsectionId, userId, description, orderIndex }
    * @returns {Object} Topic instance
    */
-  async findOrCreateTopic({ title, subsectionId, userId, description, orderIndex }) {
+  async findOrCreateTopic({ title, subsectionId, userId, description, orderIndex, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Topic title is required');
     }
@@ -249,14 +343,20 @@ class CurriculumHierarchyService {
       throw new Error('Topic requires a subsectionId');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${subsectionId}:${trimmedTitle}`;
+
+    if (cache?.topics?.has(cacheKey)) {
+      return { topic: cache.topics.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle, subsectionId };
     if (userId) {
       where.userId = userId;
     }
 
-    let topic = await this.models.Topic.findOne({ where });
+    let topic = await this.models.Topic.findOne({ where, transaction });
     if (topic) {
+      cache?.topics?.set(cacheKey, topic);
       return { topic, created: false, reused: true };
     }
 
@@ -266,17 +366,17 @@ class CurriculumHierarchyService {
       subsectionId,
       orderIndex: Number(orderIndex) || 0,
       userId: userId || null,
-    }).catch(() => {
-      // If userId FK fails, try without userId
+    }, { transaction }).catch(() => {
       return this.models.Topic.create({
         title: trimmedTitle,
         description: description?.trim() || null,
         subsectionId,
         orderIndex: Number(orderIndex) || 0,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.topics?.set(cacheKey, topic);
     return { topic, created: true, reused: false };
   }
 
@@ -285,7 +385,7 @@ class CurriculumHierarchyService {
    * @param {Object} params - { title, topicId, userId, description, orderIndex }
    * @returns {Object} Subtopic instance
    */
-  async findOrCreateSubtopic({ title, topicId, userId, description, orderIndex }) {
+  async findOrCreateSubtopic({ title, topicId, userId, description, orderIndex, transaction = null, cache = null }) {
     if (!title || !title.trim()) {
       throw new Error('Subtopic title is required');
     }
@@ -293,14 +393,20 @@ class CurriculumHierarchyService {
       throw new Error('Subtopic requires a topicId');
     }
     const trimmedTitle = title.trim();
+    const cacheKey = `${topicId}:${trimmedTitle}`;
+
+    if (cache?.subtopics?.has(cacheKey)) {
+      return { subtopic: cache.subtopics.get(cacheKey), created: false, reused: true };
+    }
 
     const where = { title: trimmedTitle, topicId };
     if (userId) {
       where.userId = userId;
     }
 
-    let subtopic = await this.models.Subtopic.findOne({ where });
+    let subtopic = await this.models.Subtopic.findOne({ where, transaction });
     if (subtopic) {
+      cache?.subtopics?.set(cacheKey, subtopic);
       return { subtopic, created: false, reused: true };
     }
 
@@ -310,17 +416,17 @@ class CurriculumHierarchyService {
       topicId,
       orderIndex: Number(orderIndex) || 0,
       userId: userId || null,
-    }).catch(() => {
-      // If userId FK fails, try without userId
+    }, { transaction }).catch(() => {
       return this.models.Subtopic.create({
         title: trimmedTitle,
         description: description?.trim() || null,
         topicId,
         orderIndex: Number(orderIndex) || 0,
         userId: null,
-      });
+      }, { transaction });
     });
 
+    cache?.subtopics?.set(cacheKey, subtopic);
     return { subtopic, created: true, reused: false };
   }
 
@@ -329,9 +435,11 @@ class CurriculumHierarchyService {
    * @param {Object} row - Excel row with Category, Goal, Plan, Section, Subsection, Topic, Subtopic
    * @param {string} userId - Current user ID
    * @param {Object} context - Optional context to carry forward hierarchy from previous rows
+   * @param {Object} options - Optional { transaction, cache }
    * @returns {Object} All resolved hierarchy IDs
    */
-  async resolveHierarchy(row, userId, context = {}) {
+  async resolveHierarchy(row, userId, context = {}, options = {}) {
+    const { transaction = null, cache = null } = options;
     const errors = [];
     const results = {
       categoryId: context.categoryId || null,
@@ -354,6 +462,8 @@ class CurriculumHierarchyService {
         description: row.CategoryDescription || row.categoryDescription,
         color: row.CategoryColor || row.categoryColor,
         icon: row.CategoryIcon || row.categoryIcon,
+        transaction,
+        cache,
       });
       results.categoryId = category.id;
       results.created.category = created;
@@ -371,6 +481,8 @@ class CurriculumHierarchyService {
         targetDate: row.GoalTargetDate || row.goalTargetDate || new Date().toISOString().split('T')[0],
         progress: row.GoalProgress || row.goalProgress || 0,
         status: row.GoalStatus || row.goalStatus,
+        transaction,
+        cache,
       });
       results.goalId = goal.id;
       results.created.goal = created;
@@ -389,6 +501,8 @@ class CurriculumHierarchyService {
         startDate: row.PlanStartDate || row.planStartDate,
         endDate: row.PlanEndDate || row.planEndDate,
         status: row.PlanStatus || row.planStatus,
+        transaction,
+        cache,
       });
       results.planId = plan.id;
       results.created.plan = created;
@@ -404,6 +518,8 @@ class CurriculumHierarchyService {
         userId,
         description: row.SectionDescription || row.sectionDescription,
         orderIndex: row.SectionOrder || row.sectionOrder || 0,
+        transaction,
+        cache,
       });
       results.sectionId = section.id;
       results.created.section = created;
@@ -419,6 +535,8 @@ class CurriculumHierarchyService {
         userId,
         description: row.SubsectionDescription || row.subsectionDescription,
         orderIndex: row.SubsectionOrder || row.subsectionOrder || 0,
+        transaction,
+        cache,
       });
       results.subsectionId = subsection.id;
       results.created.subsection = created;
@@ -434,6 +552,8 @@ class CurriculumHierarchyService {
         userId,
         description: row.TopicDescription || row.topicDescription,
         orderIndex: row.TopicOrder || row.topicOrder || 0,
+        transaction,
+        cache,
       });
       results.topicId = topic.id;
       results.created.topic = created;
@@ -449,6 +569,8 @@ class CurriculumHierarchyService {
         userId,
         description: row.SubtopicDescription || row.subtopicDescription,
         orderIndex: row.SubtopicOrder || row.subtopicOrder || 0,
+        transaction,
+        cache,
       });
       results.subtopicId = subtopic.id;
       results.created.subtopic = created;

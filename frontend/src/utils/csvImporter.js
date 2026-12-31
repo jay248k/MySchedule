@@ -76,6 +76,8 @@ export function parseImportText(text, formatHint = 'auto') {
       if (parsed.categories && Array.isArray(parsed.categories)) return parsed.categories;
       if (parsed.goals && Array.isArray(parsed.goals)) return parsed.goals;
       if (parsed.tasks && Array.isArray(parsed.tasks)) return parsed.tasks;
+      if (parsed.curriculum && Array.isArray(parsed.curriculum)) return parsed.curriculum;
+      if (parsed.rows && Array.isArray(parsed.rows)) return parsed.rows;
       if (parsed.data && Array.isArray(parsed.data)) return parsed.data;
       if (parsed.items && Array.isArray(parsed.items)) return parsed.items;
       return [parsed];
@@ -195,6 +197,79 @@ Evening Gym Workout,${todayStr},18:00,19:15,Health & Fitness,Complete 10km Marat
       },
     ],
   },
+  curriculum: {
+    headers: [
+      'Category', 'CategoryDescription', 'CategoryColor', 'CategoryIcon',
+      'Goal', 'GoalDescription', 'GoalTargetDate', 'GoalProgress', 'GoalStatus',
+      'Plan', 'PlanDescription', 'PlanStartDate', 'PlanEndDate', 'PlanStatus',
+      'Section', 'SectionDescription', 'SectionOrder',
+      'Subsection', 'SubsectionDescription', 'SubsectionOrder',
+      'Topic', 'TopicDescription', 'TopicOrder',
+      'Subtopic', 'SubtopicDescription', 'SubtopicOrder',
+      'Lesson Title', 'Lesson Order', 'Lesson Type', 'Lesson Content', 'Lesson Tags',
+    ],
+    csv: `Category,CategoryDescription,CategoryColor,CategoryIcon,Goal,GoalDescription,GoalTargetDate,GoalProgress,GoalStatus,Plan,PlanDescription,PlanStartDate,PlanEndDate,PlanStatus,Section,SectionDescription,SectionOrder,Subsection,SubsectionDescription,SubsectionOrder,Topic,TopicDescription,TopicOrder,Subtopic,SubtopicDescription,SubtopicOrder,Lesson Title,Lesson Order,Lesson Type,Lesson Content,Lesson Tags
+Semiconductor Study,"Semiconductor physics, devices, and chip manufacturing",#1769FF,Code,Master Semiconductor Fundamentals,Build end-to-end mastery from atomic structure to CMOS fabrication,2027-03-31,0,in-progress,Semiconductor Engineering Roadmap,"Structured curriculum covering devices, transistors, and fabrication",2027-01-01,2027-03-31,in-progress,Fundamentals,"Atomic bonding, energy bands, and carrier physics",1,Electronic Devices,"PN junctions, diodes, and rectifiers",1,PN Junction Diode,Physics and I-V characteristics of PN junctions,1,Junction Formation,"Diffusion, drift, and built-in potential",1,What Is a PN Junction?,1,lesson,A PN junction is formed by joining p-type and n-type semiconductors. Carrier diffusion creates a depletion region with a built-in electric field.,"semiconductor,diode,pn-junction"
+Semiconductor Study,"Semiconductor physics, devices, and chip manufacturing",#1769FF,Code,Master Semiconductor Fundamentals,Build end-to-end mastery from atomic structure to CMOS fabrication,2027-03-31,0,in-progress,Semiconductor Engineering Roadmap,"Structured curriculum covering devices, transistors, and fabrication",2027-01-01,2027-03-31,in-progress,Fundamentals,"Atomic bonding, energy bands, and carrier physics",1,Electronic Devices,"PN junctions, diodes, and rectifiers",1,PN Junction Diode,Physics and I-V characteristics of PN junctions,1,Junction Formation,"Diffusion, drift, and built-in potential",1,Depletion Region & Built-in Potential,2,lesson,Under zero bias drift and diffusion currents balance. The depletion width widens under reverse bias and narrows under forward bias.,"semiconductor,diode,depletion"
+Semiconductor Study,,,,Master Semiconductor Fundamentals,,,,,Semiconductor Engineering Roadmap,,,,,Fundamentals,,1,Electronic Devices,,1,PN Junction Diode,,1,Biasing & Applications,"Forward bias, reverse bias, and rectification",2,Forward & Reverse Biasing,1,lesson,Forward bias (~0.7 V for silicon) allows exponential current flow; reverse bias blocks current until breakdown.,"semiconductor,diode,biasing"
+Semiconductor Study,,,,Master Semiconductor Fundamentals,,,,,Semiconductor Engineering Roadmap,,,,,Fundamentals,,1,Electronic Devices,,1,PN Junction Diode,,1,Biasing & Applications,"Forward bias, reverse bias, and rectification",2,Practice: Diode Rectifier Circuit,2,exercise,Given a 5 V AC peak input and 0.7 V silicon diode drop calculate the peak output voltage across a load resistor. Answer: 4.3 V.,"semiconductor,diode,practice"
+Semiconductor Study,,,,Master Semiconductor Fundamentals,,,,,Semiconductor Engineering Roadmap,,,,,Transistors & CMOS,"BJT, MOSFET, and CMOS digital logic",2,MOSFET Devices,Enhancement MOSFET operation and scaling,1,MOSFET Fundamentals,Gate-oxide control and threshold voltage,1,Channel Inversion,Gate voltage and inversion layer formation,1,NMOS & PMOS Operation,1,lesson,An NMOS turns on when Vgs > Vth forming an n-channel; a PMOS turns on when Vsg > |Vth| forming a p-channel.,"semiconductor,mosfet,cmos"
+Semiconductor Study,,,,Master Semiconductor Fundamentals,,,,,Semiconductor Engineering Roadmap,,,,,Transistors & CMOS,"BJT, MOSFET, and CMOS digital logic",2,MOSFET Devices,Enhancement MOSFET operation and scaling,1,MOSFET Fundamentals,Gate-oxide control and threshold voltage,1,Channel Inversion,Gate voltage and inversion layer formation,1,Revision: Diode vs MOSFET Summary,2,revision,Review key differences: two-terminal PN diode conduction vs voltage-controlled MOSFET channel switching.,"semiconductor,revision"`,
+    json: [
+      {
+        Category: 'Semiconductor Study',
+        CategoryDescription: 'Semiconductor physics, devices, and chip manufacturing',
+        CategoryColor: '#1769FF',
+        CategoryIcon: 'Code',
+        Goal: 'Master Semiconductor Fundamentals',
+        GoalDescription: 'Build end-to-end mastery from atomic structure to CMOS fabrication',
+        GoalTargetDate: '2027-03-31',
+        GoalProgress: 0,
+        GoalStatus: 'in-progress',
+        Plan: 'Semiconductor Engineering Roadmap',
+        PlanDescription: 'Structured curriculum covering devices, transistors, and fabrication',
+        PlanStartDate: '2027-01-01',
+        PlanEndDate: '2027-03-31',
+        PlanStatus: 'in-progress',
+        Section: 'Fundamentals',
+        SectionDescription: 'Atomic bonding, energy bands, and carrier physics',
+        SectionOrder: 1,
+        Subsection: 'Electronic Devices',
+        SubsectionDescription: 'PN junctions, diodes, and rectifiers',
+        SubsectionOrder: 1,
+        Topic: 'PN Junction Diode',
+        TopicDescription: 'Physics and I-V characteristics of PN junctions',
+        TopicOrder: 1,
+        Subtopic: 'Junction Formation',
+        SubtopicDescription: 'Diffusion, drift, and built-in potential',
+        SubtopicOrder: 1,
+        'Lesson Title': 'What Is a PN Junction?',
+        'Lesson Order': 1,
+        'Lesson Type': 'lesson',
+        'Lesson Content': 'A PN junction is formed by joining p-type and n-type semiconductors. Carrier diffusion creates a depletion region with a built-in electric field.',
+        'Lesson Tags': 'semiconductor,diode,pn-junction',
+      },
+      {
+        Category: 'Semiconductor Study',
+        Goal: 'Master Semiconductor Fundamentals',
+        Plan: 'Semiconductor Engineering Roadmap',
+        Section: 'Fundamentals',
+        SectionOrder: 1,
+        Subsection: 'Electronic Devices',
+        SubsectionOrder: 1,
+        Topic: 'PN Junction Diode',
+        TopicOrder: 1,
+        Subtopic: 'Biasing & Applications',
+        SubtopicDescription: 'Forward bias, reverse bias, and rectification',
+        SubtopicOrder: 2,
+        'Lesson Title': 'Practice: Diode Rectifier Circuit',
+        'Lesson Order': 1,
+        'Lesson Type': 'exercise',
+        'Lesson Content': 'Given a 5 V AC peak input and 0.7 V silicon diode drop, calculate the peak output voltage across a load resistor. Answer: 4.3 V.',
+        'Lesson Tags': 'semiconductor,diode,practice',
+      },
+    ],
+  },
 };
 
 // Download template file trigger
@@ -252,6 +327,16 @@ export function validateAndPrepareImport(type, rawRows, context = {}) {
   const previewRows = [];
   const seenCategoryNames = new Set();
   const seenGoalTitles = new Set();
+  const curriculumContext = {
+    category: '',
+    goal: '',
+    plan: '',
+    section: '',
+    subsection: '',
+    topic: '',
+    subtopic: '',
+  };
+  const curriculumLessonOrders = new Map(); // subtopicKey -> Map(order -> rowNum)
 
   const isValidDateStr = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '').trim());
   const isValidTimeStr = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || '').trim());
@@ -505,6 +590,158 @@ export function validateAndPrepareImport(type, rawRows, context = {}) {
         priority,
         status,
         description: description || null,
+      };
+
+      const isValid = errors.length === 0;
+      if (isValid) validItems.push(validRecord);
+      else invalidItems.push({ rowNum, raw: row, errors, fieldErrors });
+
+      previewRows.push({
+        rowNum,
+        valid: isValid,
+        record: validRecord,
+        raw: row,
+        errors,
+        fieldErrors,
+      });
+    } else if (type === 'curriculum') {
+      const str = (v) => (v !== undefined && v !== null ? String(v).trim() : '');
+
+      const category = str(item.category);
+      const goal = str(item.goal);
+      const plan = str(item.plan);
+      const section = str(item.section);
+      const subsection = str(item.subsection);
+      const topic = str(item.topic);
+      const subtopic = str(item.subtopic);
+
+      if (category) curriculumContext.category = category;
+      if (goal) curriculumContext.goal = goal;
+      if (plan) curriculumContext.plan = plan;
+      if (section) curriculumContext.section = section;
+      if (subsection) curriculumContext.subsection = subsection;
+      if (topic) curriculumContext.topic = topic;
+      if (subtopic) curriculumContext.subtopic = subtopic;
+
+      const effectivePlan = plan || curriculumContext.plan;
+      const effectiveTopic = topic || curriculumContext.topic;
+      const effectiveSubtopic = subtopic || curriculumContext.subtopic;
+
+      const lessonTitle = str(item.lessontitle || item.lesson || item.title);
+      if (!lessonTitle) {
+        addError('lessonTitle', 'Lesson Title is required');
+      }
+
+      if (section && !effectivePlan) {
+        addError('plan', 'Section requires a Plan');
+      }
+      if (subtopic && !effectiveTopic) {
+        addError('topic', 'Subtopic requires a Topic');
+      }
+      if (!effectiveSubtopic) {
+        addError('subtopic', 'Subtopic is required (or carried from previous row)');
+      }
+
+      const goalTargetDate = str(item.goaltargetdate);
+      if (goalTargetDate && !isValidDateStr(goalTargetDate)) {
+        addError('goalTargetDate', `Invalid GoalTargetDate "${goalTargetDate}" (YYYY-MM-DD)`);
+      }
+
+      const planStartDate = str(item.planstartdate);
+      if (planStartDate && !isValidDateStr(planStartDate)) {
+        addError('planStartDate', `Invalid PlanStartDate "${planStartDate}" (YYYY-MM-DD)`);
+      }
+
+      const planEndDate = str(item.planenddate);
+      if (planEndDate && !isValidDateStr(planEndDate)) {
+        addError('planEndDate', `Invalid PlanEndDate "${planEndDate}" (YYYY-MM-DD)`);
+      }
+
+      const rawProgress = str(item.goalprogress);
+      if (rawProgress !== '') {
+        const p = Number(rawProgress);
+        if (isNaN(p) || p < 0 || p > 100) {
+          addError('goalProgress', 'GoalProgress must be 0–100');
+        }
+      }
+
+      const rawOrder = str(item.lessonorder || item.order);
+      const subtopicKey = [
+        category || curriculumContext.category,
+        goal || curriculumContext.goal,
+        effectivePlan,
+        section || curriculumContext.section,
+        subsection || curriculumContext.subsection,
+        effectiveTopic,
+        effectiveSubtopic,
+      ].join('::');
+
+      if (!curriculumLessonOrders.has(subtopicKey)) {
+        curriculumLessonOrders.set(subtopicKey, new Map());
+      }
+      const orderMap = curriculumLessonOrders.get(subtopicKey);
+
+      let lessonOrder = 1;
+      if (rawOrder !== '') {
+        const parsedOrder = Number(rawOrder);
+        if (isNaN(parsedOrder) || parsedOrder < 1 || !Number.isInteger(parsedOrder)) {
+          addError('lessonOrder', 'Lesson Order must be a positive integer');
+        } else {
+          lessonOrder = parsedOrder;
+          if (orderMap.has(lessonOrder)) {
+            addError('lessonOrder', `Duplicate Lesson Order ${lessonOrder} in "${effectiveSubtopic}"`);
+          } else {
+            orderMap.set(lessonOrder, rowNum);
+          }
+        }
+      } else {
+        lessonOrder = orderMap.size + 1;
+        while (orderMap.has(lessonOrder)) lessonOrder++;
+        orderMap.set(lessonOrder, rowNum);
+      }
+
+      const lessonType = str(item.lessontype || item.type || 'lesson').toLowerCase() || 'lesson';
+      const lessonContent = str(item.lessoncontent || item.content);
+      const lessonTags = str(item.lessontags || item.tags);
+
+      const validRecord = {
+        Category: category,
+        CategoryDescription: str(item.categorydescription),
+        CategoryColor: str(item.categorycolor) || '#1769FF',
+        CategoryIcon: str(item.categoryicon) || 'Tag',
+        Goal: goal,
+        GoalDescription: str(item.goaldescription),
+        GoalTargetDate: goalTargetDate,
+        GoalProgress: rawProgress !== '' ? Number(rawProgress) : 0,
+        GoalStatus: str(item.goalstatus),
+        Plan: plan,
+        PlanDescription: str(item.plandescription),
+        PlanStartDate: planStartDate,
+        PlanEndDate: planEndDate,
+        PlanStatus: str(item.planstatus),
+        Section: section,
+        SectionDescription: str(item.sectiondescription),
+        SectionOrder: str(item.sectionorder) !== '' ? Number(item.sectionorder) : 0,
+        Subsection: subsection,
+        SubsectionDescription: str(item.subsectiondescription),
+        SubsectionOrder: str(item.subsectionorder) !== '' ? Number(item.subsectionorder) : 0,
+        Topic: topic,
+        TopicDescription: str(item.topicdescription),
+        TopicOrder: str(item.topicorder) !== '' ? Number(item.topicorder) : 0,
+        Subtopic: subtopic,
+        SubtopicDescription: str(item.subtopicdescription),
+        SubtopicOrder: str(item.subtopicorder) !== '' ? Number(item.subtopicorder) : 0,
+        'Lesson Title': lessonTitle,
+        'Lesson Order': lessonOrder,
+        'Lesson Type': lessonType,
+        'Lesson Content': lessonContent,
+        'Lesson Tags': lessonTags,
+        // Display helpers for preview table
+        _displayCategory: category || curriculumContext.category || '—',
+        _displayPlan: effectivePlan || '—',
+        _displaySection: section || curriculumContext.section || '—',
+        _displayTopic: effectiveTopic || '—',
+        _displaySubtopic: effectiveSubtopic || '—',
       };
 
       const isValid = errors.length === 0;

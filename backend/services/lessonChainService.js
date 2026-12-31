@@ -29,7 +29,7 @@ class LessonChainService {
    * @param {Object} scope - { subtopicId, userId }
    * @returns {Array} Sorted lessons
    */
-  async findLessonsInScope(scope) {
+  async findLessonsInScope(scope, transaction = null) {
     const where = {
       type: 'lesson',
       subtopicId: scope.subtopicId,
@@ -45,6 +45,7 @@ class LessonChainService {
         ['lessonOrder', 'ASC'],
         ['createdAt', 'ASC'],
       ],
+      transaction,
     });
 
     return lessons;
@@ -58,7 +59,7 @@ class LessonChainService {
    * @returns {Object} Result with chain info
    */
   async rebuildChain(scope, transaction = null) {
-    const lessons = await this.findLessonsInScope(scope);
+    const lessons = await this.findLessonsInScope(scope, transaction);
 
     if (lessons.length === 0) {
       return { success: true, chain: [], message: 'No lessons in scope' };
@@ -71,7 +72,7 @@ class LessonChainService {
       // Duplicate orders - need to renumber
       await this.renumberLessonOrders(lessons, transaction);
       // Re-fetch after renumbering
-      const updatedLessons = await this.findLessonsInScope(scope);
+      const updatedLessons = await this.findLessonsInScope(scope, transaction);
       return this.setNextLessonIds(updatedLessons, transaction);
     }
 

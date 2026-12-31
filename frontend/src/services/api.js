@@ -290,6 +290,7 @@ export const api = {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
+  importCurriculumRows: (rows, title) => apiClient.post('/curriculum-import/import', { rows, title }),
   previewCurriculumImport: (file) => {
     const formData = new FormData();
     formData.append('file', file);

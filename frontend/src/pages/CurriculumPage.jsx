@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { enqueueKeyedMutation } from '../utils/mutationQueue';
 import * as XLSX from 'xlsx';
 import {
@@ -43,6 +44,7 @@ import { useApp } from '../context/AppContext';
 import '../styles/pages/curriculum.css';
 
 export function CurriculumPage() {
+  const navigate = useNavigate();
   const { showToast } = useApp();
 
   // Plans state
@@ -1102,6 +1104,10 @@ export function CurriculumPage() {
           <button type="button" onClick={handleDownloadTemplate} className="curriculum-btn-outline">
             <Download size={15} />
             <span>Template</span>
+          </button>
+          <button type="button" onClick={() => navigate('/bulk-import?type=curriculum')} className="curriculum-btn-outline">
+            <Upload size={15} />
+            <span>Bulk Import</span>
           </button>
           <button type="button" onClick={() => setShowImportModal(true)} className="curriculum-btn-primary">
             <Upload size={15} />
